@@ -37,8 +37,8 @@ Agents should not call these HTTP paths directly. In agent code, use `@workspace
 | GET    | `/api/v1/content-generation-newsletters-latest`  | Check if a fresh newsletter exists for a ticker in a time window           |
 | GET    | `/api/v1/data-collection`                        | Get data-collection data                                                   |
 | POST   | `/api/v1/data-collection`                        | Store data-collection payload                                              |
-| GET    | `/api/v1/analysis`                               | Get analysis context (sources + KG vocabulary) for a ticker                |
-| POST   | `/api/v1/analysis`                               | Persist analysis results (entities, relations, mentions, relevance)        |
+| GET    | `/api/v1/analysis`                               | Candidate (article, ticker) pairs for section classification               |
+| POST   | `/api/v1/analysis`                               | Persist section rows and analyzed marks                                    |
 | POST   | `/api/v1/analysis-data-source-delete`            | Hard-delete one data source row for a ticker                               |
 | GET    | `/api/v1/delivery`                               | Get delivery payload (nullable newsletter, subscribers + checkpoints)      |
 | POST   | `/api/v1/delivery`                               | Upsert delivery checkpoint after successful send                           |
@@ -266,27 +266,29 @@ Use **`contentGenerationBulletsRecent.get({ tickerId, days })`**. Failures fall 
 
 ### Analysis (`/api/v1/analysis`)
 
-Implemented in `apps/mediapulse/agent-data-api/src/routes/analysis.ts`. Schemas live in `@workspace/agent-data-api-contract` (`analysis.ts`).
+Implemented in `apps/mediapulse/agent-data-api/src/routes/analysis.ts` and `src/services/analysis.ts`. Schemas live in `@workspace/agent-data-api-contract` (`analysis.ts`). The article-analysis agent is the only caller. See [Article Analysis Agent](/mediapulse/apps/agents/analysis) for how it uses both methods.
 
-**Engineering note (MP-ART-ANALYSIS-002):** Eligibility time windows are applied **on the server** via optional GET query params. That differs from **`GET /api/v1/data-collection`**, which only applies a `createdAt` range when **both** `start` and `end` are present; analysis GET applies `gte` / `lte` **independently** when each param is set (same pattern as delivery-run listing). Omitting both preserves the previous unbounded (by time) behavior.
+- **GET** (`getAnalysisQuerySchema`):
+  - `tickerId` (optional). With it, only that ticker is a candidate.
+  - `unanalyzed` (`"true"` or `"false"`, default `"true"`). With `"true"`, the route returns (article, ticker) pairs that have no `data_source_ticker_section` row yet, from articles created in the last seven days. The pair rules (per-ticker cap, owned and curated articles, routing terms) are on the agent page. With `"false"` and a `tickerId`, it returns that ticker's own articles oldest first, with no recency window. With `"false"` and no `tickerId`, it builds the same pairs from the last three days only.
+  - `start`, `end` (optional ISO 8601). Each one bounds `createdAt` on its own when set.
+  - `limit` (optional, at most `ANALYSIS_GET_DATA_SOURCE_LIMIT_MAX`, currently 100). `dataSourceTotalCount` still counts every match.
+- **GET response** (`getAnalysisResponseSchema`): `dataSources` and `dataSourceTotalCount`. Each row has `id`, `tickerId`, `url`, `title`, `description`, `content`, `createdAt`, and a `ticker` context: `symbol`, `name`, `sector`, `industry`, `subIndustry`, `businessActivity`, `aliases`, `competitors` and `regulators`, the last two as `{ name, aliases }`.
+- **POST** (`postAnalysisBodySchema`):
+  - `articleSections`: one entry per classified pair with `dataSourceId`, `tickerId`, `section` (null for a rejected pair), `score` (0 to 1), `reason`, and an optional `scoreBreakdown` (per-rule results, per-section counts and the issuer-relevance verdict).
+  - `analyzedDataSourceIds`: every article in the batch, including ones whose classification failed. Each gets `analyzed_at`.
+  - `articleAnalysisRunId` (optional): stamped on each section row.
+  - The route upserts `data_source_ticker_section` on (`data_source_id`, `ticker_id`) and then deletes the unanalyzed owned articles of any ticker that has hit its cap.
+- **POST response** (`postAnalysisResponseSchema`): `articlesScored`, `articlesRejected`, `skippedByCap`, `cappedTickerCount`.
 
-- **GET** — Query (`getAnalysisQuerySchema`):
-  - `tickerId` (required).
-  - `unanalyzed` — optional (`"true"` | `"false"` strings). When omitted, defaults to `"true"` (incremental backlog: sources with no `article_relevance` row for that ticker). `"false"` returns all `DataSource` rows for the ticker for re-scoring workflows (FR2).
-  - `start` — optional ISO 8601 datetime; when set, only sources with `createdAt >= start` (inclusive), FR1.
-  - `end` — optional ISO 8601 datetime; when set, only sources with `createdAt <= end` (inclusive), FR1. If both `start` and `end` are set, `start` must not be after `end` (validation error).
-  - `limit` — optional positive integer, **at most** **`ANALYSIS_GET_DATA_SOURCE_LIMIT_MAX`** (currently **10**, see `@workspace/agent-data-api-contract`). Article-analysis sets `limit` from Hermes config via `min(maxBatchSize, analysisGetDataSourceLimitMax)` (defaults match that cap). When set, `dataSources` returns at most `limit` rows (ordered by `createdAt` ascending) while **`dataSourceTotalCount`** still reflects the full filtered count.
-- **GET response** — Includes `dataSources`, **`dataSourceTotalCount`**, vocabulary, `existingEntities`, `relevanceSelectionState` (**`utcDayStartIso`**, **`selectedCountToday`**), and **`lastRelevanceScoredAtIso`**: ISO 8601 of the latest `article_relevance.scored_at` for the ticker, or `null` if none (used by article-analysis debounce). Each `dataSources` row also carries **`ticker`** — per-article issuer context (`symbol`, `name`, `sector`, `industry`, `subIndustry`, `businessActivity`) for section classification, or **`null`** for ticker-agnostic rows.
-- **POST** — Body validated by `postAnalysisBodySchema`: `tickerId`, optional arrays `entities`, `relations`, `articleEntities`, `articleRelevances`. Response includes aggregate counts (`entitiesCreated`, `entitiesReused`, `relationsCreated`, `articlesScored`, `articlesSelected`).
-
-From agents, use the SDK namespace **`analysis`**: `get` for the query object (including optional `limit` and `timeWindow` as `start` / `end`), **`create`** for POST.
+From agents, use the SDK namespace **`analysis`**: `get` and `create`.
 
 ### Analysis data-source delete (`POST /api/v1/analysis-data-source-delete`)
 
-Used by the article-analysis agent to remove unrecoverable sources (for example repeated extraction parse failures) without direct DB access from the agent process.
+Removes one data source row for a ticker. No agent calls it today. It is kept for operators and scripts that need to drop a source without database access.
 
 - **POST** — Body (`postAnalysisDataSourceDeleteBodySchema`): `tickerId` (required) and `dataSourceId` (UUID, required).
-- **POST response** — `{ deleted: boolean }` where `deleted=true` only when a row matching both `tickerId` and `dataSourceId` existed and was removed.
+- **POST response** — `{ deleted: boolean }`. `deleted` is `true` only when a row matching both `tickerId` and `dataSourceId` existed and was removed.
 
 From agents, use SDK namespace **`analysisDataSourceDelete`** with `create`.
 
@@ -420,7 +422,7 @@ Article-analysis writes this row twice per run: once to claim it before the firs
 - **POST body** — `postArticleAnalysisRunBodySchema`:
   - `status` — `running` while in flight, then `success`, `partial_success`, or `failed`.
   - `completedAt` — omitted on the claim write, set on the completion write. `SELECT ... WHERE completed_at IS NULL` is therefore the liveness query.
-  - `stalledBefore` (optional ISO 8601 datetime) — marks every other run still `running` that started before this instant as `failed` with stop reason `stalled`, before this run's row is written. A `running` row older than the agent's timeout is a crashed run, which the schema cannot otherwise distinguish from a live one. Article-analysis sends it only on the claim write, using a one-hour threshold.
+  - `stalledBefore` (optional ISO 8601 datetime) — marks every other run still `running` that started before this instant as `failed` with stop reason `stalled`, before this run's row is written. A `running` row older than the agent's timeout is a crashed run, which the schema cannot otherwise distinguish from a live one. Article-analysis sends it on both writes, using a one-hour threshold.
 - **POST response** — `postArticleAnalysisRunResponseSchema`: `message`, plus `stalledCount` when `stalledBefore` swept any rows.
 
 ### Newsletter feedback (`POST /api/v1/newsletter-feedback-record`)
