@@ -9,7 +9,10 @@ import {
   type TranslateNewsletterObjectFn,
 } from "./translate-newsletter.js";
 
-const credentials = { openaiApiKey: "sk-test" };
+const credentials = {
+  openaiApiKey: "sk-test",
+  baseUrl: "https://gateway.example.com/v1",
+};
 
 const sourceContent = JSON.stringify({
   version: 1,

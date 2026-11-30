@@ -1007,9 +1007,7 @@ export async function run({
           model: resolvedConfig.model.model,
           credentials: {
             openaiApiKey: resolvedConfig.model.apiKey,
-            ...(resolvedConfig.model.baseUrl
-              ? { baseUrl: resolvedConfig.model.baseUrl }
-              : {}),
+            baseUrl: resolvedConfig.model.baseUrl,
           },
         });
         await dataApiClient.newsletterTranslation.create({
@@ -1142,7 +1140,7 @@ export async function run({
     model: {
       apiKey: config.model.apiKey,
       model: config.model.model,
-      ...(config.model.baseUrl ? { baseUrl: config.model.baseUrl } : {}),
+      baseUrl: config.model.baseUrl,
     },
     logger,
   });

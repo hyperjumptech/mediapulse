@@ -12,13 +12,11 @@ import {
 export const feedbackClassificationSchema = z.object({
   sentiment: feedbackSentimentSchema,
   category: feedbackCategorySchema,
-  confidence: z.number().min(0).max(1).optional(),
 });
 
 export type FeedbackClassification = {
   sentiment: FeedbackSentiment;
   category: FeedbackCategory;
-  confidence?: number;
 };
 
 const SYSTEM_PROMPT = [
@@ -36,7 +34,7 @@ const SYSTEM_PROMPT = [
 export type GenerateObjectForClassification = (args: {
   apiKey: string;
   model: string;
-  baseUrl?: string;
+  baseUrl: string;
   replyText: string;
 }) => Promise<FeedbackClassification>;
 
@@ -47,7 +45,7 @@ const DEFAULT_TIMEOUT_MS = 30_000;
  *
  * @param args.apiKey - Provider API key (`config.model.apiKey`).
  * @param args.model - Model id (`config.model.model`).
- * @param args.baseUrl - Optional OpenAI-compatible base URL.
+ * @param args.baseUrl - OpenAI-compatible base URL of the AI gateway.
  * @param args.replyText - De-quoted reply text to classify.
  */
 export const classifyFeedback: GenerateObjectForClassification = async ({
@@ -58,7 +56,7 @@ export const classifyFeedback: GenerateObjectForClassification = async ({
 }) => {
   const openai = createOpenAI({
     apiKey,
-    ...(baseUrl !== undefined ? { baseURL: baseUrl } : {}),
+    baseURL: baseUrl,
   });
 
   const result = await generateObject({

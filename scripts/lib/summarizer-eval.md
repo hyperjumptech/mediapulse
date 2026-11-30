@@ -23,10 +23,10 @@ case, it is a third of the newsletter.
 ## Running it
 
 ```bash
-OPENROUTER_API_KEY=... pnpm eval:summarizer
-OPENROUTER_API_KEY=... pnpm eval:summarizer --models qwen/qwen3.5-flash-02-23,deepseek/deepseek-v4-flash
-OPENROUTER_API_KEY=... pnpm eval:summarizer --json report.json
-OPENROUTER_API_KEY=... pnpm eval:summarizer --no-cache
+AI_BASE_URL=... AI_API_KEY=... pnpm eval:summarizer
+AI_BASE_URL=... AI_API_KEY=... pnpm eval:summarizer --models qwen/qwen3.5-flash-02-23,deepseek/deepseek-v4-flash
+AI_BASE_URL=... AI_API_KEY=... pnpm eval:summarizer --json report.json
+AI_BASE_URL=... AI_API_KEY=... pnpm eval:summarizer --no-cache
 ```
 
 Responses are cached on disk under `.eval-cache/summarizer`, keyed by model, prompt and decoding

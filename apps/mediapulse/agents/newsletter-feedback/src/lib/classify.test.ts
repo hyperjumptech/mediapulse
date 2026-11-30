@@ -1,5 +1,6 @@
 /** @vitest-environment node */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 const generateObjectMock = vi.fn((_args: unknown) => undefined as unknown);
 const openaiFactory = vi.fn((model: string) => ({ id: model }));
@@ -13,7 +14,7 @@ vi.mock("@ai-sdk/openai", () => ({
   createOpenAI: (options: unknown) => createOpenAIMock(options),
 }));
 
-import { classifyFeedback } from "./classify.js";
+import { classifyFeedback, feedbackClassificationSchema } from "./classify.js";
 
 describe("classifyFeedback", () => {
   afterEach(() => {
@@ -49,21 +50,19 @@ describe("classifyFeedback", () => {
       content: "I did not like this at all.",
     });
   });
+});
 
-  it("omits baseURL when not provided", async () => {
-    // Setup
-    generateObjectMock.mockResolvedValue({
-      object: { sentiment: "positive", category: "praise" },
-    });
-
+describe("feedbackClassificationSchema", () => {
+  it("requires every property so strict structured output accepts it", () => {
     // Act
-    await classifyFeedback({
-      apiKey: "sk-test",
-      model: "gpt-test",
-      replyText: "Great!",
-    });
+    const jsonSchema = z.toJSONSchema(feedbackClassificationSchema) as {
+      properties: Record<string, unknown>;
+      required?: string[];
+    };
 
     // Assert
-    expect(createOpenAIMock).toHaveBeenCalledWith({ apiKey: "sk-test" });
+    expect([...(jsonSchema.required ?? [])].sort()).toEqual(
+      Object.keys(jsonSchema.properties).sort(),
+    );
   });
 });

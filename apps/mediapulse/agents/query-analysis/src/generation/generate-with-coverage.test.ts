@@ -5,7 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import { GENERATION_MAX_ATTEMPTS } from "../constants";
 import { generateCandidatesWithCoverage } from "./generate-with-coverage";
 
-const ai = { apiKey: "sk", model: "test-model", baseUrl: "" };
+const ai = {
+  apiKey: "sk",
+  model: "test-model",
+  baseUrl: "https://gateway.example.com/v1",
+};
 
 const baseInput = {
   ticker: { symbol: "FORE", name: "PT Fore Kopi Indonesia Tbk" },

@@ -20,7 +20,7 @@ describe("queryAnalysisConfigSchema flat layout", () => {
     ]);
     expect(parsed.language_model).toEqual({
       apiKey: "{{AI_API_KEY}}",
-      model: "{{AI_MODEL}}",
+      model: "{{QUERY_ANALYSIS_MODEL}}",
       baseUrl: "{{AI_BASE_URL}}",
     });
   });
@@ -34,7 +34,7 @@ describe("queryAnalysisConfigSchema flat layout", () => {
       firstSearch && "apiKey" in firstSearch ? firstSearch.apiKey : undefined,
     ).toBe("{{SERPER_API_KEY}}");
     expect(parsed.language_model.apiKey).toBe("{{AI_API_KEY}}");
-    expect(parsed.language_model.model).toBe("{{AI_MODEL}}");
+    expect(parsed.language_model.model).toBe("{{QUERY_ANALYSIS_MODEL}}");
     expect(parsed.language_model.baseUrl).toBe("{{AI_BASE_URL}}");
   });
 

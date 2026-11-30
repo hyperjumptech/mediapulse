@@ -41,7 +41,7 @@ export type ResolvePublisherNamesOptions = {
   recordNames: (
     body: PostPublisherNamesBody,
   ) => Promise<PostPublisherNamesResponse>;
-  model: { apiKey: string; model: string; baseUrl?: string };
+  model: { apiKey: string; model: string; baseUrl: string };
   limit?: number;
   logger?: ResolvePublisherNamesLogger;
   generateObjectFn?: typeof generateObject;
@@ -96,7 +96,7 @@ export async function resolvePublisherNames({
   const domains = unresolved.publishers.map((publisher) => publisher.domain);
   const openai = createOpenAI({
     apiKey: model.apiKey,
-    ...(model.baseUrl ? { baseURL: model.baseUrl } : {}),
+    baseURL: model.baseUrl,
   });
 
   let suggestions: { domain: string; displayName: string }[];

@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { resolvePublisherNames } from "./resolve-publisher-names.js";
 
-const model = { apiKey: "key", model: "test-model" };
+const model = {
+  apiKey: "key",
+  model: "test-model",
+  baseUrl: "https://gateway.example.com/v1",
+};
 
 const makeGenerate = (publishers: { domain: string; displayName: string }[]) =>
   vi.fn().mockResolvedValue({ object: { publishers } });

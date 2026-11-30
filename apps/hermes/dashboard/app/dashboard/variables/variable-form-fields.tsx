@@ -58,7 +58,7 @@ export const VariableFormFields = (props: VariableFormFieldsProps) => {
           name="body.key"
           type="text"
           required
-          placeholder="e.g. OPENAI_API_KEY"
+          placeholder="e.g. AI_API_KEY"
           className="font-mono"
           disabled={pending}
           {...(isEdit && { defaultValue: props.initialKey })}

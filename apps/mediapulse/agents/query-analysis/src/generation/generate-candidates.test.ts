@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { generateQueryCandidates } from "./generate-candidates";
 
-const ai = { apiKey: "sk", model: "test-model", baseUrl: "" };
+const ai = {
+  apiKey: "sk",
+  model: "test-model",
+  baseUrl: "https://gateway.example.com/v1",
+};
 
 const baseInput = {
   ticker: {

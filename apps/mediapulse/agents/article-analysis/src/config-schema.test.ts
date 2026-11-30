@@ -31,7 +31,7 @@ describe("articleAnalysisConfigSchema", () => {
     const config = articleAnalysisConfigSchema.parse({});
 
     expect(config.acceptance).toEqual({
-      model: "{{AI_MODEL}}",
+      model: "{{ARTICLE_ANALYSIS_MODEL}}",
       apiKey: "{{AI_API_KEY}}",
       baseUrl: "{{AI_BASE_URL}}",
     });
