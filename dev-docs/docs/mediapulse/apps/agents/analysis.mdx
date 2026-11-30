@@ -1,119 +1,244 @@
 ---
-title: Analysis Agent
-description: Extracts entities, scores article relevance, and selects newsletter candidates
+title: Article Analysis Agent
+description: Puts each collected article into one newsletter section for a ticker, or rejects it. The model judges inclusion rules and code picks the section and score.
 icon: Brain
 ---
 
-## Purpose
+The article-analysis agent decides which newsletter section, if any, a collected article belongs in for a ticker. For each (article, ticker) pair it asks the model one yes-or-no question per inclusion rule. Code then picks the section, computes the score and writes the reason. Results go into `data_source_ticker_section`, which content-generation reads to build the newsletter.
 
-The analysis agent is the KG intelligence step. It converts collected articles into structured graph updates and relevance scores.
+The package is `@mediapulse/article-analysis` in `apps/mediapulse/agents/article-analysis/`, agent id `article-analysis`.
 
-Core responsibilities:
+| File                                           | What it holds                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| `src/index.ts`                                 | Agent app (`createAgentApp`) and port                              |
+| `src/run.ts`                                   | Drain loop, agent-data-api calls, run record, activity posts       |
+| `src/llm-classify-section.ts`                  | Prompt, model call, pre-model checks, section choice and scoring   |
+| `src/config-schema.ts`                         | Hermes config schema, default rules, placeholders                  |
+| `src/constants.ts`                             | Agent id and version                                               |
+| `src/schemas/article-analysis-input-schema.ts` | Run input schema                                                   |
+| `src/utilities/`                               | Non-news, foreign-symbol and issuer-name checks; activity messages |
 
-1. Extract entities and relationships from articles.
-2. Upsert KG records (`entity`, `entity_alias`, `ticker_entity`, `entity_relation`, `article_entity`).
-3. Score article relevance and mark top-K rows as `selected` in `article_relevance`.
+## Input
 
-## Relevance scoring signals (canonical `scoreBreakdown` v1)
+The Hermes pipeline "Article Analysis" has a single step that calls this agent with `{ "tickerId": "db:userTicker:tickerId" }`. Hermes expands that into one invocation per user ticker.
 
-The **article-analysis** agent stores subscores in `article_relevance.score_breakdown` JSON. Required keys for charts and observability (MP-ART-ANALYSIS-006):
+| Field      | Type             | Required | Meaning                                                                                                                     |
+| ---------- | ---------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `tickerId` | string           | No       | Only build pairs for this ticker. Without it the run drains the backlog of every active ticker.                             |
+| `limit`    | positive integer | No       | Page size for each `analysis.get` call, capped at 100. It does not limit the run as a whole; see [Run limits](#run-limits). |
 
-| Key              | Role (product order)                                                                |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| `breakingNews`   | Timely / market-moving event signal                                                 |
-| `kgRelation`     | Strength of extracted KG relations for the article                                  |
-| `fundamental`    | Earnings, filings, guidance-style fundamentals (de-prioritized; low default weight) |
-| `tickerSalience` | How strongly the ticker / entities show up in the piece                             |
-| `sourceQuality`  | Trust / tier prior for the source                                                   |
-| `_version`       | Integer schema version (Hermes `scoreBreakdownVersion`)                             |
+The schema is strict, so any other key fails validation. There is no re-analysis input; see [Re-classifying articles](#re-classifying-articles).
 
-Optional additional numeric keys may appear for experiments. **Weighted `score`** is in `[0, 1]` and defaults to tuned weights over the five dimensions (`breakingNews` `0.2`, `kgRelation` `0.3`, `fundamental` `0.05`, `tickerSalience` `0.2`, `sourceQuality` `0.25`); tune via Hermes config (`relevanceWeight*` keys).
+## How a run works
 
-**Selection:** `GET /api/v1/analysis` includes `relevanceSelectionState` (`utcDayStartIso`, `selectedCountToday`) so the agent can enforce **max additional `selected` rows per UTC day** after applying **`relevanceMinScore`**. Tie-break: higher `score`, then newer article `createdAt`.
+1. Claim a run row with `articleAnalysisRun.create`: `status: "running"`, the model, the agent version, and `stalledBefore` set one hour before the start. agent-data-api marks any older run still `running` as failed with stop reason `stalled`. If this write fails, the agent logs a warning and carries on.
+2. Fetch a batch of unclassified pairs with `analysis.get({ unanalyzed: true, limit, tickerId })`.
+3. Classify the batch, eight pairs at a time. See [Checks before the model](#checks-before-the-model) and [Classification](#classification).
+4. Post the batch with `analysis.create({ articleSections, analyzedDataSourceIds, articleAnalysisRunId })`.
+5. Go back to step 2 until a stop condition is met.
+6. Write the run row again with the final status, token totals, counts, stop reason and duration. This write sends `stalledBefore` too. A failure here is logged and does not fail the run.
 
-## Partial failure, POST phases, and diagnostics (MP-ART-ANALYSIS-007, [#217](https://github.com/hyperjumptech/mediapulse/issues/217))
+Errors from `analysis.get` and `analysis.create` are not caught. The invocation fails, the completion write never happens, and the run row stays `running` until a later run's `stalledBefore` sweep marks it failed.
 
-Hermes config **`runPolicy`** mirrors data-collection semantics:
+### Run limits
 
-| Field                  | Default | Meaning                                                                                                   |
-| ---------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
-| `minSuccessfulSources` | `1`     | Minimum sources that must complete LLM + vocabulary validation before any `POST`                          |
-| `failOnZeroSuccess`    | `true`  | When true, the run returns **`success: false`** if fewer than `minSuccessfulSources` extract successfully |
+| Constant (`run.ts`)    | Value      | Effect                                                            |
+| ---------------------- | ---------- | ----------------------------------------------------------------- |
+| `BATCH_SIZE`           | 100        | Pairs per `analysis.get`. `input.limit` can lower it.             |
+| `CLASSIFY_CONCURRENCY` | 8          | Model calls in flight at once                                     |
+| `MAX_PAIRS_PER_RUN`    | 1,000      | No new batch is fetched once this many pairs have been processed  |
+| `RUN_TIME_BUDGET_MS`   | 20 minutes | No new batch is fetched after this. The batch in flight finishes. |
+| `STALLED_RUN_AFTER_MS` | 1 hour     | Age at which a `running` row counts as a crashed run              |
 
-Per-source **LLM** or **vocabulary** errors are **skipped** (no whole-run abort); the response includes **`extractionFailures`** (`dataSourceId`, `stage`, `message`) and **`extractionSuccessCount`**. If some sources succeed, the run can continue with **`details.runStatus`: `partial_success`**.
+`MAX_CONTENT_CHARS` (12,000) in `llm-classify-section.ts` truncates the article text sent to the model.
 
-**`analysis.create` (POST) phases** run in order: **entities/relations** chunks → **articleEntities** → **articleRelevances**. If any chunk in a phase throws, **remaining chunks in that phase are skipped** and **later phases are not started** (avoids inconsistent KG + relevance). Only **API-confirmed** tallies are aggregated. Failures are listed in **`postFailures`** (`chunkKind`, `chunkIndex`, `errorCategory`, optional `httpStatus`, `message`).
+### Stop reasons
 
-**Retries:** `postTransientRetries` (default `0`) and `postTransientRetryBaseDelayMs` (default `500`) retry the same chunk on **429** or **5xx** from agent-data-api, with exponential backoff (`base * 2^attempt`).
+| `stopReason`          | When                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `nothing_to_do`       | The first fetch returned no pairs                                                                           |
+| `drained`             | A later fetch returned no pairs                                                                             |
+| `max_pairs_reached`   | 1,000 pairs processed                                                                                       |
+| `time_budget_reached` | 20 minutes elapsed                                                                                          |
+| `no_progress`         | Every classification in a batch threw, so nothing was posted and the next fetch would return the same pairs |
 
-## Observability and log hygiene (MP-ART-ANALYSIS-008)
+## Which pairs it picks up
 
-Every run emits a structured **info** log with message `article_analysis.run.summary` and payload fields suitable for metrics backends or log pipelines.
+`analysis.get` with `unanalyzed: true` builds candidate (article, ticker) pairs in `loadAnalysisContext` (`apps/mediapulse/agent-data-api/src/services/analysis.ts`):
 
-| Area            | Fields (examples)                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Correlation     | Log child bindings: `component`, `runId`, `tickerId`, and optional Hermes ids (`jobId`, `executionId`, `scheduleId`, `scheduleExecutionId`, `pipelineStepId`) when invoke headers are present                                                                                                                                                                                                                  |
-| Outcome         | `event`, `outcome` (`success` \| `failure`), `runStatus` (when applicable), `semanticFailureReason` for semantic exits (e.g. empty vocabulary, run policy, **`debounce_min_unanalyzed_count`**, **`debounce_min_minutes_since_last_score`**, pre-POST **`relevance_row_validation`**, relevance chunk build **`relevance_chunk_parse`**)                                                                       |
-| Stages          | **`stageMetrics.extract`** (`articlesProcessed`, `articlesSucceeded`, `articlesFailedExtraction`), **`stageMetrics.scorePrepare.schemaValidationFailures`**, **`stageMetrics.persist`** (`postChunkFailures`, `articlesScored`, `articlesSelected`)                                                                                                                                                            |
-| Extraction      | `articlesProcessed`, `extractionSuccessCount`, `extractionFailureCount`, **`extractionFailuresVocabulary`** vs **`extractionFailuresLlm`**, **`droppedByContentQuality`** (per-rule prefilter counters)                                                                                                                                                                                                        |
-| Validation      | **`relevanceRowValidationFailures`**, **`chunkParseErrors*`**, rolled-up **`schemaValidationFailureCount`**; **`failureCountsByKind`** splits **`llm`**, **`vocabulary`**, **`schemaValidation`**, **`persistenceHttp`**, **`persistenceOther`** from POST failures                                                                                                                                            |
-| Persist         | `postFailureCount`, **`postFailuresByChunkKind`**, **`postFailuresByErrorCategory`** (`agent_data_api_http` vs `unknown`)                                                                                                                                                                                                                                                                                      |
-| KG tallies      | `entitiesCreated`, `entitiesReused`, **`entityReuseRatio`**, `relationsCreated`, `articlesScored`, `articlesSelected`                                                                                                                                                                                                                                                                                          |
-| Relevance stats | When relevance rows were built: `relevanceRowCount`, `scoreMin` / `scoreMax` / `scoreMean`, **`scoreBuckets`**, **`breakdownVersion`** (or `mixed`), **`breakdownKeyMeans`** / mins / maxes over canonical keys                                                                                                                                                                                                |
-| LLM             | **`llmPromptTokens`**, **`llmCompletionTokens`**, **`llmTotalTokens`** summed over extraction calls **only if** the AI SDK reports usage for those calls; fields are **omitted** when the provider returns no token counts; **`llmPromptFingerprint`** (16-char hex) identifies the **last** extraction system+user prompt pair sent to the model (Hermes `details.llmPromptFingerprint` on success responses) |
-| Timing          | **`extractionLatencyMsTotal`**, **`extractionCalls`**, **`avgExtractionLatencyMs`**                                                                                                                                                                                                                                                                                                                            |
-| Top-level throw | Summary includes `error: { type, message }`; **`warn` / `error` logs use the same safe shape**—never attach raw `Error` objects (avoids leaking rich provider payloads)                                                                                                                                                                                                                                        |
+- A ticker is a candidate when it has an active search query set (`search_query_set.is_active`). With `tickerId`, only that ticker is.
+- A ticker with 50 or more accepted rows (non-null `section`) analyzed in the last 20 hours is capped and gets no pairs.
+- An article owned by a ticker (`data_source.ticker_id` set, from search collection) pairs with that ticker when it was created in the last seven days and has no `data_source_ticker_section` row.
+- A curated article (`ticker_id` null and `collection_gate_status = 'passed'`, from page collection) created in the last seven days pairs with every uncapped candidate ticker whose routing relevance terms match its title plus description, or plus content when it has no description. Pairs that already have a row are skipped.
+- Each article query scans at most the 1,500 newest rows. Pairs come back newest first. `dataSourceTotalCount` counts all pairs before `limit` is applied, and the run keeps the largest value it saw as `backlog`.
 
-**Security:** Logs intentionally exclude raw article `content`, API keys, and bearer tokens. Chunk and summary payloads use ids and counts only.
+Every pair carries a `ticker` context built from the ticker row and its profile: `symbol`, `name`, `sector`, `industry`, `subIndustry`, `businessActivity`, `aliases`, `competitors` and `regulators`. Competitors and regulators each come with the alternative spellings they appear under in the press.
 
-## Idempotency and incremental runs
+## What it writes
 
-- **`unanalyzed=true` (default on GET):** `loadAnalysisContext` returns only data sources that do **not** yet have an **`article_relevance`** row for the ticker—routine re-runs skip already-scored articles.
-- **Reanalyze** with bounds uses the same `POST` handler; **`article_entity`** and **`article_relevance`** are **upserted** on stable keys (`data_source_id` + `entity_id`, and `data_source_id` + `ticker_id`), so repeat POSTs update rows instead of creating duplicates.
+| SDK call (`createAgentDataApiClient`, `v1`) | Route                               | Used for                                              |
+| ------------------------------------------- | ----------------------------------- | ----------------------------------------------------- |
+| `articleAnalysisRun.create`                 | `POST /api/v1/article-analysis-run` | Claim and completion writes of `article_analysis_run` |
+| `analysis.get`                              | `GET /api/v1/analysis`              | Candidate pairs                                       |
+| `analysis.create`                           | `POST /api/v1/analysis`             | Section rows and analyzed marks                       |
 
-Structured logs use **`tickerId`**, **`dataSourceId`**, and chunk indices—**not** full article bodies or secrets.
+`analysis.create` (`applyAnalysisPost`) does this, in order:
 
-## Debounce (Hermes config)
+1. Fails with a validation error if any referenced data source does not exist.
+2. Upserts one `data_source_ticker_section` row per pair, keyed on (`data_source_id`, `ticker_id`): `section` (null for a rejected pair), `section_score`, `section_reason`, `section_score_breakdown`, `article_analysis_run_id` and `analyzed_at`. Writes go in transactions of 20.
+3. Sets `data_source.analyzed_at` on every article in the batch, including articles whose classification threw. Pair selection looks at section rows, not this column, so a pair without a row is fetched again.
+4. For each ticker in the batch that has reached the 50-in-20-hours cap, deletes that ticker's owned articles whose `analyzed_at` is still null. The response reports the deleted count as `skippedByCap` and the number of capped tickers as `cappedTickerCount`.
 
-Optional guards reduce thrash when schedules fire more often than needed. All are **Hermes agent config** keys on **article-analysis** (see `articleAnalysisConfigSchema`):
+## What content-generation reads
 
-- **`debounceMinUnanalyzedCount`** — When greater than zero, the run exits **success** with no POST if the incremental GET returns **fewer** unanalyzed sources than this threshold (but at least one).
-- **`debounceMinMinutesSinceLastScore`** — When greater than zero, the run exits **success** with no POST if **`GET /api/v1/analysis`** reports **`lastRelevanceScoredAtIso`** within the last N minutes and there is at least one eligible source.
-- **`defaultMaxBatchSize`** — When Hermes run input omits **`maxBatchSize`**, caps how many **`data_source`** rows are fetched and processed in one run. The **`analysis.get`** `limit` is **`min(maxBatchSize, analysisGetDataSourceLimitMax)`** (see below). Package default **10** when omitted.
-- **`analysisGetDataSourceLimitMax`** — Upper bound for **`analysis.get`** `limit` (API hard cap **10**). Default **10**; lower it in Hermes **Agent configs** when you want smaller GET batches than `maxBatchSize` / `defaultMaxBatchSize`.
+Content-generation calls `contentGeneration.get` for its ticker. agent-data-api returns that ticker's `data_source_ticker_section` rows with a non-null `section` and `analyzed_at` in the last 48 hours, ordered by `section_score`. `select-articles.ts` drops blocked and reader-contributed hosts, ranks each section by `sectionScore`, then publisher authority, then whether the source has body text, and keeps the top `MAX_ARTICLES_PER_SECTION` (3). The rest become reserve candidates.
 
-These are **additive** to calendar staggering: prefer running **data-collection** before **article-analysis** so backlog exists when analysis runs.
+Rejected pairs never reach content-generation. It applies no minimum score, so a score capped at 0.4 lowers an article's rank in its section but does not keep it out of the newsletter. See [Content Generation Agent](/mediapulse/apps/agents/content-generation).
 
-## Content quality gate
+## Checks before the model
 
-Before LLM extraction, each source runs through a deterministic pre-extraction quality gate in `src/utilities/content-quality-gate.ts` (`runArticleQualityGate`). Rules run in order; the first match wins and the source is skipped with that reason. This mirrors the [data-collection content quality gate](/mediapulse/apps/agents/data-collection#content-quality-gate) (plan 20), but runs at analysis time on bodies that already passed collection — catching challenge pages, soft-404s, paywall stubs, and nav-heavy skeletons that slipped through or only show up as text shape.
+These run in order for every pair. Each one rejects the pair (`section: null`, score 0) without calling the model.
 
-| Rule                     | Drop reason              | Example trigger                                                                     |
-| ------------------------ | ------------------------ | ----------------------------------------------------------------------------------- |
-| Title empty or too short | `content_no_title`       | Title `Access denied`, `Just a moment...`, or any title under 12 characters         |
-| Blocked host             | `prefilter_blocked_host` | URL on a known non-article host (e.g. LinkedIn posts)                               |
-| Blocked path             | `prefilter_blocked_path` | URL path patterns such as Yahoo Finance quote pages                                 |
-| Index-like title         | `prefilter_index_title`  | Title contains financial summary markers (e.g. `key statistics`, `company profile`) |
-| Soft 404                 | `content_soft_404`       | Body contains `page not found` and is under 1,500 characters                        |
-| Access gated             | `content_access_gated`   | Body contains `subscribe to read` with alphabetic density below 55%                 |
-| Minimum prose            | `content_too_short`      | Body has fewer than 120 words after URL stripping                                   |
-| Repetitive boilerplate   | `content_repetitive`     | One six-word shingle accounts for more than 18% of all shingles                     |
+"Article text" here means `description` when the row has one and `content` otherwise. The model is sent the same text.
 
-Each run logs a `droppedByContentQuality` breakdown in the `article_analysis.run.summary` structured log so operators can see which gate fires most often. Only `content_soft_404` is hard-delete-eligible alongside URL-based blocks; other content drops are soft-skips because the page may recover (paywall lifted, JS render, transient cookie wall).
+| Order | Check                  | Code                                                                             | What it looks at                                                                                                                                                                                                                           | Stored reason starts with              |
+| ----- | ---------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| 1     | No text                | `rejectEmptySource`, called from `run.ts`                                        | Description and content both empty                                                                                                                                                                                                         | `Rejected — no description or content` |
+| 2     | Stock-market story     | `isStockMarketTitle` (`@workspace/agent-ingestion`) inside `nonNewsContentClass` | The title only: IHSG and index names, `harga saham`, share-price moves, net buying or selling, stock picks, technical analysis, or a foreign exchange ticker such as `NASDAQ: X`                                                           | `Rejected — stock-market story`        |
+| 3     | Non-news content       | `utilities/non-news-content.ts`                                                  | A title matching a recruitment, competition-call or community/CSR pattern, unless the title or text carries a news signal: a money amount, a percentage, a million or billion figure, or a word such as laba, revenue, dividen or akuisisi | `Rejected — carries no news`           |
+| 4     | Foreign symbol homonym | `utilities/foreign-symbol-homonym.ts`                                            | Title and text binding the ticker symbol to another company, either through a foreign exchange prefix (`NASDAQ: CCSI`) or a name ending in a non-Indonesian corporate suffix such as `Inc`, `Ltd`, `PLC` or `AG` followed by `(CCSI)`      | `Rejected — ticker symbol collision`   |
 
-## I/O contract
+The homonym check only runs for symbols of three to six capital letters, and `PT ... Tbk (CCSI)` does not count as a collision. Checks 2 to 4 still store a full breakdown, with every rule unmatched and the note "No judgment returned; treated as not matched."
 
-- **Input:** `{ tickerId: string }`
-- **Reads:** `GET /api/analysis?tickerId=...&unanalyzed=true`
-- **Writes:** `POST /api/analysis` (bulk KG + relevance updates)
+## Classification
+
+### What the model is asked
+
+The system prompt (`SYSTEM_PROMPT` in `llm-classify-section.ts`) tells the model to judge every rule on its own, return one `{ id, matched, note }` per rule, cite the article detail in the note in under 240 characters, and leave the section and score alone. When the pipeline step has an agent contract with a `brief`, `applyContractBrief` appends it to the system prompt in a `<product_contract>` block.
+
+The user message holds:
+
+1. Every section's rules, as `sectionId (Label):` followed by `- ruleId: text` lines, with placeholders filled in.
+2. The issuer context from `renderArticleTickerContext`: symbol, name, sector, industry, sub-industry and main business; a line saying the issuer is listed on the Indonesia Stock Exchange with Indonesia as its home market; and, when the profile has them, its aliases, competitors and regulators.
+3. The mandatory gate rule `gate-issuer-relevance`. Its text is fixed in code and cannot be changed in config.
+4. The title and the article text, cut to 12,000 characters.
+
+The response schema (`buildEvaluationSchema`) limits `id` to the configured rule ids plus the gate id and requires a non-empty `note`. The schema does not cap note length; notes are cut to 240 characters when stored. The call is `generateObject` with `createOpenAI({ apiKey, baseURL })` and `openai(model)` from `@ai-sdk/openai`, which uses the Responses API with strict JSON-schema output.
+
+The issuer context and the gate rule are added only when the pair has ticker context. `analysis.get` always attaches it, so production runs always have the gate.
+
+### Placeholders
+
+Rule text can use the tokens in `ACCEPTANCE_CRITERIA_PLACEHOLDERS` (`config-schema.ts`). The agent fills them per pair from the ticker context. When the field is empty, or the pair has no ticker context, the fallback text is used.
+
+| Token                   | Ticker context field | Fallback                     |
+| ----------------------- | -------------------- | ---------------------------- |
+| `{{TICKER}}`            | `symbol`             | the issuer                   |
+| `{{TICKER_NAME}}`       | `name`               | the issuer                   |
+| `{{SECTOR}}`            | `sector`             | overall                      |
+| `{{INDUSTRY}}`          | `industry`           | the issuer's industry        |
+| `{{SUB_INDUSTRY}}`      | `subIndustry`        | the issuer's product market  |
+| `{{BUSINESS_ACTIVITY}}` | `businessActivity`   | the issuer's business        |
+| `{{ALIASES}}`           | `aliases`            | no other known trading names |
+| `{{COMPETITORS}}`       | `competitors`        | no named peers on file       |
+| `{{REGULATORS}}`        | `regulators`         | no named regulators on file  |
+
+List fields render as a comma-separated list, each competitor or regulator followed by its aliases in parentheses.
+
+Hermes substitutes `{{NAME}}` tokens in agent config from its own variables and leaves unknown names untouched (`packages/hermes/scheduler/src/substitute-variables.ts`). Do not create a Hermes variable named after one of these tokens, or Hermes will replace it before the agent sees the rule.
+
+### Qualifying and non-qualifying rules
+
+Each rule has a `qualifying` flag. A section's qualifying rules are its gate: the section is in the running only when every one of them matched. Non-qualifying rules count toward the matched total, which sets the score, but they never decide between sections.
+
+### Choosing the section
+
+`scoreFromEvaluations` works like this:
+
+1. It tallies sections in `NEWSLETTER_SECTION_PRECEDENCE` order, most specific first: `issuerPerformance`, `issuerNews`, `dealsAndMovements`, `competitiveLandscape`, `regulatoryPolicyWatch`, `disruptorsOrTech`, `industryPulse`, `quickHits`. Sections with no rules in config are skipped, and so are sections closed to this source (below).
+2. A section qualifies when it has at least one qualifying rule and all of them matched. The first qualifying section in precedence order wins, whatever its matched fraction.
+3. If none qualifies and the title names the issuer, the winner is the section with the highest matched fraction among those that matched at least half their rules (`MIN_ISSUER_FALLBACK_FRACTION`, 0.5) and whose section-defining rule matched.
+4. If no section in the config has a qualifying rule at all, the highest matched fraction wins and precedence breaks ties. This only applies to old configs written before gates existed.
+5. No winner, or a winner with zero matched rules, rejects the pair.
+6. The [issuer-relevance verdict](#issuer-relevance-verdict) can still reject a pair that has a winner.
+
+The title names the issuer when `titleNamesIssuer` finds the symbol, the registered name or an alias of three or more characters as a whole word. Strings that look like a symbol (capitals and digits, six characters or fewer) match case-sensitively; everything else ignores case.
+
+`sectionsClosedToSource` closes `issuerPerformance` in two cases, and the article still competes for every other section:
+
+- The URL is on a reader-contributed host (`isUserGeneratedHost` in `@workspace/utils`, which lists Kompasiana, Medium, Blogspot, Substack, Reddit and others).
+- The title and text never name the issuer (`textNamesIssuer`).
+
+### Issuer-relevance verdict
+
+With ticker context, a pair is rejected unless at least one of these holds:
+
+- The model matched `gate-issuer-relevance`.
+- At least two market-anchor rules matched (`MARKET_ANCHOR_OVERRIDE_MIN`). This also covers a missing gate judgment.
+- The title or text names a competitor or regulator from the issuer's profile (`textNamesMarketParty` in `@workspace/utils`).
+- The title names the issuer.
+
+A missing gate judgment with none of these fails closed. The pre-model rejections (stock-market, non-news, homonym) cannot be overridden. The breakdown's `issuerRelevance` object records the model's judgment, the anchor count, whether an override applied, and the named party when one did.
+
+### Score
+
+The score is `matched / total` over the winning section's rules. It is capped at 0.4 (`ISSUER_UNMATCHED_SCORE_CAP`), with the section unchanged, when:
+
+- the winning section's issuer-relevance rule is unmatched (see the table below), or
+- the gate judged false and relevance rests on a regulator from the profile. Competitors are checked first, so this only happens when the article names no listed competitor.
+
+### Rule ids the code depends on
+
+Three sets in `llm-classify-section.ts` refer to default rule ids. If you rename one of these ids in config, the behavior it drives switches off without any error. `llm-classify-section.test.ts` pins the sets against the defaults.
+
+| Set                         | Ids                                                                                                                                                                              | Used for                                                             |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `ISSUER_RELEVANCE_RULE_IDS` | `dm-market-link`, `dt-operating-change`, `qh-market-actor`                                                                                                                       | Score cap when the winning section's rule from this set is unmatched |
+| `MARKET_ANCHOR_RULE_IDS`    | `ip-market-named`, `pf-issuer-subject`, `in-issuer-subject`, `cl-peer-named`, `cl-market-overlap`, `dm-market-link`, `dt-operating-change`, `qh-market-actor`, `rp-market-scope` | Two matches overturn a failed or missing gate judgment               |
+| `SECTION_DEFINING_RULE_IDS` | `ip-macro-move`, `pf-reported-result`, `in-material-development`, `cl-peer-action`, `dm-corporate-action`, `rp-regulatory-topic`, `dt-tech-subject`, `qh-single-fact`            | Must match for the issuer-in-title fallback                          |
+
+### Reason and score breakdown
+
+An accepted pair's reason reads `<Label> — matched <m>/<t> (<matched ids>).`, followed by why the section was chosen, the missed rules with the model's notes, and any cap or gate override. Reasons are cut to 2,000 characters.
+
+Rejection reasons, in the order the code checks for them:
+
+| Reason starts with                                              | Cause                                                            |
+| --------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `Rejected — carries no news` or `Rejected — stock-market story` | Non-news check                                                   |
+| `Rejected — ticker symbol collision`                            | Foreign symbol homonym                                           |
+| `Model returned no rule judgments`                              | The model judged none of the configured rules, even on the retry |
+| `Rejected — no issuer-relevance verdict`                        | Gate judgment missing and no override                            |
+| `Rejected — not relevant to issuer context:`                    | Gate judged false and no override; the model's gate note follows |
+| `No section met its qualifying rules`                           | Gates exist, none cleared, no fallback                           |
+| `No inclusion rule matched in any section`                      | Nothing matched                                                  |
+
+The empty-text check stores `Rejected — no description or content to classify.` with an empty breakdown.
+
+`section_score_breakdown` follows `postAnalysisScoreBreakdownSchema` in `@workspace/agent-data-api-contract`:
+
+| Field                         | Content                                                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `section`, `matched`, `total` | Winning section and its tally; `null`, 0 and 0 when rejected                                                                      |
+| `criteriaHash`                | First 12 hex characters of a SHA-256 over every rule's section, id, text and `qualifying` flag                                    |
+| `criteria`                    | Every rule in every section: `id`, `section`, `text` as configured (placeholders not filled), `qualifying`, `matched`, `note`     |
+| `sections`                    | Per section: `matched`, `total`, `qualified`                                                                                      |
+| `issuerRelevance`             | `matched`, `note`, `marketAnchors`, `overridden` and an optional `marketParty` (`kind`, `name`); only present with ticker context |
+
+### Failures and retries
+
+- If the first answer judges none of the configured rules, or leaves out the gate when the gate is required, the agent asks once more and uses the second answer as it is.
+- A rule the model leaves out counts as unmatched, with the note "No judgment returned; treated as not matched."
+- If `generateObject` throws (an HTTP error, unparseable output, an unknown rule id, an empty note), the pair counts as `failed` and gets no section row. The agent does not set `maxRetries`, so the AI SDK's default retries are the only ones. Because the pair has no row, the next batch or the next run fetches it again, until it classifies or the article falls out of the seven-day window. A batch where every pair throws ends the run with `no_progress`.
+- Token usage from every call, retries included, is added to the run record.
 
 ## Hermes agent configuration
 
-The article-analysis config schema is `articleAnalysisConfigSchema` in `apps/mediapulse/agents/article-analysis/src/config-schema.ts`. It is strict and has two fields, `acceptance` and `acceptanceCriteria`. A stored config that still carries older keys such as `openaiApiKey`, `openaiModel`, `prompts`, `maxContentChars`, `runPolicy` or the debounce fields fails validation, so remove them.
+The schema is `articleAnalysisConfigSchema` in `src/config-schema.ts`. It is strict and has two fields, `acceptance` and `acceptanceCriteria`. A stored config that still has older keys such as `openaiApiKey`, `openaiModel`, `prompts`, `maxContentChars`, `runPolicy` or the debounce fields fails validation, so remove them.
 
 ### `acceptance`
 
-LLM credentials used to classify articles into newsletter sections.
+Credentials for the classification model.
 
 | Field                | Type     | Default                      | Constraints |
 | -------------------- | -------- | ---------------------------- | ----------- |
@@ -121,41 +246,131 @@ LLM credentials used to classify articles into newsletter sections.
 | `acceptance.apiKey`  | `string` | `{{AI_API_KEY}}`             |             |
 | `acceptance.baseUrl` | `string` | `{{AI_BASE_URL}}`            | non-empty   |
 
-`acceptance.baseUrl` is the OpenAI-compatible base URL of the AI gateway. It is required and there is no fallback to `api.openai.com`. The classifier calls `openai(acceptance.model)` from `@ai-sdk/openai`, which uses the Responses API with strict JSON-schema output. The agent reads no `OPENAI_*` or `AI_*` process env. See [AI gateway variables](/mediapulse/apps/agents/content-generation#ai-gateway-variables).
+`acceptance.baseUrl` is the OpenAI-compatible base URL of the AI gateway. It is required, and there is no fallback to `api.openai.com`. The agent reads no `OPENAI_*` or `AI_*` process env. For the Hermes variables behind these defaults, see [AI gateway variables](/mediapulse/apps/agents/content-generation#ai-gateway-variables).
 
 ### `acceptanceCriteria`
 
-One entry per newsletter section: `{ section, criteria }`, where `section` is a `NEWSLETTER_SECTION_IDS` value and `criteria` holds at least one rule.
+An array with one entry per newsletter section, `{ section, criteria }`. `section` is a `NEWSLETTER_SECTION_IDS` value and `criteria` holds at least one rule. When the config leaves the field out, the defaults below are used. Operators edit the rules in the Hermes agent-config editor.
 
-| Rule field   | Type      | Default | Description                                                                                                                        |
-| ------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `id`         | `string`  |         | Stable slug, trimmed and non-empty. Score breakdowns reference it, so keep it when you edit the text.                              |
-| `text`       | `string`  |         | Inclusion instruction ("Include if the article ..."), trimmed and non-empty.                                                       |
-| `qualifying` | `boolean` | `false` | When `true`, the rule is part of the section's gate: the section competes for an article only if all its qualifying rules matched. |
+| Rule field   | Type      | Default | Description                                                                                                 |
+| ------------ | --------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `id`         | `string`  |         | Stable slug, trimmed and non-empty. Breakdowns and reasons reference it, so keep it when you edit the text. |
+| `text`       | `string`  |         | Inclusion instruction ("Include if the article ..."), trimmed and non-empty. May use placeholders.          |
+| `qualifying` | `boolean` | `false` | `true` makes the rule part of the section's gate.                                                           |
 
-The defaults seed four to six rules per section. Rule text can use `{{TICKER}}`, `{{TICKER_NAME}}`, `{{SECTOR}}`, `{{INDUSTRY}}`, `{{SUB_INDUSTRY}}`, `{{BUSINESS_ACTIVITY}}`, `{{ALIASES}}`, `{{COMPETITORS}}` and `{{REGULATORS}}`, which the agent fills per article from the ticker context. Hermes leaves these alone because no Hermes variable has those keys; do not create one that does.
+Any edit to a rule's section, id, text or `qualifying` flag changes `criteriaHash`, so stored breakdowns show which rule set scored them. Edits do not re-classify stored rows.
 
-## Deployment environment (`@mediapulse/env/agents-article-analysis`)
+Default rules (`DEFAULT_ACCEPTANCE_CRITERIA`), 39 in total:
 
-| Variable                     | Required | Notes                                                          |
-| ---------------------------- | -------- | -------------------------------------------------------------- |
-| `PORT`                       | Yes      | Agent HTTP port                                                |
-| `AGENT_AUTH_API_URL`         | Yes      | JWT/API-key verification endpoint                              |
-| `AGENT_DATA_API_URL`         | Yes      | Base URL for agent-data-api                                    |
-| `AGENT_REGISTRY_URL`         | No       | Needed for auto-register                                       |
-| `DOMAIN_INTEGRATION_API_KEY` | No       | Hermes domain integration API key for auto-register (mint JWT) |
-| `AGENT_PUBLIC_URL`           | No       | Needed for auto-register                                       |
-| `DOMAIN_INTEGRATION_ID`      | No       | Domain id (default `mediapulse`)                               |
-| `ALLOW_ANY_BEARER_FOR_LOCAL` | No       | Local-only; never use in production                            |
+| Section                 | Label in prompt           | Qualifying rules                                       | Other rules                                                                              |
+| ----------------------- | ------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `industryPulse`         | Industry Pulse            | `ip-macro-move`, `ip-market-named`                     | `ip-multi-issuer`, `ip-driver-named`, `ip-forward-impact`                                |
+| `issuerPerformance`     | Issuer Performance        | `pf-issuer-subject`, `pf-reported-result`              | `pf-period-stated`, `pf-direction-given`                                                 |
+| `issuerNews`            | Issuer News               | `in-issuer-subject`, `in-material-development`         | `in-specific-detail`, `in-consequence-stated`                                            |
+| `competitiveLandscape`  | Competitive Landscape     | `cl-peer-named`, `cl-peer-action`, `cl-market-overlap` | `cl-relative-dynamic`, `cl-issuer-side`                                                  |
+| `dealsAndMovements`     | Deals & Movements         | `dm-corporate-action`, `dm-parties-named`              | `dm-terms-stated`, `dm-confirmed`, `dm-market-link`                                      |
+| `regulatoryPolicyWatch` | Regulatory & Policy Watch | `rp-regulatory-topic`, `rp-authority-named`            | `rp-actionable-change`, `rp-instrument-named`, `rp-obligation-stated`, `rp-market-scope` |
+| `disruptorsOrTech`      | Disruptors / Tech         | `dt-tech-subject`, `dt-adopter-named`                  | `dt-concrete`, `dt-deployment-stage`, `dt-operating-change`                              |
+| `quickHits`             | Quick Hits                | `qh-market-actor`, `qh-single-fact`                    | `qh-not-elsewhere`, `qh-attributed`, `qh-standalone`                                     |
 
-## Pipeline usage
+The label comes from `MEDIAPULSE_NEWSLETTER_SECTIONS` and goes into the prompt, so renaming one changes classification. Reader-facing names come from `NEWSLETTER_SECTION_DISPLAY_LABEL_BY_ID` instead, which is why readers see "Corporate Actions" and "Technology & Innovation" for two of these sections. The rule text itself lives in `config-schema.ts`.
 
-Mediapulse KG flow order: **query-analysis** → **data-collection** → **article-analysis** → **content-generation** → **delivery**. Stagger collection ahead of analysis (for example by cron) so analysis sees fresh **`data_source`** rows.
+## Run result and activity
 
-- Included in **Pipeline C: Analysis & Newsletter** for the newsletter tail: `article-analysis -> content-generation -> delivery`
-- Example newsletter schedule: `0 20 * * *` in `Asia/Jakarta`
-- Input fan-out: `{ "tickerId": "db:userTicker:tickerId?where.enabled=true" }`
+### Hermes result
+
+`success` is false only when the status is `failed`. `message` is either `Classified N article(s): A assigned, R rejected.` or `No unanalyzed articles to classify.` A failed run that posted nothing also gets the second message, so check `success` and `details.failed` rather than the text.
+
+| `details` field | Meaning                                                                |
+| --------------- | ---------------------------------------------------------------------- |
+| `scored`        | Pairs posted, assigned and rejected together                           |
+| `assigned`      | Pairs that got a section                                               |
+| `rejected`      | Pairs posted with `section: null`                                      |
+| `failed`        | Pairs whose classification threw                                       |
+| `skippedByCap`  | Owned articles deleted by the per-ticker cap                           |
+| `cappedTickers` | Capped tickers reported by each `analysis.create`, summed over batches |
+| `backlog`       | Largest `dataSourceTotalCount` seen during the run                     |
+
+| Status            | When                                                                            |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `success`         | At least one pair posted and none failed, or the stop reason is `nothing_to_do` |
+| `partial_success` | At least one pair posted and at least one failed                                |
+| `failed`          | No pair posted, for any stop reason other than `nothing_to_do`                  |
+
+### Run record
+
+The `article_analysis_run` row holds `id`, `scheduleExecutionId` (when Hermes ran it from a schedule), `startedAt`, `completedAt`, `status`, `model`, `agentVersion`, the prompt, completion, reasoning and total token counts, `scored`, `rejected`, `backlog`, `stopReason` and `durationMs`. The agent does not set `tickerId`, even on a run scoped to one ticker.
+
+### Activity in Hermes
+
+When Hermes passes a job id, the agent posts progress to `POST {AGENT_REGISTRY_URL}/api/agent-activity` and ignores failures. The text comes from `utilities/build-activity-narrative.ts`:
+
+| When              | Title                                 | Description                                                                                                                                       |
+| ----------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| After first fetch | Analyzing articles                    | "Found N articles awaiting classification and starting to score them.", or "Checking for articles awaiting classification." when the backlog is 0 |
+| Each batch        | Classifying articles                  | "Scoring N articles against the acceptance criteria (X of Y so far)."                                                                             |
+| End               | Analysis complete, or Analysis failed | Counts, the stop reason in words, classification errors and cap skips. A failed run says "No articles could be classified this run."              |
+
+Logs use the messages `article-analysis run started`, `article-analysis batch completed`, `article-analysis run completed`, and `article-analysis classification failed` for each pair that threw.
+
+### Agent version
+
+`ARTICLE_ANALYSIS_AGENT_VERSION` in `src/constants.ts` (currently `4.2.0`) is returned by `GET /health`, sent to the agent registry at startup, and written to `article_analysis_run.agent_version` on both run writes. Each section row points to its run through `article_analysis_run_id`, so every classification can be traced to an agent version and a model. Bump the version when you change classification behavior.
+
+## Environment
+
+Variables come from `@mediapulse/env/agents-article-analysis`. The example file is `packages/mediapulse/env/env.agents.article-analysis.example`.
+
+| Variable                     | Required | Notes                                                             |
+| ---------------------------- | -------- | ----------------------------------------------------------------- |
+| `PORT`                       | No       | The example sets 4011. Without it the agent listens on 4010.      |
+| `AGENT_DATA_API_URL`         | Yes      | agent-data-api base URL                                           |
+| `AGENT_AUTH_API_URL`         | Yes      | Verifies bearer tokens                                            |
+| `AGENT_REGISTRY_URL`         | Yes      | Registry for auto-registration and activity posts                 |
+| `AGENT_PUBLIC_URL`           | Yes      | URL the registry uses to reach this agent                         |
+| `DOMAIN_INTEGRATION_API_KEY` | Yes      | Hermes domain integration key used to auto-register               |
+| `DOMAIN_INTEGRATION_ID`      | Yes      | Hermes domain integration id, `mediapulse` in the example         |
+| `ALLOW_ANY_BEARER_FOR_LOCAL` | No       | `true` accepts any bearer token. Local only, never in production. |
+
+## Running and testing locally
+
+1. From the repo root, run `./setup-agent-env.sh article-analysis`. It links the shared `.env` into the package and merges the example into `.env.local`.
+2. Start Postgres (`docker-compose up -d`), agent-data-api (`pnpm dev:agent-data-api`) and agent-auth-api (`pnpm dev:agent-auth-api`), or set `ALLOW_ANY_BEARER_FOR_LOCAL=true` instead of running agent-auth-api.
+3. Run `pnpm dev:agent-article-analysis`. The package's `dev` script runs `bun run --hot src/index.ts` with `.env.local` and `.env`, so it needs Bun.
+
+Unit tests are Vitest:
+
+```bash
+pnpm --filter @mediapulse/article-analysis test
+pnpm --filter @mediapulse/article-analysis test:coverage
+pnpm --filter @mediapulse/article-analysis type:check
+```
+
+`run.test.ts` covers the drain loop, input scoping and the run record. `llm-classify-section.test.ts` covers the prompt, gates, fallbacks, caps and the pinned rule-id sets.
+
+### Section-placement eval
+
+The eval in `scripts/eval-section-placement.mjs` runs `classifyArticleSection` against a real gateway over the 20 labelled articles in `scripts/lib/section-placement.cases.json` and prints accuracy per run.
+
+```bash
+AI_BASE_URL=... AI_API_KEY=... pnpm eval:section-placement
+```
+
+| Variable       | Default              | Purpose                         |
+| -------------- | -------------------- | ------------------------------- |
+| `AI_BASE_URL`  | required             | OpenAI-compatible gateway URL   |
+| `AI_API_KEY`   | required             | Gateway key                     |
+| `EVAL_MODEL`   | `openai/gpt-4o-mini` | Any model id the gateway serves |
+| `EVAL_REPEATS` | `1`                  | Repeat runs to measure variance |
+
+It uses the default `acceptanceCriteria` (`articleAnalysisConfigSchema.parse({})`), not the config stored in Hermes. Identical inputs swing by about 15 points between runs, so measure a same-code baseline with `EVAL_REPEATS=3` or more before and after a change, and set `EVAL_MODEL` to the model production uses. `scripts/lib/section-placement-eval.md` has the cases and the recorded baseline.
+
+### Re-classifying articles
+
+No run input re-analyzes articles. Pair selection keys on `data_source_ticker_section`, so deleting a pair's row makes it a candidate again on the next run, as long as the article was created in the last seven days. For an article owned by a ticker, all of its section rows must be gone. The system prompt and gate text live in `llm-classify-section.ts`, so changing them takes a PR; rule text lives in Hermes config.
 
 ## Related docs
 
 - [Content Generation Agent](/mediapulse/apps/agents/content-generation)
+- [agent-data-api](/mediapulse/apps/agent-data-api)
+- [Data Collection Agent](/mediapulse/apps/agents/data-collection)
