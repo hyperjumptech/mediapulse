@@ -38,6 +38,7 @@ export type ListMessagesOptions = {
    * include every field you read (plus extras like `internetMessageHeaders`).
    */
   select?: string[];
+  matches?: (message: GraphMessage) => boolean;
 };
 
 /**
@@ -83,6 +84,7 @@ export function createOutlookInboxClient(
         maxPages: listOptions?.maxPages,
         mailFolder,
         select: listOptions?.select,
+        matches: listOptions?.matches,
       });
     },
 
