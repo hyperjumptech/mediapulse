@@ -8,10 +8,12 @@ vi.mock("../services/organon-ingestion.js", () => ({
   listOrganonIngestionSends: vi.fn(),
   recordOrganonIngestionSends: vi.fn(),
   claimOrganonIngestionRetries: vi.fn(),
+  claimOrganonIngestionEmptyReadRetries: vi.fn(),
   markOrganonIngestionEvidenceChecked: vi.fn(),
 }));
 
 import {
+  claimOrganonIngestionEmptyReadRetries,
   claimOrganonIngestionRetries,
   listOrganonIngestionCandidates,
   listOrganonIngestionSends,
@@ -21,6 +23,7 @@ import {
 import {
   getOrganonIngestionCandidatesHandler,
   getOrganonIngestionSendsHandler,
+  postOrganonIngestionEmptyReadRetriesHandler,
   postOrganonIngestionEvidenceChecksHandler,
   postOrganonIngestionRetriesHandler,
   postOrganonIngestionSendsHandler,
@@ -32,6 +35,7 @@ const createApp = () => {
   app.get("/sends", getOrganonIngestionSendsHandler);
   app.post("/sends", postOrganonIngestionSendsHandler);
   app.post("/retries", postOrganonIngestionRetriesHandler);
+  app.post("/empty-read-retries", postOrganonIngestionEmptyReadRetriesHandler);
   app.post("/evidence-checks", postOrganonIngestionEvidenceChecksHandler);
 
   return app;
@@ -161,6 +165,32 @@ describe("organon ingestion routes", () => {
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ claimedJobIds: ["job-1"] });
+  });
+
+  it("returns the empty reads it claimed for a second send", async () => {
+    vi.mocked(claimOrganonIngestionEmptyReadRetries).mockResolvedValue({
+      claimedJobIds: ["job-1"],
+    });
+
+    const response = await postJson(createApp(), "/empty-read-retries", {
+      organonJobIds: ["job-1", "job-2"],
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ claimedJobIds: ["job-1"] });
+    expect(claimOrganonIngestionEmptyReadRetries).toHaveBeenCalledWith(
+      expect.anything(),
+      { organonJobIds: ["job-1", "job-2"] },
+    );
+  });
+
+  it("rejects an empty-read claim with no jobs", async () => {
+    const response = await postJson(createApp(), "/empty-read-retries", {
+      organonJobIds: [],
+    });
+
+    expect(response.status).toBe(400);
+    expect(claimOrganonIngestionEmptyReadRetries).not.toHaveBeenCalled();
   });
 
   it("returns the sends it marked as checked", async () => {

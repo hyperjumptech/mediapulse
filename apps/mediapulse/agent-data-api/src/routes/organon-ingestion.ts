@@ -15,6 +15,7 @@ import {
   postOrganonIngestionSendsResponseSchema,
 } from "@workspace/agent-data-api-contract";
 import {
+  claimOrganonIngestionEmptyReadRetries,
   claimOrganonIngestionRetries,
   listOrganonIngestionCandidates,
   listOrganonIngestionSends,
@@ -79,6 +80,24 @@ export async function postOrganonIngestionRetriesHandler(
     const body = await context.req.json();
     const data = await postOrganonIngestionRetriesBodySchema.parseAsync(body);
     const result = await claimOrganonIngestionRetries(mediapulsePrisma, data);
+    const response = postOrganonIngestionRetriesResponseSchema.parse(result);
+
+    return context.json(response, 200);
+  } catch (error) {
+    return internalError(context, error);
+  }
+}
+
+export async function postOrganonIngestionEmptyReadRetriesHandler(
+  context: Context,
+): Promise<Response> {
+  try {
+    const body = await context.req.json();
+    const data = await postOrganonIngestionRetriesBodySchema.parseAsync(body);
+    const result = await claimOrganonIngestionEmptyReadRetries(
+      mediapulsePrisma,
+      data,
+    );
     const response = postOrganonIngestionRetriesResponseSchema.parse(result);
 
     return context.json(response, 200);

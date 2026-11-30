@@ -20,7 +20,7 @@ const send = {
 };
 
 describe("organon ingestion contract", () => {
-  it("serves the candidates, sends, retries and evidence checks under one path", () => {
+  it("serves the candidates, sends, retries, empty-read retries and evidence checks under one path", () => {
     expect(agentDataApiPathname("v1", "organonIngestionCandidates")).toBe(
       "/api/v1/organon-ingestion/candidates",
     );
@@ -29,6 +29,12 @@ describe("organon ingestion contract", () => {
     );
     expect(agentDataApiPathname("v2", "organonIngestionRetries")).toBe(
       "/api/v2/organon-ingestion/retries",
+    );
+    expect(agentDataApiPathname("v1", "organonIngestionEmptyReadRetries")).toBe(
+      "/api/v1/organon-ingestion/empty-read-retries",
+    );
+    expect(agentDataApiPathname("v2", "organonIngestionEmptyReadRetries")).toBe(
+      "/api/v2/organon-ingestion/empty-read-retries",
     );
     expect(agentDataApiPathname("v1", "organonIngestionEvidenceChecks")).toBe(
       "/api/v1/organon-ingestion/evidence-checks",

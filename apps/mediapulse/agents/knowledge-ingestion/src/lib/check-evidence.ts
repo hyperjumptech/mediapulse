@@ -31,6 +31,7 @@ export type EvidenceCheckResult = {
   skipped: { unfinished: number; failed: number; jobNotFound: number };
   quotesUnchecked: number;
   valuesUnchecked: number;
+  emptyReads: Tally<{ canonicalUrl: string }>;
   withoutPoints: Tally<{ canonicalUrl: string }>;
   quotesNotInText: Tally<{ canonicalUrl: string; quote: string }>;
   figuresWithoutPoint: Tally<{
@@ -57,6 +58,16 @@ export type EvidenceCheckResult = {
   }>;
   partialJobs: Tally<{ canonicalUrl: string }>;
   errors: Tally<{ canonicalUrl: string; message: string }>;
+};
+
+export type EmptyRead = Pick<
+  OrganonIngestionSentArticle,
+  "canonicalUrl" | "tickerSymbols" | "organonJobId"
+>;
+
+export type EvidenceCheckOutcome = {
+  result: EvidenceCheckResult;
+  emptyReads: EmptyRead[];
 };
 
 const emptyTally = <Example>(): Tally<Example> => ({ count: 0, examples: [] });
@@ -192,7 +203,7 @@ export const checkEvidence = async ({
   sentBefore: Date;
   take: number;
   concurrency: number;
-}): Promise<EvidenceCheckResult> => {
+}): Promise<EvidenceCheckOutcome> => {
   const { sends } = await dataApi.organonIngestionSends.get({
     sentAfter: sentAfter.toISOString(),
     sentBefore: sentBefore.toISOString(),
@@ -206,6 +217,7 @@ export const checkEvidence = async ({
     skipped: { unfinished: 0, failed: 0, jobNotFound: 0 },
     quotesUnchecked: 0,
     valuesUnchecked: 0,
+    emptyReads: emptyTally(),
     withoutPoints: emptyTally(),
     quotesNotInText: emptyTally(),
     figuresWithoutPoint: emptyTally(),
@@ -216,8 +228,9 @@ export const checkEvidence = async ({
     partialJobs: emptyTally(),
     errors: emptyTally(),
   };
+  const emptyReads: EmptyRead[] = [];
   if (sends.length === 0) {
-    return result;
+    return { result, emptyReads };
   }
   const relations = await organon.marketRelations();
   const finishedJobIds: string[] = [];
@@ -238,6 +251,16 @@ export const checkEvidence = async ({
         }
         if (job.status !== "completed") {
           result.skipped.failed += 1;
+          finishedJobIds.push(send.organonJobId);
+          return;
+        }
+        if (job.isEmptyRead) {
+          note(result.emptyReads, { canonicalUrl: send.canonicalUrl });
+          emptyReads.push({
+            canonicalUrl: send.canonicalUrl,
+            tickerSymbols: send.tickerSymbols,
+            organonJobId: send.organonJobId,
+          });
           finishedJobIds.push(send.organonJobId);
           return;
         }
@@ -276,5 +299,5 @@ export const checkEvidence = async ({
     result.marked += checkedJobIds.length;
   }
 
-  return result;
+  return { result, emptyReads };
 };

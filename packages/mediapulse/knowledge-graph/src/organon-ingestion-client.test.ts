@@ -329,7 +329,7 @@ describe("createOrganonIngestionClient", () => {
     );
   });
 
-  it("reads a job's status, the links it wrote and whether it was cut off, and returns null for a job this key never started", async () => {
+  it("reads a job's status, the links it wrote, whether it was cut off and whether it read nothing, and returns null for a job this key never started", async () => {
     const fetchImpl = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(
@@ -393,6 +393,18 @@ describe("createOrganonIngestionClient", () => {
           200,
         ),
       )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            job: {
+              id: "job-6",
+              status: "completed",
+              result: { instances: [], added: null, warnings: [] },
+            },
+          },
+          200,
+        ),
+      )
       .mockResolvedValueOnce(jsonResponse({ error: "Job not found." }, 404))
       .mockResolvedValueOnce(jsonResponse({ error: "boom" }, 500));
     const client = createClient(fetchImpl);
@@ -403,16 +415,25 @@ describe("createOrganonIngestionClient", () => {
         { subject: MAPB, predicate: `${MP}partnersWith`, object: SHOPEE },
       ],
       isPartial: false,
+      isEmptyRead: false,
     });
     await expect(client.getJob("job-2")).resolves.toEqual({
       status: "running",
       writtenLinks: [],
       isPartial: false,
+      isEmptyRead: false,
     });
     await expect(client.getJob("job-5")).resolves.toEqual({
       status: "completed",
       writtenLinks: null,
       isPartial: true,
+      isEmptyRead: false,
+    });
+    await expect(client.getJob("job-6")).resolves.toEqual({
+      status: "completed",
+      writtenLinks: [],
+      isPartial: false,
+      isEmptyRead: true,
     });
     await expect(client.getJob("job-3")).resolves.toBeNull();
     await expect(client.getJob("job-4")).rejects.toThrow(
@@ -420,6 +441,67 @@ describe("createOrganonIngestionClient", () => {
     );
     expect(fetchImpl.mock.calls[0]?.[0]).toBe(
       "https://organon.example/api/v1/ingestion/jobs/job-1",
+    );
+  });
+
+  it("reads back the request a job was sent with, and returns null once its text is gone or the job is unknown", async () => {
+    const metadata = [
+      { predicate: `${MP}canonicalUrl`, value: "https://kontan.co.id/a" },
+      { predicate: `${MP}placedFor`, iri: MAPB },
+    ];
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            job: {
+              id: "job-1",
+              name: "Map Boga buka gerai",
+              status: "completed",
+              sourceClassIri: `${MP}DataSource`,
+              metadata,
+              result: {
+                instances: [],
+                source: { kind: "text", text: "# Map Boga buka gerai" },
+              },
+            },
+          },
+          200,
+        ),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            job: {
+              id: "job-2",
+              name: "Gone",
+              status: "completed",
+              sourceClassIri: `${MP}DataSource`,
+              metadata,
+              result: { instances: [], source: { kind: "text", text: null } },
+            },
+          },
+          200,
+        ),
+      )
+      .mockResolvedValueOnce(jsonResponse({ error: "Job not found." }, 404))
+      .mockResolvedValueOnce(jsonResponse({ error: "boom" }, 500));
+    const client = createClient(fetchImpl);
+
+    await expect(client.readJobRequest("job-1")).resolves.toEqual({
+      title: "Map Boga buka gerai",
+      content: "# Map Boga buka gerai",
+      sourceClassIri: `${MP}DataSource`,
+      classIris: ARTICLE_CLASS_IRIS,
+      metadata,
+    });
+    await expect(client.readJobRequest("job-2")).resolves.toBeNull();
+    await expect(client.readJobRequest("job-3")).resolves.toBeNull();
+    await expect(client.readJobRequest("job-4")).rejects.toThrow(
+      "Organon answered 500 to a read of job job-4",
+    );
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(
+      "https://organon.example/api/v1/ingestion/jobs/job-1?includeText=true",
     );
   });
 

@@ -12,10 +12,15 @@ import { logger } from "@workspace/logger";
 import type { OrganonIngestionConfig } from "./config-schema.js";
 import {
   checkEvidence,
+  type EmptyRead,
   type EvidenceCheckResult,
 } from "./lib/check-evidence.js";
 import { fetchMissingBodies } from "./lib/fetch-missing-bodies.js";
 import { createPublisherResolver } from "./lib/publisher-resolver.js";
+import {
+  type EmptyReadRetryResult,
+  retryEmptyReads,
+} from "./lib/retry-empty-reads.js";
 import { sweepFailedJobs, type SweepResult } from "./lib/sweep-failed-jobs.js";
 
 export type Input = { limit?: number };
@@ -233,9 +238,10 @@ export const createRunHandler =
     }
 
     let evidence: EvidenceCheckResult | { error: string } | null = null;
+    let emptyReads: readonly EmptyRead[] | null = null;
     if (config.evidenceCheck.enabled) {
       try {
-        evidence = await checkEvidence({
+        const outcome = await checkEvidence({
           organon,
           dataApi,
           sentAfter: new Date(
@@ -245,9 +251,27 @@ export const createRunHandler =
           take: config.evidenceCheck.maxArticles,
           concurrency: config.concurrency,
         });
+        evidence = outcome.result;
+        emptyReads = outcome.emptyReads;
       } catch (error) {
         logger.error({ err: error }, "Evidence check failed");
         evidence = { error: describeError(error) };
+      }
+    }
+
+    let emptyReadRetries: EmptyReadRetryResult | { error: string } | null =
+      null;
+    if (emptyReads !== null) {
+      try {
+        emptyReadRetries = await retryEmptyReads({
+          organon,
+          dataApi,
+          emptyReads,
+          now,
+        });
+      } catch (error) {
+        logger.error({ err: error }, "Empty-read retry failed");
+        emptyReadRetries = { error: describeError(error) };
       }
     }
 
@@ -267,6 +291,7 @@ export const createRunHandler =
       unknownTickers,
       sweep,
       evidence,
+      emptyReadRetries,
       failures: failures.slice(0, MAX_REPORTED_FAILURES),
       jobFailures: (jobFailures ?? []).slice(0, MAX_REPORTED_FAILURES),
     };
