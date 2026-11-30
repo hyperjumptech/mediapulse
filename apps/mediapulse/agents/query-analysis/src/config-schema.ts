@@ -20,9 +20,10 @@ const languageModelSchema = z
   .object({
     baseUrl: z
       .string()
+      .min(1)
       .default("{{AI_BASE_URL}}")
       .describe("OpenAI-compatible base URL"),
-    model: z.string().default("{{AI_MODEL}}"),
+    model: z.string().default("{{QUERY_ANALYSIS_MODEL}}"),
     apiKey: z.string().default("{{AI_API_KEY}}"),
   })
   .prefault({})

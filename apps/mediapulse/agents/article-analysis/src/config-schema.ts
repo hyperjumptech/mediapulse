@@ -115,9 +115,9 @@ const PLACEHOLDER_TOKENS = ACCEPTANCE_CRITERIA_PLACEHOLDERS.map(
 /** OpenAI-compatible LLM credentials used to classify articles into newsletter sections. */
 const acceptanceSchema = z
   .object({
-    model: z.string().default("{{AI_MODEL}}"),
+    model: z.string().default("{{ARTICLE_ANALYSIS_MODEL}}"),
     apiKey: z.string().default("{{AI_API_KEY}}"),
-    baseUrl: z.string().default("{{AI_BASE_URL}}"),
+    baseUrl: z.string().min(1).default("{{AI_BASE_URL}}"),
   })
   .prefault({})
   .describe("LLM (OpenAI-compatible) credentials used to classify articles.");

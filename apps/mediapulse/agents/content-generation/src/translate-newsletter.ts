@@ -29,7 +29,7 @@ const translatedNewsletterSchema = z.object({
 /** Credentials needed to reach the OpenAI-compatible endpoint. */
 export type TranslationCredentials = {
   openaiApiKey: string;
-  baseUrl?: string;
+  baseUrl: string;
 };
 
 /** Arguments for a single translation `generateObject` call. */
@@ -281,9 +281,7 @@ export async function translateNewsletter(
 
   const openai = createOpenAI({
     apiKey: params.credentials.openaiApiKey,
-    ...(params.credentials.baseUrl
-      ? { baseURL: params.credentials.baseUrl }
-      : {}),
+    baseURL: params.credentials.baseUrl,
   });
   const model = openai(params.model);
   const languageName = LANGUAGE_NAMES[params.targetLanguage];

@@ -15,7 +15,7 @@ describe("ContentGenerationConfigSchema", () => {
     const parsed = ContentGenerationConfigSchema.parse({});
 
     expect(parsed.model.apiKey).toBe("{{AI_API_KEY}}");
-    expect(parsed.model.model).toBe("{{AI_MODEL}}");
+    expect(parsed.model.model).toBe("{{CONTENT_GENERATION_MODEL}}");
     expect(parsed.model.baseUrl).toBe("{{AI_BASE_URL}}");
     expect(parsed.duplicateGuard.timezone).toBe("Asia/Jakarta");
     expect(parsed.maxFetchesPerRun).toBe(18);
@@ -151,7 +151,7 @@ describe("resolveContentGenerationConfig", () => {
     const resolved = resolveContentGenerationConfig({});
 
     expect(resolved.model.apiKey).toBe("{{AI_API_KEY}}");
-    expect(resolved.model.model).toBe("{{AI_MODEL}}");
+    expect(resolved.model.model).toBe("{{CONTENT_GENERATION_MODEL}}");
     expect(resolved.duplicateGuard.timezone).toBe("Asia/Jakarta");
   });
 

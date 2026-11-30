@@ -875,7 +875,7 @@ export async function generateNewsletterWithLlm(
 
   const openai = createOpenAI({
     apiKey: config.model.apiKey,
-    ...(config.model.baseUrl ? { baseURL: config.model.baseUrl } : {}),
+    baseURL: config.model.baseUrl,
   });
   const model = openai(config.model.model);
 

@@ -41,10 +41,9 @@ const mapWithConcurrency = async (items, limit, worker) => {
 };
 
 const main = async () => {
-  const apiKey = requireEnv("OPENROUTER_API_KEY");
+  const apiKey = requireEnv("AI_API_KEY");
   const model = process.env.EVAL_MODEL ?? "openai/gpt-4o-mini";
-  const baseUrl =
-    process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
+  const baseUrl = requireEnv("AI_BASE_URL");
   const repeats = Number.parseInt(process.env.EVAL_REPEATS ?? "1", 10);
   const cases = JSON.parse(readFileSync(CASES_PATH, "utf8"));
   const { acceptanceCriteria } = articleAnalysisConfigSchema.parse({});

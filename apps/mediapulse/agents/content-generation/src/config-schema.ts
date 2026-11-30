@@ -12,14 +12,13 @@ const modelSchema = z
       .describe("OpenAI-compatible API key for newsletter generation."),
     model: z
       .string()
-      .default("{{AI_MODEL}}")
+      .default("{{CONTENT_GENERATION_MODEL}}")
       .describe("Model id for newsletter generation."),
     baseUrl: z
       .string()
+      .min(1)
       .default("{{AI_BASE_URL}}")
-      .describe(
-        "OpenAI-compatible base URL (for example an OpenRouter gateway).",
-      ),
+      .describe("OpenAI-compatible base URL of the AI gateway."),
   })
   .prefault({})
   .describe("LLM credentials for newsletter generation.");

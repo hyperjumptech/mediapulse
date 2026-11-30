@@ -20,17 +20,14 @@ An empty `{}` validates into the recommended end-to-end setup; override only wha
 
 Create these variables in Hermes so placeholder defaults resolve at run time:
 
-| Variable            | Used for                                        |
-| ------------------- | ----------------------------------------------- |
-| `SERPER_API_KEY`    | Serper search and fetch provider                |
-| `TAVILY_API_KEY`    | Tavily search and fetch provider                |
-| `EXA_API_KEY`       | Exa search and fetch provider                   |
-| `DIFFBOT_API_KEY`   | Diffbot fetch provider (fetch-only)             |
-| `FIRECRAWL_API_KEY` | Firecrawl (hosted) search and fetch provider    |
-| `JINA_API_KEY`      | Jina Reader fetch provider (fetch-only)         |
-| `AI_API_KEY`        | LLM relevance filter (OpenAI-compatible key)    |
-| `AI_MODEL`          | LLM relevance filter model id                   |
-| `AI_BASE_URL`       | LLM relevance filter base URL (e.g. OpenRouter) |
+| Variable            | Used for                                     |
+| ------------------- | -------------------------------------------- |
+| `SERPER_API_KEY`    | Serper search and fetch provider             |
+| `TAVILY_API_KEY`    | Tavily search and fetch provider             |
+| `EXA_API_KEY`       | Exa search and fetch provider                |
+| `DIFFBOT_API_KEY`   | Diffbot fetch provider (fetch-only)          |
+| `FIRECRAWL_API_KEY` | Firecrawl (hosted) search and fetch provider |
+| `JINA_API_KEY`      | Jina Reader fetch provider (fetch-only)      |
 
 If a variable is missing, the literal `{{NAME}}` is passed through and the affected provider
 fails with a clear auth error.
@@ -48,8 +45,7 @@ fails with a clear auth error.
    supply `baseUrl` and an operator-defined `headers` map instead of an `apiKey`.
    Entry shape: `{ provider: "firecrawl_selfhosted", baseUrl, headers }`.
 
-4. **relevance** — LLM filter credentials (`apiKey`, `model`, optional `baseUrl`).
-5. **collection** — `targetSavedSources` (default 15) and `maxRounds` (default 3) for the repeat loop.
+4. **collection** — `targetSavedSources` (default 15) and `maxRounds` (default 3) for the repeat loop.
 
 Freshness (7-day window), the dead-URL cache, and the per-host error breaker are always on with
 internal defaults and have no config knobs.

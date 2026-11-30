@@ -59,9 +59,8 @@ const pct = (value) => `${(value * 100).toFixed(1)}%`;
 
 const main = async () => {
   const options = parseArgs(process.argv.slice(2));
-  const apiKey = requireEnv("OPENROUTER_API_KEY");
-  const baseUrl =
-    process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
+  const apiKey = requireEnv("AI_API_KEY");
+  const baseUrl = requireEnv("AI_BASE_URL");
   const cache = options.noCache ? undefined : new ResponseCache(CACHE_DIR);
 
   const cases = JSON.parse(readFileSync(CASES_PATH, "utf8")).map(

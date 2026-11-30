@@ -15,14 +15,6 @@
   // and dedup before fetch. gl/hl steer Serper; Exa ignores locale.
   "web_search_locales": [{ "gl": "id", "hl": "id" }],
 
-  // LLM relevance filter (OpenAI-compatible). Judges each candidate page against
-  // the agent contract brief; falls back to keyword matching on error.
-  "relevance": {
-    "apiKey": "{{AI_API_KEY}}",
-    "model": "{{AI_MODEL}}",
-    "baseUrl": "{{AI_BASE_URL}}",
-  },
-
   // Repeat-loop targets: keep collecting until the ticker has this many saved
   // sources today, or maxRounds is reached.
   "collection": {

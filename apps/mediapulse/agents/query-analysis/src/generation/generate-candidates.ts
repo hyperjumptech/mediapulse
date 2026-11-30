@@ -281,7 +281,7 @@ export const generateQueryCandidates = async (
   try {
     const openai = createOpenAI({
       apiKey: input.ai.apiKey,
-      ...(input.ai.baseUrl ? { baseURL: input.ai.baseUrl } : {}),
+      baseURL: input.ai.baseUrl,
     });
 
     const result = await generate({

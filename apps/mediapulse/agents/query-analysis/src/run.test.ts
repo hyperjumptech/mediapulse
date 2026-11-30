@@ -33,7 +33,11 @@ const baseTicker = {
 
 const config = queryAnalysisConfigSchema.parse({
   web_search: [{ provider: "serper", apiKey: "sk-serper" }],
-  language_model: { apiKey: "sk-ai", model: "test-model", baseUrl: "" },
+  language_model: {
+    apiKey: "sk-ai",
+    model: "test-model",
+    baseUrl: "https://gateway.example.com/v1",
+  },
   // One per intent keeps the fixture small; the quota logic itself is covered in
   // generate-with-coverage.test.ts.
   generation: { queriesPerIntent: 1 },

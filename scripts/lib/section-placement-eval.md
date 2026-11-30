@@ -15,16 +15,15 @@ gate change, or model change needs a same-code baseline first.
 ## Running it
 
 ```bash
-OPENROUTER_API_KEY=... pnpm eval:section-placement
+AI_BASE_URL=... AI_API_KEY=... pnpm eval:section-placement
 ```
 
 Optional environment:
 
-| Variable              | Default                        | Purpose                         |
-| --------------------- | ------------------------------ | ------------------------------- |
-| `EVAL_MODEL`          | `openai/gpt-4o-mini`           | Any OpenRouter model id         |
-| `EVAL_REPEATS`        | `1`                            | Repeat runs to measure variance |
-| `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | OpenAI-compatible endpoint      |
+| Variable       | Default              | Purpose                         |
+| -------------- | -------------------- | ------------------------------- |
+| `EVAL_MODEL`   | `openai/gpt-4o-mini` | Any model id the gateway serves |
+| `EVAL_REPEATS` | `1`                  | Repeat runs to measure variance |
 
 Use `EVAL_REPEATS=3` or more before and after a change. A change is only meaningful if it moves the
 mean beyond the baseline range.
@@ -51,5 +50,5 @@ The 15-point spread across identical inputs is the measurement problem this eval
 Treat the range, not the mean, as the bar to clear.
 
 - Important: this baseline is model-specific. Production reads its model from the Hermes agent
-  config (`{{AI_MODEL}}`), so re-baseline with `EVAL_MODEL` set to whatever production runs before
+  config (`{{ARTICLE_ANALYSIS_MODEL}}`), so re-baseline with `EVAL_MODEL` set to whatever production runs before
   drawing conclusions about production.
