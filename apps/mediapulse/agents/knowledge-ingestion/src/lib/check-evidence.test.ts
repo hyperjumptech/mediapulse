@@ -65,6 +65,7 @@ const setup = ({
   evidence = evidenceOf(),
   writtenLinks = [],
   isPartial = false,
+  isEmptyRead = false,
   listedCompanies = new Set(),
 }: {
   sends: OrganonIngestionSentArticle[];
@@ -72,6 +73,7 @@ const setup = ({
   evidence?: ArticleEvidence;
   writtenLinks?: WrittenLink[] | null;
   isPartial?: boolean;
+  isEmptyRead?: boolean;
   listedCompanies?: ReadonlySet<string>;
 }) => {
   const dataApi = {
@@ -88,13 +90,15 @@ const setup = ({
     getJob: vi
       .fn()
       .mockResolvedValue(
-        status === null ? null : { status, writtenLinks, isPartial },
+        status === null
+          ? null
+          : { status, writtenLinks, isPartial, isEmptyRead },
       ),
     articleEvidence: vi.fn().mockResolvedValue(evidence),
     marketRelations: vi.fn().mockResolvedValue(RELATIONS),
     listedCompaniesAmong: vi.fn().mockResolvedValue(listedCompanies),
   };
-  const run = () =>
+  const runOutcome = () =>
     checkEvidence({
       organon,
       dataApi: dataApi as unknown as Parameters<
@@ -105,8 +109,9 @@ const setup = ({
       take: 200,
       concurrency: 2,
     });
+  const run = async () => (await runOutcome()).result;
 
-  return { dataApi, organon, run };
+  return { dataApi, organon, run, runOutcome };
 };
 
 describe("checkEvidence", () => {
@@ -130,6 +135,7 @@ describe("checkEvidence", () => {
       sends: 1,
       checked: 1,
       marked: 1,
+      emptyReads: { count: 0 },
       withoutPoints: { count: 0 },
       quotesNotInText: { count: 0 },
       figuresWithoutPoint: { count: 0 },
@@ -141,6 +147,35 @@ describe("checkEvidence", () => {
       errors: { count: 0 },
     });
     expect(organon.listedCompaniesAmong).not.toHaveBeenCalled();
+  });
+
+  it("counts a completed job that read nothing as an empty read, skips its other checks, marks it checked and returns it for a second send", async () => {
+    const { dataApi, organon, runOutcome } = setup({
+      sends: [sent()],
+      isEmptyRead: true,
+      evidence: evidenceOf({ points: [] }),
+    });
+
+    const { result, emptyReads } = await runOutcome();
+
+    expect(result).toMatchObject({
+      sends: 1,
+      checked: 0,
+      marked: 1,
+      emptyReads: { count: 1, examples: [{ canonicalUrl: ARTICLE_URL }] },
+      withoutPoints: { count: 0 },
+    });
+    expect(emptyReads).toEqual([
+      {
+        canonicalUrl: ARTICLE_URL,
+        tickerSymbols: ["MAPB", "MAPI"],
+        organonJobId: "job-1",
+      },
+    ]);
+    expect(organon.articleEvidence).not.toHaveBeenCalled();
+    expect(dataApi.organonIngestionEvidenceChecks.create).toHaveBeenCalledWith({
+      organonJobIds: ["job-1"],
+    });
   });
 
   it("flags a quote that isn't in the text Mediapulse sent", async () => {

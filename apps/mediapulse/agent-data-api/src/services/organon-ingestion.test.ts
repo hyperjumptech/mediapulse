@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  claimOrganonIngestionEmptyReadRetries,
   claimOrganonIngestionRetries,
   listOrganonIngestionCandidates,
   listOrganonIngestionSends,
@@ -502,7 +503,7 @@ describe("recordOrganonIngestionSends", () => {
     vi.restoreAllMocks();
   });
 
-  it("records the tickers and job of each send, and clears an earlier retry and check", async () => {
+  it("records the tickers and job of each send, clears an earlier retry and check, and keeps its empty-read retry", async () => {
     const { db, upsert } = createDb({ recentUrls: [], placements: [] });
 
     const result = await recordOrganonIngestionSends(db, [
@@ -556,6 +557,36 @@ describe("claimOrganonIngestionRetries", () => {
     expect(updateMany).toHaveBeenNthCalledWith(1, {
       where: { organonJobId: "job-1", failureRetriedAt: null },
       data: { failureRetriedAt: NOW },
+    });
+  });
+});
+
+describe("claimOrganonIngestionEmptyReadRetries", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("claims each empty read once, only while its article was never sent again for one", async () => {
+    const { db, updateMany } = createDb({ recentUrls: [], placements: [] });
+    updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
+
+    const result = await claimOrganonIngestionEmptyReadRetries(
+      db,
+      { organonJobIds: ["job-1", "job-2", "job-1"] },
+      NOW,
+    );
+
+    expect(result).toEqual({ claimedJobIds: ["job-1"] });
+    expect(updateMany).toHaveBeenCalledTimes(2);
+    expect(updateMany).toHaveBeenNthCalledWith(1, {
+      where: { organonJobId: "job-1", emptyReadRetriedAt: null },
+      data: { emptyReadRetriedAt: NOW },
+    });
+    expect(updateMany).toHaveBeenNthCalledWith(2, {
+      where: { organonJobId: "job-2", emptyReadRetriedAt: null },
+      data: { emptyReadRetriedAt: NOW },
     });
   });
 });

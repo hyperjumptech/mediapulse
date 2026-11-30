@@ -863,6 +863,22 @@ export const agentDataApiManifest = defineAgentDataApiManifest({
       },
     },
   },
+  organonIngestionEmptyReadRetries: {
+    v1: {
+      pathSegment: "/organon-ingestion/empty-read-retries",
+      post: {
+        body: postOrganonIngestionRetriesBodySchema,
+        response: postOrganonIngestionRetriesResponseSchema,
+      },
+    },
+    v2: {
+      pathSegment: "/organon-ingestion/empty-read-retries",
+      post: {
+        body: postOrganonIngestionRetriesBodySchema,
+        response: postOrganonIngestionRetriesResponseSchema,
+      },
+    },
+  },
   organonIngestionEvidenceChecks: {
     v1: {
       pathSegment: "/organon-ingestion/evidence-checks",

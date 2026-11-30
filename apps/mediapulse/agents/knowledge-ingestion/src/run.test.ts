@@ -99,6 +99,13 @@ const setup = ({
     organonIngestionRetries: {
       create: vi.fn().mockResolvedValue({ claimedJobIds }),
     },
+    organonIngestionEmptyReadRetries: {
+      create: vi
+        .fn()
+        .mockImplementation(({ organonJobIds }: { organonJobIds: string[] }) =>
+          Promise.resolve({ claimedJobIds: organonJobIds }),
+        ),
+    },
     organonIngestionEvidenceChecks: {
       create: vi
         .fn()
@@ -144,7 +151,9 @@ const setup = ({
       status: "completed",
       writtenLinks: [],
       isPartial: false,
+      isEmptyRead: false,
     }),
+    readJobRequest: vi.fn().mockResolvedValue(null),
     articleEvidence: vi.fn().mockResolvedValue({
       points: [],
       figuresWithoutPoint: [],
@@ -606,6 +615,63 @@ describe("knowledge-ingestion run", () => {
           marked: 1,
           withoutPoints: { count: 1 },
         },
+        emptyReadRetries: { claimed: 0, resent: 0, failed: 0 },
+      },
+    });
+  });
+
+  it("sends an article whose earlier job read nothing again, once, with the request that job had", async () => {
+    const { deps, dataApi, organon } = setup({ candidates: [] });
+    const earlierRequest = {
+      title: "Map Boga Adiperkasa buka gerai baru",
+      content: "# Map Boga Adiperkasa buka gerai baru",
+      sourceClassIri: "https://mediapulse.hyperjump.tech/ontology#DataSource",
+      classIris: ["https://mediapulse.hyperjump.tech/ontology#ArticlePoint"],
+      metadata: [],
+    };
+    dataApi.organonIngestionSends.get.mockResolvedValue({
+      sends: [
+        {
+          canonicalUrl: "https://www.kontan.co.id/news/map-boga",
+          tickerSymbols: ["MAPB"],
+          organonJobId: "job-empty",
+          sentAt: "2026-11-16T03:05:00.000Z",
+          title: "Map Boga Adiperkasa buka gerai baru",
+          description: null,
+          content: "Isi artikel.",
+        },
+      ],
+    });
+    organon.getJob.mockResolvedValue({
+      status: "completed",
+      writtenLinks: [],
+      isPartial: false,
+      isEmptyRead: true,
+    });
+    organon.readJobRequest.mockResolvedValue(earlierRequest);
+
+    const result = await runWith(deps);
+
+    expect(
+      dataApi.organonIngestionEmptyReadRetries.create,
+    ).toHaveBeenCalledWith({ organonJobIds: ["job-empty"] });
+    expect(organon.readJobRequest).toHaveBeenCalledWith("job-empty");
+    expect(organon.startIngestion).toHaveBeenCalledWith(earlierRequest);
+    expect(organon.articleEvidence).not.toHaveBeenCalled();
+    expect(dataApi.organonIngestionSends.create).toHaveBeenCalledWith([
+      {
+        canonicalUrl: "https://www.kontan.co.id/news/map-boga",
+        tickerSymbols: ["MAPB"],
+        organonJobId: "job-1",
+        sentAt: NOW.toISOString(),
+      },
+    ]);
+    expect(result).toMatchObject({
+      success: true,
+      details: {
+        sent: 0,
+        evidence: { sends: 1, checked: 0, emptyReads: { count: 1 } },
+        emptyReadRetries: { claimed: 1, resent: 1, failed: 0 },
       },
     });
   });
@@ -616,7 +682,10 @@ describe("knowledge-ingestion run", () => {
     const result = await runWith(deps, { evidenceCheck: { enabled: false } });
 
     expect(dataApi.organonIngestionSends.get).not.toHaveBeenCalled();
-    expect(result.details).toMatchObject({ evidence: null });
+    expect(result.details).toMatchObject({
+      evidence: null,
+      emptyReadRetries: null,
+    });
   });
 
   it("still succeeds when the evidence check itself fails", async () => {

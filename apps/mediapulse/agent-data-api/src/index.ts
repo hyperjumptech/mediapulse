@@ -85,6 +85,7 @@ import {
 import {
   getOrganonIngestionCandidatesHandler,
   getOrganonIngestionSendsHandler,
+  postOrganonIngestionEmptyReadRetriesHandler,
   postOrganonIngestionEvidenceChecksHandler,
   postOrganonIngestionRetriesHandler,
   postOrganonIngestionSendsHandler,
@@ -271,6 +272,9 @@ const routeHandlers = {
   },
   organonIngestionRetries: {
     post: postOrganonIngestionRetriesHandler,
+  },
+  organonIngestionEmptyReadRetries: {
+    post: postOrganonIngestionEmptyReadRetriesHandler,
   },
   organonIngestionEvidenceChecks: {
     post: postOrganonIngestionEvidenceChecksHandler,

@@ -332,6 +332,25 @@ export const claimOrganonIngestionRetries = async (
   return { claimedJobIds };
 };
 
+export const claimOrganonIngestionEmptyReadRetries = async (
+  db: OrganonIngestionDb,
+  { organonJobIds }: PostOrganonIngestionRetriesBody,
+  now: Date = new Date(),
+): Promise<PostOrganonIngestionRetriesResponse> => {
+  const claimedJobIds: string[] = [];
+  for (const organonJobId of uniqueInOrder(organonJobIds)) {
+    const result = await db.organonArticleSend.updateMany({
+      where: { organonJobId, emptyReadRetriedAt: null },
+      data: { emptyReadRetriedAt: now },
+    });
+    if (result.count > 0) {
+      claimedJobIds.push(organonJobId);
+    }
+  }
+
+  return { claimedJobIds };
+};
+
 export const markOrganonIngestionEvidenceChecked = async (
   db: OrganonIngestionDb,
   { organonJobIds }: PostOrganonIngestionEvidenceChecksBody,

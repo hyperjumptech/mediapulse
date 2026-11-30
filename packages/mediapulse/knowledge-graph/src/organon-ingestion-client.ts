@@ -114,6 +114,7 @@ export type IngestionJob = {
   status: IngestionJobStatus;
   writtenLinks: WrittenLink[] | null;
   isPartial: boolean;
+  isEmptyRead: boolean;
 };
 
 export type MarketRelations = ReadonlyMap<string, ReadonlySet<string>>;
@@ -130,6 +131,7 @@ export type OrganonIngestionClient = {
   }) => Promise<FailedIngestionJobsPage>;
   retryJob: (jobId: string) => Promise<"retried" | "not-retryable">;
   getJob: (jobId: string) => Promise<IngestionJob | null>;
+  readJobRequest: (jobId: string) => Promise<IngestionRequest | null>;
   articleEvidence: (canonicalUrl: string) => Promise<ArticleEvidence>;
   marketRelations: () => Promise<MarketRelations>;
   listedCompaniesAmong: (
@@ -210,6 +212,26 @@ const jobResultSchema = z.object({
 type JobResult = z.infer<typeof jobResultSchema>;
 
 const partialJobResultSchema = z.object({ isPartial: z.literal(true) });
+
+const emptyJobResultSchema = z.object({
+  instances: z.array(z.unknown()).length(0),
+});
+
+const jobRequestSchema = z.object({
+  job: z.object({
+    name: z.string().min(1),
+    sourceClassIri: z.string().min(1),
+    metadata: z.array(
+      z.union([
+        z.object({ predicate: z.string(), iri: z.string() }),
+        z.object({ predicate: z.string(), value: z.string() }),
+      ]),
+    ),
+    result: z.object({
+      source: z.object({ text: z.string().min(1) }),
+    }),
+  }),
+});
 
 const jobSchema = z.object({
   job: z.object({
@@ -679,6 +701,34 @@ export const createOrganonIngestionClient = ({
         status: job.status,
         writtenLinks: result.success ? linksWrittenBy(result.data) : null,
         isPartial: partialJobResultSchema.safeParse(job.result).success,
+        isEmptyRead:
+          job.status === "completed" &&
+          emptyJobResultSchema.safeParse(job.result).success,
+      };
+    },
+
+    readJobRequest: async (jobId) => {
+      const response = await request(
+        `/api/v1/ingestion/jobs/${encodeURIComponent(jobId)}?includeText=true`,
+      );
+      if (response.status === 404) {
+        return null;
+      }
+      if (!response.ok) {
+        throw await failure(response, `a read of job ${jobId}`);
+      }
+      const parsed = jobRequestSchema.safeParse(await response.json());
+      if (!parsed.success) {
+        return null;
+      }
+      const { job } = parsed.data;
+
+      return {
+        title: job.name,
+        content: job.result.source.text,
+        sourceClassIri: job.sourceClassIri,
+        classIris: ARTICLE_CLASS_IRIS,
+        metadata: job.metadata,
       };
     },
 
