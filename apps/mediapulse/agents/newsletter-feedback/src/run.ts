@@ -174,6 +174,7 @@ export const createRunHandler =
               orderBy: "receivedDateTime asc",
               maxPages: DEFAULT_INBOX_MAX_PAGES_PER_RUN,
               select: GRAPH_SELECT_FIELDS,
+              matches: isNewsletterReplyMessage,
             },
           ),
         retryConfig,
@@ -270,6 +271,9 @@ export const createRunHandler =
       },
     };
   };
+
+const isNewsletterReplyMessage = (msg: GraphMessage): boolean =>
+  isNewsletterReply(extractInReplyToMessageId(msg));
 
 /** The default exported agent run handler. */
 export const run = createRunHandler();

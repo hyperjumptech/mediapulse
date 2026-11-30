@@ -461,6 +461,61 @@ describe("createGraphClient", () => {
       expect(result.drained).toBe(false);
     });
 
+    it("counts only messages accepted by matches toward the limit and pages past the rest", async () => {
+      // Setup
+      const getAccessToken = vi.fn().mockResolvedValue("t");
+      const message = (id: string, subject: string) => ({
+        id,
+        subject,
+        receivedDateTime: "2024-01-01T00:00:00Z",
+        isRead: false,
+      });
+      const getFn = vi
+        .fn()
+        .mockResolvedValueOnce({
+          statusCode: 200,
+          body: JSON.stringify({
+            value: [message("old-1", "Other"), message("old-2", "Other")],
+            "@odata.nextLink": "https://graph.microsoft.com/v1.0/next",
+          }),
+        })
+        .mockResolvedValueOnce({
+          statusCode: 200,
+          body: JSON.stringify({
+            value: [
+              message("reply-1", "Re: newsletter"),
+              message("old-3", "Other"),
+              message("reply-2", "Re: newsletter"),
+              message("reply-3", "Re: newsletter"),
+            ],
+            "@odata.nextLink": "https://graph.microsoft.com/v1.0/next-2",
+          }),
+        });
+      const client = createGraphClient(getAccessToken, {
+        getFn,
+        postFn: vi.fn(),
+      });
+
+      // Act
+      const result = await client.listMessages(
+        "me",
+        { isUnread: true },
+        {
+          limit: 2,
+          matches: (msg) => msg.subject === "Re: newsletter",
+        },
+      );
+
+      // Assert
+      expect(result.messages.map((msg) => msg.id)).toEqual([
+        "reply-1",
+        "reply-2",
+      ]);
+      expect(result.pagesScanned).toBe(2);
+      expect(result.messagesScanned).toBe(6);
+      expect(result.drained).toBe(false);
+    });
+
     it("omits $search when a $filter applies, avoiding the SearchWithFilter 400", async () => {
       // Setup: subjectContains combined with isUnread/receivedAfter. Graph rejects
       // $search + $filter (SearchWithFilter), so $filter wins and subject is applied

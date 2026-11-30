@@ -163,6 +163,51 @@ describe("createRunHandler", () => {
     expect(result.details?.newWatermark).toBe("2024-01-01T10:00:00.000Z");
   });
 
+  it("asks the inbox to count only newsletter replies toward the run limit", async () => {
+    // Setup
+    const listMessages = vi.fn().mockResolvedValue(makeListResult([]));
+    const run = createRunHandler({
+      createInbox: () =>
+        ({
+          listMessages,
+          archiveMessage: vi.fn(),
+          markMessageRead: vi.fn(),
+          processMessages: vi.fn(),
+          deleteMessage: vi.fn(),
+        }) as never,
+      createDataApi: () => ({}) as never,
+      classify: vi.fn(),
+    });
+
+    // Act
+    await run(makeCtx() as never);
+
+    // Assert
+    const options = listMessages.mock.calls[0]?.[1] as {
+      limit: number;
+      matches: (message: unknown) => boolean;
+    };
+    expect(options.limit).toBe(10);
+    expect(options.matches(makeMessage())).toBe(true);
+    expect(
+      options.matches(
+        makeMessage({
+          subject: "[MediaPulse] Newsletter Subscription - AAPL",
+          internetMessageHeaders: [],
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      options.matches(
+        makeMessage({
+          internetMessageHeaders: [
+            { name: "In-Reply-To", value: "<someone-else@example.com>" },
+          ],
+        }),
+      ),
+    ).toBe(false);
+  });
+
   it("skips non-newsletter mail without archiving or classifying", async () => {
     // Setup
     const recordCreate = vi.fn();

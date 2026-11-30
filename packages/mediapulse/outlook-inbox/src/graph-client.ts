@@ -63,6 +63,7 @@ export type ListMessagesPaging = {
    * `internetMessageId`). When omitted, Graph returns its default projection.
    */
   select?: string[];
+  matches?: (message: GraphMessage) => boolean;
 };
 
 /** Result returned by listMessages including pagination metadata. */
@@ -185,7 +186,11 @@ export function createGraphClient(
         pagesScanned++;
         messagesScanned += pageMessages.length;
 
-        const matching = applySubjectFilter(pageMessages, filter);
+        const matches = paging?.matches;
+        const subjectMatching = applySubjectFilter(pageMessages, filter);
+        const matching = matches
+          ? subjectMatching.filter(matches)
+          : subjectMatching;
         for (const msg of matching) {
           if (limit !== undefined && accumulatedMessages.length >= limit) {
             limitReached = true;
