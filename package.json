@@ -29,7 +29,6 @@
     "cursor:review": "node scripts/cursor-pr-review.mjs",
     "check:agent-config": "node scripts/check-agent-config.mjs",
     "check:hermes-domain": "node scripts/check-hermes-domain-separation.mjs",
-    "ai:review": "node scripts/ai-pr-review.mjs",
     "code-quality": "turbo run lint type:check test:coverage && pnpm run merge-workspace-coverage && pnpm run format:check && pnpm run check:agent-config && pnpm run check:hermes-domain",
     "dev:agent-article-analysis": "turbo dev --filter=@mediapulse/article-analysis",
     "dev:agent-newsletter-feedback": "turbo dev --filter=@mediapulse/newsletter-feedback",

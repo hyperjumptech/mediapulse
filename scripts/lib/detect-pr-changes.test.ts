@@ -79,7 +79,6 @@ describe("detectPrChanges", () => {
     expect(result.changeScope).toBe("docs_only");
     expect(result.runCodeQuality).toBe(false);
     expect(result.runCursorReview).toBe(false);
-    expect(result.runAiReview).toBe(false);
     expect(result.runPrismaDrift).toBe(false);
     expect(result.dockerAny).toBe(false);
   });
