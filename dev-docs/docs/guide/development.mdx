@@ -69,20 +69,20 @@ Use **pnpm** for install/scripts.
 
 ### Services and ports
 
-| Service                  | Port | Description                                    |
-| ------------------------ | ---- | ---------------------------------------------- |
-| hermes (dashboard)       | 3001 | Pipelines, schedules, domain integrations      |
-| user-registration        | 3002 | Next.js app                                    |
-| agent-auth-api           | 8080 | API key CRUD, verify, issue short-lived tokens |
-| agent-data-api           | 8081 | Agent data storage                             |
-| agent-registry-api       | 8082 | Agent registry                                 |
-| data-collection agent    | 4001 | Mediapulse agent                               |
-| content-generation agent | 4002 | Mediapulse agent                               |
-| delivery agent           | 4003 | Mediapulse agent                               |
-| ticker-echo agent        | 4010 | Minimal test agent                             |
-| article-analysis agent   | 4011 | Mediapulse agent (KG analysis) — invoke `input`: `tickerId` (required); optional `reanalyze` (default false); optional `timeWindow` with ISO `start` / `end`; optional `maxBatchSize` (positive int). When `reanalyze` is true, Hermes must send at least one of `timeWindow` bounds or `maxBatchSize`. Uses `AGENT_DATA_API_URL` + bearer token like other agents. |
-| domain-api (Mediapulse)  | 8090 | Hermes domain integration API (default in dev) |
-| hermes-worker            | —    | Background worker (no HTTP port)               |
+| Service                  | Port | Description                                                                                                                                                                                                             |
+| ------------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| hermes (dashboard)       | 3001 | Pipelines, schedules, domain integrations                                                                                                                                                                               |
+| user-registration        | 3002 | Next.js app                                                                                                                                                                                                             |
+| agent-auth-api           | 8080 | API key CRUD, verify, issue short-lived tokens                                                                                                                                                                          |
+| agent-data-api           | 8081 | Agent data storage                                                                                                                                                                                                      |
+| agent-registry-api       | 8082 | Agent registry                                                                                                                                                                                                          |
+| data-collection agent    | 4001 | Mediapulse agent                                                                                                                                                                                                        |
+| content-generation agent | 4002 | Mediapulse agent                                                                                                                                                                                                        |
+| delivery agent           | 4003 | Mediapulse agent                                                                                                                                                                                                        |
+| ticker-echo agent        | 4010 | Minimal test agent                                                                                                                                                                                                      |
+| article-analysis agent   | 4011 | Mediapulse agent (places articles into newsletter sections). Invoke `input`: optional `tickerId` and optional `limit` (positive int); the schema is strict. Uses `AGENT_DATA_API_URL` + bearer token like other agents. |
+| domain-api (Mediapulse)  | 8090 | Hermes domain integration API (default in dev)                                                                                                                                                                          |
+| hermes-worker            | —    | Background worker (no HTTP port)                                                                                                                                                                                        |
 
 Pipeline agents (**query-analysis**, **analysis**) may use other ports when deployed; see [Agents](/mediapulse/apps/agents/content-generation).
 
@@ -90,17 +90,20 @@ Pipeline agents (**query-analysis**, **analysis**) may use other ports when depl
 
 ## Optional: Third-party API keys
 
-For pipeline stages that read third-party keys from env (e.g. data collection, some KG agents), add the keys to the env file your Mediapulse apps load (typically **`packages/mediapulse/env/.env`**, merged or symlinked per `./dev-bootstrap.sh`). Delivery uses Hermes Agent config for Resend (see below).
+Agents read third-party API keys and model settings from Hermes variables, not from env files. Agent configs reference them as `{{KEY}}` placeholders, and Hermes substitutes the values before each call (see [Variables](/hermes/orchestration/variables)). Create the ones your local pipelines need under **Variables** in the Hermes dashboard.
 
-| Variable         | Used by                 | Where to get it                  |
-| ---------------- | ----------------------- | -------------------------------- |
-| `JINA_API_KEY`   | data-collection         | [Jina.ai](https://jina.ai)       |
-| `SERPER_API_KEY` | data-collection         | [Serper.dev](https://serper.dev) |
-| `OPENAI_API_KEY` | KG agents when deployed | [OpenAI](https://openai.com)     |
+| Variable                                                                                                  | Used by                                                     | Where to get it                  |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------- |
+| `SERPER_API_KEY`                                                                                          | data-collection, query-analysis, content-generation (fetch) | [Serper.dev](https://serper.dev) |
+| `JINA_API_KEY`                                                                                            | data-collection (Jina Reader fetch provider)                | [Jina.ai](https://jina.ai)       |
+| `AI_BASE_URL`, `AI_API_KEY`                                                                               | every LLM agent                                             | Your AI gateway                  |
+| `CONTENT_GENERATION_MODEL`, `ARTICLE_ANALYSIS_MODEL`, `QUERY_ANALYSIS_MODEL`, `NEWSLETTER_FEEDBACK_MODEL` | one agent each                                              | Model ids your gateway serves    |
 
-**Delivery (Resend):** configure `resendApiKey` and `resend.from` on the **delivery Agent config** in Hermes (variables/secrets), not in this env file.
+[AI gateway variables](/mediapulse/apps/agents/content-generation#ai-gateway-variables) maps each LLM variable to the agent and config field that reads it.
 
-**Article analysis:** configure the **article-analysis** agent in Hermes with `openaiApiKey` (required). Optional tuning: `openaiModel`, `maxOutputTokens`, `maxContentChars`, per-article caps `maxEntitiesPerArticle` / `maxRelationsPerArticle`, per-run caps `maxEntitiesPerRun` / `maxRelationsPerRun`, and `postChunkRelationBatchSize` for POST chunking (each chunk’s body includes endpoint entities so relation names resolve in one `analysis.create` transaction). Mention rows use `maxArticleEntitiesPerArticle`, `maxArticleEntitiesPerRun`, and `postChunkArticleEntityBatchSize` for `articleEntities` POST batching after entities/relations are committed.
+**Delivery (Resend):** configure `resendApiKey` and `resend.from` on the **delivery Agent config** in Hermes (variables/secrets), not in an env file.
+
+**Article analysis:** the **article-analysis** agent config in Hermes has two fields. `acceptance` holds `model`, `apiKey` and `baseUrl`, which default to `{{ARTICLE_ANALYSIS_MODEL}}`, `{{AI_API_KEY}}` and `{{AI_BASE_URL}}`. `acceptanceCriteria` holds the per-section inclusion rules the model checks each article against. See [Analysis Agent](/mediapulse/apps/agents/analysis#hermes-agent-configuration).
 
 ---
 
@@ -161,8 +164,7 @@ For repeat runs (already installed + migrated):
 - **`pnpm code-quality:affected`** — run before opening a PR when you only changed part of the monorepo. Uses Turbo `--affected` for build, lint, type-check, and tests, then merges coverage and runs Prettier on changed files (`pnpm run format:check:changed -- --base origin/main --head HEAD`). Set `TURBO_SCM_BASE=origin/main` (or your PR base) if Turbo cannot infer the comparison ref locally.
 - **`pnpm code-quality`** — full workspace type-check, lint, tests with coverage, merged coverage report, and Prettier check. CI runs this scope on **push to `main`** and **`workflow_dispatch`**; PR CI uses affected checks instead (see [Production](/guide/production)).
 - **CI-only PRs** (workflows, scripts, root `package.json` scripts, docs — no lockfile or app code changes) run a lighter **`ci_infra`** scope in CI: `@workspace/cursor-pr-review-tests` plus changed-file Prettier only (no Prisma drift step or Turbo affected builds).
-- **Docs-only PRs** skip code quality, Docker builds, and both Cursor review workflows.
+- **Docs-only PRs** skip code quality, Docker builds, and the Cursor rules review.
 - **Single-app PRs** run Turbo affected checks and Docker builds for that service only; Prisma drift runs only when `packages/*/database` schema paths change.
 - **`pnpm format:check:changed -- --base origin/main --head HEAD`** — Prettier on changed files only (what PR CI uses for formatting).
 - **`pnpm cursor:review -- --base origin/main --head HEAD`** — fast diff check against `.cursor/rules` (heuristics only; not a substitute for `code-quality`).
-- **AI review (optional)** — `pnpm ai:review` with `CURSOR_REVIEW_BASE_SHA` / `CURSOR_REVIEW_HEAD_SHA` and `OPENAI_API_KEY`; GitHub Actions can post an advisory comment when `OPENAI_API_KEY` is configured as a repo secret.

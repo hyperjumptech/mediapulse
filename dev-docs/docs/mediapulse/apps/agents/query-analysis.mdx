@@ -35,11 +35,11 @@ The GET response carries the ticker, its knowledge graph profile and the proven 
 
 ### GET response fields
 
-| Field           | Shape                                                                                                     | Notes                                                                                              |
-| --------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `ticker`        | `{ id, symbol, name, aliases, sector?, industry?, subSector?, subIndustry?, businessActivity? }`           | `aliases` holds the company's other names, without the registered name, and fills "also known as". |
-| `profile`       | overview, business operation, bilingual classification, competitors, regulators, brands, subsidiaries, ambiguous names, commodities, regulations | `null` when the knowledge graph has no listed company for the ticker.                                |
-| `provenQueries` | `{ text, intent, novelArticleCount }[]`                                                                   | Up to 12 query texts that found new articles in the last 30 days.                                  |
+| Field           | Shape                                                                                                                                            | Notes                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `ticker`        | `{ id, symbol, name, aliases, sector?, industry?, subSector?, subIndustry?, businessActivity? }`                                                 | `aliases` holds the company's other names, without the registered name, and fills "also known as". |
+| `profile`       | overview, business operation, bilingual classification, competitors, regulators, brands, subsidiaries, ambiguous names, commodities, regulations | `null` when the knowledge graph has no listed company for the ticker.                              |
+| `provenQueries` | `{ text, intent, novelArticleCount }[]`                                                                                                          | Up to 12 query texts that found new articles in the last 30 days.                                  |
 
 The prompt lists the brands and subsidiaries, the names that also mean something else (so the model adds a disambiguator), the commodities the company produces and buys, and up to six rules that bind it, most specific first.
 
@@ -99,9 +99,10 @@ The pipeline lives in `src/run.ts` and its stage folders (`src/pipeline`, `src/k
   <Step>
     ### Finalize and persist
 
-    `finalizeQueries` (`src/select/finalize.ts`) guarantees at least one
-    surviving query for every dedicated newsletter section, keeps the id/en
-    mix, and caps the set at 24. The agent then POSTs the active set with
+    `finalizeQueries` (`src/select/finalize.ts`) keeps the first
+    `generation.queriesPerIntent` candidates for each intent, durable phrasings
+    ahead of dated ones, and makes sure both id and en phrasings appear in the
+    set. The agent then POSTs the active set with
     `generationSource: "self_driving_v1"`.
 
   </Step>
@@ -109,23 +110,37 @@ The pipeline lives in `src/run.ts` and its stage folders (`src/pipeline`, `src/k
 
 ## Hermes config
 
-The agent exposes only two flat groups, the same shape data-collection uses. Everything else is an internal constant, not an operator knob.
+`queryAnalysisConfigSchema` in `src/config-schema.ts` is strict and has three groups: `language_model`, `web_search` and `generation`. Everything else is an internal constant, not an operator knob.
 
 ### `web_search`
 
 An array of `{ provider, apiKey }` entries for the yield probe. Supported providers are `serper`, `tavily`, and `exa`. The probe rotates the starting provider round-robin and falls back to the rest on failure. The default pool is all three, keyed by Hermes variables (`{{SERPER_API_KEY}}`, `{{TAVILY_API_KEY}}`, `{{EXA_API_KEY}}`).
 
-### `ai`
+### `language_model`
 
-LLM credentials for entity discovery: `{ apiKey, model, baseUrl }`, defaulting to `{{AI_API_KEY}}`, `{{AI_MODEL}}`, and `{{AI_BASE_URL}}`. The base URL points at any OpenAI-compatible endpoint (for example an OpenRouter gateway).
+The LLM that discovers related entities and generates the search-query candidates.
+
+| Field                    | Type     | Default                    | Constraints |
+| ------------------------ | -------- | -------------------------- | ----------- |
+| `language_model.baseUrl` | `string` | `{{AI_BASE_URL}}`          | non-empty   |
+| `language_model.model`   | `string` | `{{QUERY_ANALYSIS_MODEL}}` |             |
+| `language_model.apiKey`  | `string` | `{{AI_API_KEY}}`           |             |
+
+`language_model.baseUrl` is the OpenAI-compatible base URL of the AI gateway. It is required and there is no fallback to `api.openai.com`. See [AI gateway variables](/mediapulse/apps/agents/content-generation#ai-gateway-variables).
+
+### `generation`
+
+| Field                         | Type      | Default | Constraints      | Description                                                                                                                    |
+| ----------------------------- | --------- | ------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `generation.queriesPerIntent` | `integer` | `5`     | positive, max 20 | Queries persisted per intent. Every intent is filled to this number, so the active set holds this many times the intent count. |
 
 <Callout type="warn">
   There is no personas, exemplars, diversity gate, `intentWeights`,
   `templatePack`, or creativity-sampling config anymore. Languages (`id` plus
-  `en`), probe locales, the query count of 24, discovery caps (6 competitors, 4
-  regulators, 2 keywords per entity), probe budget and concurrency, cache TTL,
-  and the Indonesia/IDX market anchors are all internal constants in
-  `src/constants.ts`. Change them with a code deploy, not a Hermes config edit.
+  `en`), probe locales, discovery caps (6 competitors, 4 regulators, 2 keywords
+  per entity), probe budget and concurrency, cache TTL, and the Indonesia/IDX
+  market anchors are all internal constants in `src/constants.ts`. Change them
+  with a code deploy, not a Hermes config edit.
 </Callout>
 
 ## Query intents and section mapping

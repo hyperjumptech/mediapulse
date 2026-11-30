@@ -6,122 +6,161 @@ icon: AlertTriangle
 
 ## Overview
 
-This runbook covers the major failure and skip outcomes for the content-generation agent. For each outcome, the diagnostics UI (Hermes Content Generation Runs table) is the primary triage surface. Agent logs provide supplemental detail for retry counts, error payloads, and timing.
+This runbook covers every failure and skip outcome of the content-generation agent. Start in the Hermes Content Generation Runs table: each row has the outcome code, the stage and, for LLM failures, `details.llmError`. Agent logs add retry counts, per-article failures and timing.
 
 ### How to use this runbook
 
-1. **Identify the outcome code** from the diagnostics UI (Content Generation Runs table).
-2. **Find the row below** that matches the outcome code.
-3. **Follow the resolution steps** in order. If the first step resolves the issue, stop there.
+1. Find the outcome code on the run row.
+2. Go to the matching section below.
+3. Work through the steps in order and stop once the issue is fixed.
 
 ---
 
-## Outcome: `no_sources` (Skip)
+## Outcome: `no_sources` (skip)
 
-**Cause:** No data sources found for the ticker. The data-collection and/or analysis pipelines have not produced enough eligible sources.
+**Cause:** agent-data-api returned no usable sources for the ticker. Either nothing was classified in the last 48 hours, or every source was a stock-market story the agent drops.
 
 **Resolution:**
-- Verify the data-collection agent ran successfully for this ticker (check data-collection agent logs / agent-data-api GET `/api/v1/data-collection?tickerId=...`).
-- Verify the analysis agent ran successfully and selected at least one source as relevant (check `article_relevance.selected = true` for today's UTC date).
-- Confirm `GET /api/v1/content-generation?tickerId=...` returns non-empty `dataSources`.
+
+- Check that data-collection ran for the ticker.
+- Check that article-analysis ran and placed articles into sections for the ticker.
+- Call `GET /api/v1/content-generation?tickerId=...` and confirm `dataSources` is not empty. If the row has `details.stockMarketDropped`, every source was a stock-market story.
 
 ---
 
-## Outcome: `skipped_fresh_newsletter_exists` (Skip)
+## Outcome: `skipped_insufficient_sources` (skip)
 
-**Cause:** A newsletter for this ticker already exists within today's freshness window (`freshness.timezone` calendar day). The agent intentionally skipped to avoid duplicate LLM work.
+**Cause:** Sources exist, but fewer than 2 articles or fewer than 2 sections would ship. The agent skips rather than send a thin issue. `details.candidateArticleCount` and `details.candidateSectionCount` show what it had.
 
 **Resolution:**
-- **Expected behavior** — verify in the diagnostics UI by checking the run outcome and message.
-- If regeneration is truly needed (e.g. prompts were updated): either wait for the next calendar day (freshness window resets at midnight in `freshness.timezone`), or wait for phase-2 `forceRegenerate` support (not available in v1).
-- If you see this outcome unexpectedly (you believe no newsletter was generated today): check the database directly — a newsletter row for this ticker exists within today's calendar-day window. The agent is behaving correctly.
+
+- Usually a quiet news day; no action needed.
+- If it repeats for a ticker, check its search queries (query-analysis) and how many collected articles article-analysis places into sections.
 
 ---
 
-## Outcome: `openai_retry_exhausted` (Error)
+## Outcome: `skipped_fresh_newsletter_exists` (skip)
 
-**Cause:** OpenAI returned retryable errors (rate limit 429, 5xx server errors, or network timeouts) that exhausted all retries defined in `llmRetry.maxAttempts` (default 3).
+**Cause:** The ticker already has a newsletter in today's calendar day in `duplicateGuard.timezone`. The agent skips to avoid sending two issues.
 
 **Resolution:**
-- Check [OpenAI Status](https://status.openai.com) for ongoing incidents.
-- Review agent logs for the last error in the retry sequence (the error object is logged on each retry attempt).
-- Increase `llmRetry.maxAttempts` in Hermes config if the default 3 attempts are insufficient for your API tier's rate limits.
-- If using a proxy (custom `openai.baseUrl`), check its health independently.
+
+- This is expected. Confirm the message on the run row.
+- To regenerate anyway, for example to check a pipeline change, run the agent with input `force: true`. That creates a second newsletter for today.
+- If you believe no newsletter was generated today, look for a `newsletter` row for the ticker inside today's window. See [Freshness Behavior](/mediapulse/apps/agents/content-generation-freshness).
 
 ---
 
-## Outcome: `openai_non_retryable` (Error)
+## Outcome: `skipped_fresh_newsletter_stale_analysis` (skip)
 
-**Cause:** OpenAI returned a non-retryable error. Most commonly a 401 (invalid API key) or 400 (bad request).
+**Cause:** Same skip as above, but article-analysis classified more articles for the ticker after today's newsletter was written. Those articles will not reach subscribers today. The log line `fresh_newsletter_skip_discards_analysis` gives the count.
 
 **Resolution:**
-- Rotate or update the API key in Hermes config (`openai.apiKey` or deprecated `openaiApiKey`). Verify the key has not been revoked on the OpenAI dashboard.
-- If using `openai.baseUrl`, confirm the base URL and API key are compatible (Azure OpenAI vs standard OpenAI require different base paths and auth formats).
-- Check the error message in agent logs for the exact HTTP status and body — 400-level errors are reported directly without retry.
+
+- Usually a scheduling issue: analysis finished after content generation. Move article-analysis earlier in the schedule.
+- Use `force: true` only if subscribers should get a second issue today.
 
 ---
 
-## Outcome: `openai_invalid_response` (Error)
+## Outcome: `skipped_nothing_survived_generation` (skip)
 
-**Cause:** OpenAI returned HTTP 200, but the response body had an unexpected shape (e.g. missing fields or wrong types) that could not be parsed into the `generateObject` expected output. The LLM produced a response that didn't match the structured output schema at the HTTP/schema level.
+**Cause:** The precheck passed, but after summarization and the output checks fewer than 2 articles or 2 sections were left. `details` compares the rendered counts with the candidate counts.
 
 **Resolution:**
-- Review the model's JSON compliance — some models occasionally break the structured output contract, particularly when response content is large.
-- Verify the schema in `industryNewsletterStructureSchema` has not drifted from the prompt expectations. If prompt and schema disagree on field names or types, the model may produce valid JSON that fails schema parsing.
-- Consider switching to a model with native structured output support (`response_format: { type: "json_schema" }`) by using `openai.model` in config.
+
+- Look for `article_summaries_skipped` in the logs. It counts the dropped articles by reason.
+- If many articles failed with `llm_error`, treat it like `openai_retry_exhausted` below.
+- If the articles were dropped by content checks, the sources were thin. The `On-demand fetch summary` log line shows how many bodies were fetched.
 
 ---
 
-## Outcome: `validation_failed` (Error)
+## Outcome: `openai_retry_exhausted` (error)
 
-**Cause:** The LLM returned JSON that passed HTTP validation and schema parsing, but failed Zod schema validation. The output did not match `industryNewsletterStructureSchema`.
+**Cause:** A retryable LLM error (429, 5xx, timeout or network error) escaped generation after 3 attempts. Retry count and timeout are constants in `CONTENT_GENERATION_CONSTANTS`, not config.
+
+Each article's summary call catches its own errors, so a gateway outage usually shows up as `openai_non_retryable` with `EmptyNewsletterError`, or as `skipped_nothing_survived_generation`, rather than as this code.
 
 **Resolution:**
-- Review the prompt template for clarity on the required JSON shape (`subject`, `industryPulse`, `competitiveLandscape`, `quickHits`, optional extras).
-- Consider updating the prompt template to include a JSON example that mirrors the exact Zod schema.
-- Switch to a different model (`openai.model` in config) with better JSON compliance. Some models are more reliable with Zod validation than others.
-- If the model consistently produces near-valid output, check if the Zod schema tolerances can be relaxed (e.g. optional fields vs required).
+
+- Check the AI gateway's health and the upstream provider it routes to.
+- Read `details.llmError` and the last error in the agent logs.
+- Check that `AI_BASE_URL` points at the gateway and the gateway is reachable from the agent.
 
 ---
 
-## Outcome: `persist_transient` (Error)
+## Outcome: `openai_non_retryable` (error)
 
-**Cause:** The agent-data-api POST to store the newsletter failed with a transient error (5xx server error, 429 rate limit, or network timeout). The agent retried per `persistRetry.maxAttempts` (default 2) but all retries were exhausted.
+**Cause:** A non-retryable LLM error, usually 401 (bad key), 404 (unknown model or wrong base URL) or 400 (bad request). The run also ends here when every selected article failed to summarize, because generation then raises `EmptyNewsletterError`.
 
 **Resolution:**
-- Check agent-data-api health and recent logs for errors. The service may be under load or experiencing a database issue.
-- Verify database connectivity from the agent-data-api pod (connection pool exhaustion, timeouts, or network partitions).
-- Increase `persistRetry.maxAttempts` in Hermes config if transient conditions persist longer than the default 2 attempts allow.
-- If the issue is a prolonged outage, the run will fail and retry on the next pipeline schedule.
+
+- Check the Hermes variables `AI_BASE_URL`, `AI_API_KEY` and `CONTENT_GENERATION_MODEL`, or the `model` block if the agent config sets values directly.
+- If a variable is missing, the agent receives the literal placeholder (for example `{{AI_BASE_URL}}`) and every LLM call fails.
+- Confirm the gateway serves the model on the Responses API (`POST {baseUrl}/responses`) with structured output. The agent calls `openai(model)` from `@ai-sdk/openai`, which uses that endpoint.
+- If `details.llmError` names `EmptyNewsletterError`, read `article_summary_failed` in the logs for the error behind each article.
 
 ---
 
-## Outcome: `persist_client_error` (Error)
+## Outcome: `openai_invalid_response` (error)
 
-**Cause:** The agent-data-api POST returned a non-retryable client error (4xx). This typically indicates a contract mismatch between the agent's output and the API's expected schema. The agent does not retry 4xx errors — it fails immediately.
+**Cause:** The gateway returned HTTP 200, but no structured object came back (`NoObjectGeneratedError`), and the error escaped generation. Like `validation_failed`, this is rare because summary failures are caught per article.
 
 **Resolution:**
-- Compare the agent's POST body against `postContentGenerationBodySchema` in `@workspace/agent-data-api-contract`. Check for missing required fields (`subject`, `content`, `tickerId`).
-- Verify the SDK version (`@workspace/agent-data-api-client`) matches the contract version (`@workspace/agent-data-api-contract`). A version mismatch can cause field drift.
-- Check that provenance fields (`model`, `agentVersion`, `configVersion`, `promptHash`, `configSnapshotId`, token counts) are being sent correctly — all are optional/nullable and should not cause rejection, but type mismatches could.
+
+- Check that the model supports strict JSON-schema output. Some models routed through a gateway accept the request and ignore the schema.
+- Switch `CONTENT_GENERATION_MODEL` to a model that does, then rerun.
 
 ---
+
+## Outcome: `validation_failed` (error)
+
+**Cause:** Model output failed schema validation (`TypeValidationError`) and the error escaped generation. Summary and subject failures are caught inside generation (the article is skipped, or the subject falls back), so this code is rare.
+
+**Resolution:**
+
+- Read `details.llmError` and the agent logs to find which call failed.
+- The schemas are `articleSummarySchema` and `articleInventorySchema` in `summarize-article.ts`, and `newsletterSubjectSchema` in `write-subject.ts`.
+- If one model fails often, switch `CONTENT_GENERATION_MODEL` to one with better structured-output support.
+
+---
+
+## Outcome: `persist_transient` (error)
+
+**Cause:** Creating the newsletter in agent-data-api failed with a 429, 5xx or network error. The agent does not retry this call.
+
+**Resolution:**
+
+- Check agent-data-api health and recent logs.
+- Check database connectivity from agent-data-api (pool exhaustion, timeouts).
+- Rerun the step once agent-data-api is healthy. Nothing was stored, so the duplicate guard will not block the rerun.
+
+---
+
+## Outcome: `persist_client_error` (error)
+
+**Cause:** Creating the newsletter returned a 4xx. This usually means the agent's request body and the API contract disagree.
+
+**Resolution:**
+
+- Compare the request body with `postContentGenerationBodySchema` in `@workspace/agent-data-api-contract`. Required fields are `subject`, `content` and `tickerId`.
+- Check that the deployed agent and agent-data-api were built from the same contract version.
+- Provenance fields (`model`, `agentVersion`, `configVersion`, `promptHash`, `configSnapshotId`, token counts) are optional, but a wrong type is still rejected.
 
 ---
 
 ## Viewing the linked newsletter (success runs)
 
-On the run detail page, **Newsletter ID** is displayed as a copy-to-clipboard field rather than a hyperlink. There is no Hermes newsletter detail page in v1 — copy the UUID and query it directly:
+On the run detail page, **Newsletter ID** is a copy-to-clipboard field, not a link. Hermes has no newsletter detail page, so copy the UUID and query it:
 
 ```
 GET /api/v1/content-generation/newsletters/:id
 ```
 
-or look up the row in the `newsletter` table using the copied UUID.
+or look up the row in the `newsletter` table.
 
 ## Related docs
 
-- [Content Generation Agent](/mediapulse/apps/agents/content-generation) — Purpose, features, error taxonomy, config schema summary.
-- [Config Reference](/mediapulse/apps/agents/content-generation-config-reference) — Full schema with all fields and defaults.
-- [Freshness Behavior](/mediapulse/apps/agents/content-generation-freshness) — Skip-if-fresh semantics.
-- [Local Dev Credentials](/mediapulse/apps/agents/content-generation-local-dev-credentials) — Running the agent locally.
+- [Content Generation Agent](/mediapulse/apps/agents/content-generation): what a run does, outcome codes, AI gateway variables.
+- [Config Reference](/mediapulse/apps/agents/content-generation-config-reference): every config field and default.
+- [Freshness Behavior](/mediapulse/apps/agents/content-generation-freshness): the duplicate guard.
+- [Local Dev Credentials](/mediapulse/apps/agents/content-generation-local-dev-credentials): running the agent locally.

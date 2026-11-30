@@ -1,36 +1,36 @@
 ---
 title: Content Generation Agent — Freshness Behavior
-description: Skip-if-fresh semantics for the content-generation agent, including calendar-day windows, timezone configuration, delivery-agent coordination, and the UTC vs freshness timezone distinction.
+description: Skip-if-fresh semantics for the content-generation agent, including the calendar-day window, its timezone setting, the force override, delivery-agent coordination, and how it differs from the source lookback.
 icon: Calendar
 ---
 
 ## Overview
 
-The content-generation agent implements **skip-if-fresh** idempotency (MP-CGA-006). Before calling OpenAI, the agent checks whether a newsletter for the same ticker already exists within today's freshness window. If a fresh newsletter exists, the run is skipped — no OpenAI call, no new newsletter row.
+The content-generation agent implements **skip-if-fresh** idempotency (MP-CGA-006). Before any LLM call, it checks whether the ticker already has a newsletter in today's window. If it does, the run is skipped: no LLM call and no new newsletter row.
 
-## Freshness window (`calendar_day`)
+## Freshness window
 
-The freshness window is defined by the `freshness.timezone` config field (default: `Asia/Jakarta`). The agent checks whether a newsletter row exists for `tickerId` where `createdAt` falls within today's **calendar day** (midnight-to-midnight) in that timezone.
+The window is today's calendar day (midnight to midnight, half-open) in the `duplicateGuard.timezone` config field, default `Asia/Jakarta`. The agent asks agent-data-api for a newsletter row for `tickerId` with `createdAt` inside that window.
 
 ### When the agent skips
 
-- A `Newsletter` row for this ticker exists with `createdAt` falling within today's calendar day in `freshness.timezone`.
-- The agent returns outcome code `skipped_fresh_newsletter_exists`.
-- No OpenAI call is made.
-- No new newsletter row is written to the database.
+- A `Newsletter` row for the ticker has `createdAt` inside today's window, and the run input does not set `force: true`.
+- The outcome is `skipped_fresh_newsletter_exists`, or `skipped_fresh_newsletter_stale_analysis` when articles were classified for the ticker after that newsletter was written.
+- No LLM call is made and no newsletter row is written.
 
 ### When the agent generates
 
-- No newsletter row exists for today's calendar day.
-- The agent proceeds: fetch data sources → OpenAI call → validation → persist.
-- A new `Newsletter` row is created with provenance (model, agent version, config version, prompt hash, token counts).
+- No newsletter row exists for today's window, or the input sets `force: true`.
+- The run continues: load sources, fetch bodies, summarize, store. See [How a run works](/mediapulse/apps/agents/content-generation#how-a-run-works).
+- The new `Newsletter` row carries provenance (model, agent version, config version, prompt hash, token counts).
 
 ### Verifying a skip in diagnostics
 
-Check the diagnostics UI (Hermes Content Generation Runs table) for the run's outcome:
-- **Outcome code:** `skipped_fresh_newsletter_exists`
+Check the Hermes Content Generation Runs table for the run:
+
+- **Outcome code:** `skipped_fresh_newsletter_exists` or `skipped_fresh_newsletter_stale_analysis`
 - **Stage:** `precheck`
-- **Message:** Human-readable explanation confirming the skip
+- **Message:** says the newsletter was already generated today, and for the stale variant how many newer section placements were discarded
 
 ## Delivery-agent coordination
 
@@ -38,30 +38,26 @@ When the content-generation agent skips (no new newsletter row written), the dow
 
 Pipeline orchestration continues normally; the pipeline step is not failed.
 
-If an operator needs to force regeneration (e.g. prompts were updated), they must either:
-- Wait for the next calendar day (freshness window resets), or
-- Wait for phase-2 `forceRegenerate` support (not available in v1).
+To regenerate on the same day, for example after a pipeline change, run the agent with input `{ "tickerId": "...", "force": true }`. The agent logs `duplicate_guard_forced` and writes a second newsletter for today. Otherwise wait for the next calendar day.
 
-## Source-selection timezone note
+## Source lookback vs freshness window
 
-There is an intentional difference between how sources and freshness calculate "today":
+Sources and freshness use different notions of "today", on purpose:
 
-| Concern | Timezone | Reason |
-|---|---|---|
-| **Source selection** (`getDataSourcesForTicker`) | UTC start-of-day | Ensures consistent data pipeline boundaries regardless of operator timezone. |
-| **Freshness window** (skip-if-fresh) | `freshness.timezone` calendar day | Reflects the subscriber's business day, making "today's newsletter" meaningful in the operator's local timezone. |
-
-**This is intentional in v1, not a bug.** The UTC window for source selection provides consistent data pipeline boundaries, while the freshness timezone lets operators reason about "today's newsletter" in their working hours.
+| Concern                                          | Window                                       | Reason                                                                                             |
+| ------------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Source selection** (`getDataSourcesForTicker`) | Rolling 48 hours (`analyzedAt >= now - 48h`) | Keeps two full collect and analyze cycles visible, instead of the few hours a day boundary leaves. |
+| **Freshness window** (skip-if-fresh)             | Calendar day in `duplicateGuard.timezone`    | Matches the subscriber's business day, so "today's newsletter" means the operator's local day.     |
 
 ### Example
 
-For `freshness.timezone = "America/New_York"`:
+For `duplicateGuard.timezone = "America/New_York"`:
 
-- A newsletter generated at **11 PM ET on Jan 1** counts as "Jan 1" for freshness (falls within the America/New_York calendar day of Jan 1).
-- Sources fetched at the same moment (11 PM ET = 4 AM UTC Jan 2) use **UTC midnight Jan 2** as the eligibility boundary, not the freshness timezone.
+- A newsletter generated at **11 PM ET on Jan 1** counts as Jan 1 for freshness.
+- A run at the same moment selects sources analyzed since 11 PM ET on Dec 30, 48 hours earlier, whatever the calendar day.
 
 ## Related docs
 
-- [Config Reference](/mediapulse/apps/agents/content-generation-config-reference) — `freshness.*` fields and defaults.
-- [Content Generation Agent](/mediapulse/apps/agents/content-generation) — Purpose, features, error taxonomy.
-- [Operational Runbook](/mediapulse/apps/agents/content-generation-runbook) — Triage for `skipped_fresh_newsletter_exists` and other outcomes.
+- [Config Reference](/mediapulse/apps/agents/content-generation-config-reference#duplicateguard): `duplicateGuard.timezone`.
+- [Content Generation Agent](/mediapulse/apps/agents/content-generation): what a run does, outcome codes.
+- [Operational Runbook](/mediapulse/apps/agents/content-generation-runbook): triage for the skip outcomes and the rest.
