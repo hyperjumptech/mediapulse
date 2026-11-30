@@ -8,7 +8,7 @@ icon: Braces
 
 ## Fields
 
-- **Key**: Unique identifier (for example `OPENAI_API_KEY` or `BASE_URL`). Used inside `{{...}}` placeholders.
+- **Key**: Unique identifier (for example `AI_API_KEY` or `BASE_URL`). Used inside `{{...}}` placeholders.
 - **Value**: Plain text for normal variables. For **secret** variables, the value is stored encrypted; the UI never shows the decrypted secret after save.
 - **Note**: Optional operator-facing comment.
 - **Secret**: When enabled, the value is encrypted at rest. Resolving it for a run uses the same **Hermes internal API key** (`HERMES_INTERNAL_API_KEY`) as other orchestration crypto (worker, dashboard manual runs, and schedule execution paths).

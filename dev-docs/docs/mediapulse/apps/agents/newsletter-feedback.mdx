@@ -15,7 +15,7 @@ It shares the **same Outlook mailbox** as the user-registration agent and reuses
 - **Input:** `maxMessagesPerRun` (default 20, floored at 10) and an optional `watermark` ISO timestamp. Receives a bearer token from Hermes.
 - **Lists** unread inbox messages oldest-first, requesting `internetMessageHeaders` via Graph `$select` so reply correlation headers are available.
 - **Identifies genuine replies** by the `In-Reply-To` header: the delivery agent stamps each newsletter with a self-describing `Message-ID` of the form `<nl.{newsletterId}.{userTickerId}@domain>`, and each day-1 welcome with `<d1w.{dispatchId}.{userTickerId}@domain>`, which reply clients echo back. A welcome reply is correlated to the subscriber only, since it belongs to no newsletter. Messages without that marker (registration mail, human correspondence) are left **untouched** (`skipped_not_feedback`) for the registration agent or a person to handle. The watermark prevents re-scanning them.
-- **Classifies** the de-quoted reply text into `sentiment` (`positive | negative | neutral | mixed`) and `category` (`praise | complaint | feature_request | bug | question | other`) via the Vercel AI SDK (`@ai-sdk/openai` provider, structured `generateObject`).
+- **Classifies** the de-quoted reply text into `sentiment` (`positive | negative | neutral | mixed`) and `category` (`praise | complaint | feature_request | bug | question | other`) via the Vercel AI SDK (`openai(model)` from `@ai-sdk/openai`, structured `generateObject` on the Responses API). The classification schema has only those two fields.
 - **Records** the feedback via agent-data-api `POST /newsletter-feedback-record`. The server correlates the reply back to the subscriber/newsletter from the `In-Reply-To` header, falling back to a sender-email match, and stores the **raw body** regardless of correlation. The endpoint is idempotent on the Outlook `graphMessageId`.
 - **Archives** the reply only after it is recorded.
 - **Watermark** advances over the longest contiguous prefix of terminal results (`classified_archived`, `skipped_not_feedback`, `archived_unparseable`, `dead_lettered`); a `failed_retry` at the head holds the cursor so nothing is skipped.
@@ -35,13 +35,16 @@ Two grouped objects, supplied via Hermes variables:
     },
     "model": {
       "apiKey": "{{AI_API_KEY}}",
-      "model": "{{AI_MODEL}}"
+      "model": "{{NEWSLETTER_FEEDBACK_MODEL}}",
+      "baseUrl": "{{AI_BASE_URL}}"
     }
   }
 }
 ```
 
-- `model.baseUrl` is optional — set it to point the OpenAI-compatible provider at a gateway/proxy.
+- All four `outlook` fields are required, non-empty strings with no defaults.
+- The `model` block has defaults: `apiKey` is `{{AI_API_KEY}}`, `model` is `{{NEWSLETTER_FEEDBACK_MODEL}}` and `baseUrl` is `{{AI_BASE_URL}}`. `apiKey` and `model` must be non-empty and `baseUrl` must be a URL.
+- `model.baseUrl` is the OpenAI-compatible base URL of the AI gateway. It is required and there is no fallback to `api.openai.com`. See [AI gateway variables](/mediapulse/apps/agents/content-generation#ai-gateway-variables).
 - Operational values (mail folder `inbox`, batch size 5, page size, retry, dead-letter threshold) use in-code defaults and are not configurable.
 
 ## Data model

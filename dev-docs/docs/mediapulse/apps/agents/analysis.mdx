@@ -18,14 +18,14 @@ Core responsibilities:
 
 The **article-analysis** agent stores subscores in `article_relevance.score_breakdown` JSON. Required keys for charts and observability (MP-ART-ANALYSIS-006):
 
-| Key              | Role (product order)                                    |
-| ---------------- | ------------------------------------------------------- |
-| `breakingNews`   | Timely / market-moving event signal                     |
-| `kgRelation`     | Strength of extracted KG relations for the article      |
+| Key              | Role (product order)                                                                |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `breakingNews`   | Timely / market-moving event signal                                                 |
+| `kgRelation`     | Strength of extracted KG relations for the article                                  |
 | `fundamental`    | Earnings, filings, guidance-style fundamentals (de-prioritized; low default weight) |
-| `tickerSalience` | How strongly the ticker / entities show up in the piece |
-| `sourceQuality`  | Trust / tier prior for the source                       |
-| `_version`       | Integer schema version (Hermes `scoreBreakdownVersion`) |
+| `tickerSalience` | How strongly the ticker / entities show up in the piece                             |
+| `sourceQuality`  | Trust / tier prior for the source                                                   |
+| `_version`       | Integer schema version (Hermes `scoreBreakdownVersion`)                             |
 
 Optional additional numeric keys may appear for experiments. **Weighted `score`** is in `[0, 1]` and defaults to tuned weights over the five dimensions (`breakingNews` `0.2`, `kgRelation` `0.3`, `fundamental` `0.05`, `tickerSalience` `0.2`, `sourceQuality` `0.25`); tune via Hermes config (`relevanceWeight*` keys).
 
@@ -55,7 +55,7 @@ Every run emits a structured **info** log with message `article_analysis.run.sum
 | Correlation     | Log child bindings: `component`, `runId`, `tickerId`, and optional Hermes ids (`jobId`, `executionId`, `scheduleId`, `scheduleExecutionId`, `pipelineStepId`) when invoke headers are present                                                                                                                                                                                                                  |
 | Outcome         | `event`, `outcome` (`success` \| `failure`), `runStatus` (when applicable), `semanticFailureReason` for semantic exits (e.g. empty vocabulary, run policy, **`debounce_min_unanalyzed_count`**, **`debounce_min_minutes_since_last_score`**, pre-POST **`relevance_row_validation`**, relevance chunk build **`relevance_chunk_parse`**)                                                                       |
 | Stages          | **`stageMetrics.extract`** (`articlesProcessed`, `articlesSucceeded`, `articlesFailedExtraction`), **`stageMetrics.scorePrepare.schemaValidationFailures`**, **`stageMetrics.persist`** (`postChunkFailures`, `articlesScored`, `articlesSelected`)                                                                                                                                                            |
-| Extraction      | `articlesProcessed`, `extractionSuccessCount`, `extractionFailureCount`, **`extractionFailuresVocabulary`** vs **`extractionFailuresLlm`**, **`droppedByContentQuality`** (per-rule prefilter counters)                                                                                                                                                                                                                                                                     |
+| Extraction      | `articlesProcessed`, `extractionSuccessCount`, `extractionFailureCount`, **`extractionFailuresVocabulary`** vs **`extractionFailuresLlm`**, **`droppedByContentQuality`** (per-rule prefilter counters)                                                                                                                                                                                                        |
 | Validation      | **`relevanceRowValidationFailures`**, **`chunkParseErrors*`**, rolled-up **`schemaValidationFailureCount`**; **`failureCountsByKind`** splits **`llm`**, **`vocabulary`**, **`schemaValidation`**, **`persistenceHttp`**, **`persistenceOther`** from POST failures                                                                                                                                            |
 | Persist         | `postFailureCount`, **`postFailuresByChunkKind`**, **`postFailuresByErrorCategory`** (`agent_data_api_http` vs `unknown`)                                                                                                                                                                                                                                                                                      |
 | KG tallies      | `entitiesCreated`, `entitiesReused`, **`entityReuseRatio`**, `relationsCreated`, `articlesScored`, `articlesSelected`                                                                                                                                                                                                                                                                                          |
@@ -88,16 +88,16 @@ These are **additive** to calendar staggering: prefer running **data-collection*
 
 Before LLM extraction, each source runs through a deterministic pre-extraction quality gate in `src/utilities/content-quality-gate.ts` (`runArticleQualityGate`). Rules run in order; the first match wins and the source is skipped with that reason. This mirrors the [data-collection content quality gate](/mediapulse/apps/agents/data-collection#content-quality-gate) (plan 20), but runs at analysis time on bodies that already passed collection — catching challenge pages, soft-404s, paywall stubs, and nav-heavy skeletons that slipped through or only show up as text shape.
 
-| Rule | Drop reason | Example trigger |
-| --- | --- | --- |
-| Title empty or too short | `content_no_title` | Title `Access denied`, `Just a moment...`, or any title under 12 characters |
-| Blocked host | `prefilter_blocked_host` | URL on a known non-article host (e.g. LinkedIn posts) |
-| Blocked path | `prefilter_blocked_path` | URL path patterns such as Yahoo Finance quote pages |
-| Index-like title | `prefilter_index_title` | Title contains financial summary markers (e.g. `key statistics`, `company profile`) |
-| Soft 404 | `content_soft_404` | Body contains `page not found` and is under 1,500 characters |
-| Access gated | `content_access_gated` | Body contains `subscribe to read` with alphabetic density below 55% |
-| Minimum prose | `content_too_short` | Body has fewer than 120 words after URL stripping |
-| Repetitive boilerplate | `content_repetitive` | One six-word shingle accounts for more than 18% of all shingles |
+| Rule                     | Drop reason              | Example trigger                                                                     |
+| ------------------------ | ------------------------ | ----------------------------------------------------------------------------------- |
+| Title empty or too short | `content_no_title`       | Title `Access denied`, `Just a moment...`, or any title under 12 characters         |
+| Blocked host             | `prefilter_blocked_host` | URL on a known non-article host (e.g. LinkedIn posts)                               |
+| Blocked path             | `prefilter_blocked_path` | URL path patterns such as Yahoo Finance quote pages                                 |
+| Index-like title         | `prefilter_index_title`  | Title contains financial summary markers (e.g. `key statistics`, `company profile`) |
+| Soft 404                 | `content_soft_404`       | Body contains `page not found` and is under 1,500 characters                        |
+| Access gated             | `content_access_gated`   | Body contains `subscribe to read` with alphabetic density below 55%                 |
+| Minimum prose            | `content_too_short`      | Body has fewer than 120 words after URL stripping                                   |
+| Repetitive boilerplate   | `content_repetitive`     | One six-word shingle accounts for more than 18% of all shingles                     |
 
 Each run logs a `droppedByContentQuality` breakdown in the `article_analysis.run.summary` structured log so operators can see which gate fires most often. Only `content_soft_404` is hard-delete-eligible alongside URL-based blocks; other content drops are soft-skips because the page may recover (paywall lifted, JS render, transient cookie wall).
 
@@ -107,22 +107,33 @@ Each run logs a `droppedByContentQuality` breakdown in the `article_analysis.run
 - **Reads:** `GET /api/analysis?tickerId=...&unanalyzed=true`
 - **Writes:** `POST /api/analysis` (bulk KG + relevance updates)
 
-## Hermes agent configuration (operational tuning)
+## Hermes agent configuration
 
-Tuning for extraction, chunking, **`scoreBreakdownVersion`** (maps to `_version` in stored breakdowns), relevance weights, selection caps, **`runPolicy`**, POST retries, **`defaultMaxBatchSize`** (per-run source cap when input omits `maxBatchSize`; default **10** in code), **`analysisGetDataSourceLimitMax`** (cap on **`analysis.get`** `limit`; default **10**), and **debounce** fields lives in the **article-analysis** agent config in Hermes (Zod schema `articleAnalysisConfigSchema`). **`openaiApiKey`** and model limits are set there—**not** via `OPENAI_*` process env on the agent container.
+The article-analysis config schema is `articleAnalysisConfigSchema` in `apps/mediapulse/agents/article-analysis/src/config-schema.ts`. It is strict and has two fields, `acceptance` and `acceptanceCriteria`. A stored config that still carries older keys such as `openaiApiKey`, `openaiModel`, `prompts`, `maxContentChars`, `runPolicy` or the debounce fields fails validation, so remove them.
 
-### LLM extraction prompts (`prompts`, REQ-010)
+### `acceptance`
 
-Optional **`prompts.systemPrompt`** and **`prompts.userPromptTemplate`** in Hermes override the **built-in default** extraction wording. When a field is omitted, the agent uses the package default template (same behavior as before this feature). **`openaiApiKey`** and model settings stay in their dedicated config fields—**do not** embed secrets inside prompt text.
+LLM credentials used to classify articles into newsletter sections.
 
-| Hermes field                     | Role when set                | Placeholders (must be spelled exactly)                                                          |
-| -------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| **`prompts.systemPrompt`**       | Full system message template | `{{entityTypesBlock}}`, `{{relationTypesBlock}}` (formatted lists from analysis GET vocabulary) |
-| **`prompts.userPromptTemplate`** | Full user message template   | `{{tickerId}}`, `{{title}}`, `{{articleContent}}` (body is truncated per **`maxContentChars`**) |
+| Field                | Type     | Default                      | Constraints |
+| -------------------- | -------- | ---------------------------- | ----------- |
+| `acceptance.model`   | `string` | `{{ARTICLE_ANALYSIS_MODEL}}` |             |
+| `acceptance.apiKey`  | `string` | `{{AI_API_KEY}}`             |             |
+| `acceptance.baseUrl` | `string` | `{{AI_BASE_URL}}`            | non-empty   |
 
-**Scalar knobs that still affect extraction** when prompts are empty (defaults): **`maxContentChars`**, **`maxOutputTokens`**, **`openaiModel`**, caps (`maxEntitiesPerArticle`, …), and vocabulary from GET—these are independent of prompt wording. When you set full-string overrides, you replace the instruction text only; caps and truncation still apply before substitution.
+`acceptance.baseUrl` is the OpenAI-compatible base URL of the AI gateway. It is required and there is no fallback to `api.openai.com`. The classifier calls `openai(acceptance.model)` from `@ai-sdk/openai`, which uses the Responses API with strict JSON-schema output. The agent reads no `OPENAI_*` or `AI_*` process env. See [AI gateway variables](/mediapulse/apps/agents/content-generation#ai-gateway-variables).
 
-Unknown `{{token}}` values fail **config validation** in Hermes with the bad token name. Each prompt field has a **maximum length** enforced by Zod (see `ARTICLE_ANALYSIS_LLM_PROMPT_FIELD_MAX_LENGTH` in the agent package).
+### `acceptanceCriteria`
+
+One entry per newsletter section: `{ section, criteria }`, where `section` is a `NEWSLETTER_SECTION_IDS` value and `criteria` holds at least one rule.
+
+| Rule field   | Type      | Default | Description                                                                                                                        |
+| ------------ | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `id`         | `string`  |         | Stable slug, trimmed and non-empty. Score breakdowns reference it, so keep it when you edit the text.                              |
+| `text`       | `string`  |         | Inclusion instruction ("Include if the article ..."), trimmed and non-empty.                                                       |
+| `qualifying` | `boolean` | `false` | When `true`, the rule is part of the section's gate: the section competes for an article only if all its qualifying rules matched. |
+
+The defaults seed four to six rules per section. Rule text can use `{{TICKER}}`, `{{TICKER_NAME}}`, `{{SECTOR}}`, `{{INDUSTRY}}`, `{{SUB_INDUSTRY}}`, `{{BUSINESS_ACTIVITY}}`, `{{ALIASES}}`, `{{COMPETITORS}}` and `{{REGULATORS}}`, which the agent fills per article from the ticker context. Hermes leaves these alone because no Hermes variable has those keys; do not create one that does.
 
 ## Deployment environment (`@mediapulse/env/agents-article-analysis`)
 

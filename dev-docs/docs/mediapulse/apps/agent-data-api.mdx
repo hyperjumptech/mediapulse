@@ -213,7 +213,7 @@ await dataApiClient.publisherAuthority.create([
 Implemented in `apps/mediapulse/agent-data-api/src/routes/data-collection-recent-source-fingerprints.ts`. Schemas live in `@workspace/agent-data-api-contract` (`data-collection.ts`). Manifest key is **`dataCollectionRecentSourceFingerprints`**.
 
 - **GET** — Query: **`tickerId`** (required), **`windowDays`** (optional positive integer, default **7**). Response: **`fingerprints`** — up to **`DATA_COLLECTION_MAX_FINGERPRINTS`** (200) recent `data_source` rows with **`id`**, **`title`**, and **`headSnippet`** (first **`DATA_COLLECTION_FINGERPRINT_HEAD_CHARS`** = 600 characters of content). Ordered by **`created_at` desc** within the lookback window. No embeddings are stored server-side.
-- From agents, use SDK namespace **`dataCollectionRecentSourceFingerprints`**: **`get`**. The data-collection agent embeds fingerprints and candidates client-side when **`semanticDedupe.enabled`** is true and **`openaiApiKey`** is set in the Hermes agent config (same pattern as query-analysis; not process env).
+- From agents, use SDK namespace **`dataCollectionRecentSourceFingerprints`**: **`get`**. No agent calls it today: the data-collection agent no longer has a semantic-dedupe step or any LLM config.
 
 ```ts
 const { fingerprints } =

@@ -1,106 +1,113 @@
 ---
 title: Content Generation Agent — Config Reference
-description: Full grouped config schema reference for the content-generation agent, covering all sections, fields, types, defaults, and validation constraints.
+description: Every field of the content-generation agent config, with types, defaults and constraints taken from src/config-schema.ts, plus the values that are fixed in code.
 icon: FileText
 ---
 
 ## Overview
 
-The content-generation agent loads its runtime configuration from Hermes on each invocation (Dashboard → Agent configs, select the config for the pipeline step). No configuration is sourced from environment variables — API credentials, model settings, prompts, and retry policies all come from the Hermes config payload. The root schema is **strict**: legacy flat keys (`openai`, `sourceRanking`, `useBrainstormPass`, …) are rejected; re-save configs in the grouped form after upgrading.
+The content-generation agent reads its config from Hermes on every invocation (Dashboard → Agent configs, then pick the config for the pipeline step). The runtime env (`@mediapulse/env/agents-content-generation`) only holds service URLs and registration keys. The model, the gateway and the fetch providers all come from the config.
 
-Create Hermes Variables: `OPENAI_API_KEY`, `OPENAI_MODEL`.
+The schema is `ContentGenerationConfigSchema` in `apps/mediapulse/agents/content-generation/src/config-schema.ts`. Every group has defaults, so an empty `{}` is a valid config. The root object is not strict: unknown keys are stripped, not rejected. A config saved before the schema was cut down, still carrying groups such as `credentials` or `creativity`, keeps validating and the agent ignores those groups.
 
-## Config groups (form order)
+## Hermes variables
 
-### Credentials
+The defaults reference these Hermes variables. Create them before the first run.
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `credentials.openaiApiKey` | `string` | `{{OPENAI_API_KEY}}` | OpenAI API key or Hermes variable placeholder. |
-| `credentials.baseUrl` | `string (url)` | — | OpenAI-compatible API base URL. |
-| `credentials.chatModel` | `string` | `{{OPENAI_MODEL}}` | Chat model id or Hermes variable placeholder. |
-| `credentials.maxTokens` | `number` | — | Maximum tokens to generate per LLM call. |
-| `credentials.timeoutMs` | `number` | `120000` | Per-request timeout in milliseconds. |
+| Variable                   | Used by                                        |
+| -------------------------- | ---------------------------------------------- |
+| `AI_BASE_URL`              | `model.baseUrl`                                |
+| `AI_API_KEY`               | `model.apiKey`                                 |
+| `CONTENT_GENERATION_MODEL` | `model.model`                                  |
+| `SERPER_API_KEY`           | the `serper` entry in the default fetch chain  |
+| `DIFFBOT_API_KEY`          | the `diffbot` entry in the default fetch chain |
 
-There is no `sampling` group. Reasoning models on the OpenAI Responses API (for example `gpt-5.4-mini`) do not accept `temperature`, `topP`, `presencePenalty`, or `frequencyPenalty`; the agent never forwards those fields to the AI SDK.
+The Hermes agent config form seeds these defaults into a new config, and Hermes substitutes the placeholders in the stored config before each call. Two cases leave a placeholder as literal text, and the call that uses it fails:
 
-### Output
+- The variable does not exist. Hermes leaves unknown placeholders untouched, so nothing fails at planning time.
+- The stored config omits the field. The agent then applies the default itself, after substitution has already happened. See [AI gateway variables](/mediapulse/apps/agents/content-generation#ai-gateway-variables) for the variables the other LLM agents read.
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `output.topNewsCount` | `number` | `10` | Articles in the LLM prompt (`Article 1` … `Article N`). |
+## `model`
 
-### Prompts
+| Field           | Type     | Default                        | Constraints | Description                                   |
+| --------------- | -------- | ------------------------------ | ----------- | --------------------------------------------- |
+| `model.apiKey`  | `string` | `{{AI_API_KEY}}`               |             | API key for the AI gateway.                   |
+| `model.model`   | `string` | `{{CONTENT_GENERATION_MODEL}}` |             | Model id the gateway routes to.               |
+| `model.baseUrl` | `string` | `{{AI_BASE_URL}}`              | non-empty   | OpenAI-compatible base URL of the AI gateway. |
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `prompts.systemPrompt` | `string` | built-in | Placeholders: `{{topNewsCount}}`, `{{tickerId}}`, `{{tickerName}}`, `{{tickerSymbol}}`. |
-| `prompts.userPromptTemplate` | `string` | built-in | Placeholders: `{{sourceSummaries}}`, `{{tickerId}}`, `{{tickerName}}`, `{{tickerSymbol}}`, `{{date}}`, `{{topNewsCount}}`. |
+`model.baseUrl` is required. There is no fallback to `api.openai.com`.
 
-### Inputs
+Every LLM call in the agent uses this block: fetch triage, the per-article summaries, the subject line, translations and publisher-name resolution. The agent builds the client with `createOpenAI({ apiKey, baseURL })` and calls `openai(model)` from `@ai-sdk/openai` v3. That goes to the Responses API (`POST {baseUrl}/responses`) with strict JSON-schema output, so the model id has to be one the gateway serves on that endpoint with structured output.
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `inputs.sourceRanking.enabled` | `boolean` | `true` | Pre-LLM re-rank and host diversification. |
-| `inputs.sourceRanking.maxPerHost` | `number` | `2` | Max articles per host in the prompt. |
-| `inputs.fewShot.enabled` | `boolean` | `true` | Inject curated newsletter exemplars. |
-| `inputs.fewShot.maxExemplars` | `number` | `1` | Exemplar blocks to prepend (1–2). |
-| `inputs.numericAnchors.enabled` | `boolean` | `true` | Verbatim figure sidecar and post-generation audit. |
-| `inputs.context.maxCharsPerSource` | `number` | `8000` | Per-source truncation budget. |
-| `inputs.context.maxTotalContextChars` | `number` | `100000` | Total context budget across sources. |
+The agent strips `model.apiKey` before it logs the resolved config.
 
-### Creativity
+## `duplicateGuard`
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `creativity.brainstorm.enabled` | `boolean` | `true` | Free-form editor's memo before structured JSON. |
-| `creativity.brainstorm.model` | `string` | `credentials.chatModel` | Optional brainstorm model override. |
-| `creativity.brainstorm.maxOutputTokens` | `number` | `700` | Memo pass output token cap. |
+| Field                     | Type     | Default        | Constraints                                  | Description                                                        |
+| ------------------------- | -------- | -------------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| `duplicateGuard.timezone` | `string` | `Asia/Jakarta` | IANA zone that `Intl.DateTimeFormat` accepts | Calendar day used for the one-newsletter-per-ticker-per-day check. |
 
-### Quality
+See [Freshness Behavior](/mediapulse/apps/agents/content-generation-freshness) for how the window is computed.
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `quality.selfCritique.enabled` | `boolean` | `true` | Bounded bullet self-critique pass. |
-| `quality.citationGrounding.enabled` | `boolean` | `true` | Citation overlap verification. |
-| `quality.citationGrounding.policy` | enum | `unlink` | `warn`, `unlink`, or `drop`. |
-| `quality.polish.enabled` | `boolean` | `true` | Deterministic filler/hedge/register cleanup. |
-| `quality.polish.tier` | enum | `safe` | `safe` or `aggressive`. |
-| `quality.crossRunDedup.enabled` | `boolean` | `true` | Recent-bullet avoidance and post-walk dedup. |
-| `quality.crossRunDedup.policy` | enum | `warn` | `warn`, `mark`, or `drop`. |
+## `fetch`
 
-### Delivery
+| Field             | Type                      | Default                                                                                                                  | Constraints        | Description                                                                                                              |
+| ----------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `fetch.providers` | array of provider entries | `[{ "provider": "serper", "apiKey": "{{SERPER_API_KEY}}" }, { "provider": "diffbot", "apiKey": "{{DIFFBOT_API_KEY}}" }]` | at least one entry | Ordered chain for on-demand body fetches. The first provider is tried for each URL; later ones run only after a failure. |
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `delivery.subjectLine.enabled` | `boolean` | `true` | Subject-line candidate generation and scoring. |
-| `delivery.subjectLine.candidateCount` | `number` | `5` | Alternative subjects to request (3–8). |
-| `delivery.subjectLine.model` | `string` | `credentials.chatModel` | Optional subject-line model override. |
+An entry takes one of two shapes (`fetchProviderEntrySchema` in `@workspace/agent-ingestion`):
 
-### Freshness
+- `{ "provider", "apiKey" }`, where `provider` is `serper`, `jina`, `firecrawl`, `diffbot`, `tavily` or `exa`.
+- `{ "provider": "firecrawl_selfhosted", "baseUrl", "headers" }`, where `headers` is an optional string-to-string map sent with every request.
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `freshness.strategy` | `"calendar_day"` | `calendar_day` | Freshness window strategy. |
-| `freshness.timezone` | `string (IANA)` | `Asia/Jakarta` | Calendar-day timezone for skip-if-fresh. |
+Entries stored in the older `{ type, baseUrl, authentication }` shape are rewritten into the current shape when the config is parsed. Rate limit (2 requests per second), timeout (45 s), concurrency (1) and retry (1 attempt) are fixed in `packages/shared/agent-ingestion/src/fetch-providers/schemas.ts` and cannot be set per entry.
 
-### Reliability
+## `resilience`
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `reliability.llmRetry.maxAttempts` | `number` | `3` | Max LLM attempts (including first). |
-| `reliability.llmRetry.baseDelayMs` | `number` | `500` | Base backoff delay in ms. |
-| `reliability.llmRetry.maxDelayMs` | `number` | `8000` | Max backoff cap in ms. |
-| `reliability.llmRetry.jitter` | `boolean` | `true` | ±50% jitter on backoff delays. |
-| `reliability.persistRetry.maxAttempts` | `number` | `2` | Max persist attempts. |
-| `reliability.persistRetry.baseDelayMs` | `number` | `200` | Base persist backoff in ms. |
-| `reliability.persistRetry.maxDelayMs` | `number` | `2000` | Max persist backoff cap in ms. |
+| Field                                            | Type      | Default | Constraints     | Description                                                      |
+| ------------------------------------------------ | --------- | ------- | --------------- | ---------------------------------------------------------------- |
+| `resilience.deadUrlCache.enabled`                | `boolean` | `true`  |                 | Skip URLs that earlier fetches recorded as dead.                 |
+| `resilience.deadUrlCache.skipLookupBatchSize`    | `integer` | `50`    | positive        | Batch size for dead-URL lookups.                                 |
+| `resilience.hostErrorBreaker.enabled`            | `boolean` | `true`  |                 | Skip hosts whose recent fetch error rate is above the threshold. |
+| `resilience.hostErrorBreaker.minAttempts`        | `integer` | `5`     | positive        | Fetch attempts on a host before the breaker can trip.            |
+| `resilience.hostErrorBreaker.errorRateThreshold` | `number`  | `0.5`   | between 0 and 1 | Error rate above which further fetches to that host are skipped. |
 
-Retry validation rejects `maxDelayMs < baseDelayMs` and `maxAttempts` above 10 for either group.
+## `maxFetchesPerRun`
+
+| Field              | Type      | Default | Constraints | Description                             |
+| ------------------ | --------- | ------- | ----------- | --------------------------------------- |
+| `maxFetchesPerRun` | `integer` | `18`    | positive    | Most on-demand body fetches in one run. |
+
+The run queues the top candidate of each publishable section first, then the sources the triage call asked for, then other sources without a body until the budget is used. When the queue is longer than the budget, the fetch step keeps the highest-priority requests and the rest go into generation on their description alone.
+
+## Fixed in code
+
+These values used to be config groups. They now live in `CONTENT_GENERATION_CONSTANTS` in `src/config-schema.ts`, so changing one takes a code deploy.
+
+| Constant                                        | Value                                                                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requestTimeoutMs`                              | `120000` per LLM call                                                                                                                       |
+| `truncation.maxCharsPerSource`                  | `8000`                                                                                                                                      |
+| `truncation.maxTotalContextChars`               | `200000`                                                                                                                                    |
+| `retry`                                         | 3 attempts, 500 ms base delay, 8000 ms cap, jitter on                                                                                       |
+| `minShippableArticles` / `minShippableSections` | `2` / `2`. Below either, the run skips instead of sending a thin issue.                                                                     |
+| `coverageSeedSections`                          | `industryPulse`, `issuerPerformance`, `competitiveLandscape`, `dealsAndMovements`, `regulatoryPolicyWatch`, `disruptorsOrTech`, `quickHits` |
+| `eventDedup`                                    | On. Two candidates are the same event at 4 shared anchors and 0.4 containment.                                                              |
+| `crossRunDedup`                                 | On. Compares against bullets from the last 14 days at similarity 0.55.                                                                      |
+
+## Removed groups
+
+The previous schema had `credentials`, `output`, `prompts`, `inputs`, `creativity`, `quality`, `delivery`, `freshness` and `reliability`. None of them exist now.
+
+- `credentials` became `model`. `credentials.openaiApiKey`, `credentials.chatModel`, `credentials.maxTokens` and `credentials.timeoutMs` have no replacement fields.
+- `freshness.timezone` became `duplicateGuard.timezone`.
+- `reliability.llmRetry` and `inputs.context` became the `retry` and `truncation` constants above.
+- `reliability.persistRetry` is gone. The agent stores the newsletter once and fails the run if that call fails.
+- The rest (custom prompts, source ranking, few-shot exemplars, brainstorm, self-critique, polish, citation grounding, numeric anchors, subject-line scoring, require-citation pruning) went away when generation moved to one summary call per article.
 
 ## Related docs
 
-- [Content Generation Agent](/mediapulse/apps/agents/content-generation) — Purpose, features, error taxonomy.
-- [Local Dev Credentials](/mediapulse/apps/agents/content-generation-local-dev-credentials) — Running the agent locally.
-- [Freshness Behavior](/mediapulse/apps/agents/content-generation-freshness) — Skip-if-fresh semantics.
-- [Operational Runbook](/mediapulse/apps/agents/content-generation-runbook) — Triage guide for every outcome.
+- [Content Generation Agent](/mediapulse/apps/agents/content-generation): what a run does, outcome codes, AI gateway variables.
+- [Local Dev Credentials](/mediapulse/apps/agents/content-generation-local-dev-credentials): running the agent locally.
+- [Freshness Behavior](/mediapulse/apps/agents/content-generation-freshness): the duplicate guard.
+- [Operational Runbook](/mediapulse/apps/agents/content-generation-runbook): triage for every outcome.
