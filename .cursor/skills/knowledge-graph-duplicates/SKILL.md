@@ -5,9 +5,9 @@ description: Find and fix duplicate instances in the MediaPulse knowledge graph 
 
 # Knowledge graph duplicates
 
-Ingestion matches a new item to an existing one only by its exact label, and only within the same class or a narrower one. So duplicates keep appearing:
+Ingestion matches a new item to an existing one by a key such as a ticker, its label or an alternative title, ignoring case, spaces and punctuation, and only within the same class or a narrower one. So duplicates keep appearing:
 
-- **Another form of the name.** Alternative titles aren't compared, so "Central Java" doesn't find "Jawa Tengah" and "Otoritas Jasa Keuangan" doesn't find "OJK".
+- **Another form of the name.** A name the existing record doesn't carry as its label or an alternative title finds nothing. Legal names are never compared, so "Kementerian Ketenagakerjaan" made a second Kemnaker, and "PT Bank Mandiri (Persero) Tbk." a second Bank Mandiri, although both are those records' legal names.
 - **A sibling class.** A Regulator "Kemenperin" doesn't match a Government body "Kemenperin". Since knowledge-ingestion 2.1.0 every state body is read as a Regulator, so new pairs of this kind should stop. The Government body records from before then stay, linked to their Regulator as the same.
 - **A new label form.** A Concepts change or a second article gives the same deal or event a different label, such as "Era Media Sejahtera rights issue, 2026" and "Era Media Sejahtera rights issue PMHMETD I, 2026".
 
