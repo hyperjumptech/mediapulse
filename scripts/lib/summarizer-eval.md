@@ -82,7 +82,8 @@ computed correctly from two numbers in the source will still flag.
 Restraint separates models sharply and is the number to lead with. On the current cases,
 `openai/gpt-4.1-mini` returns no points on 7 of 22, `deepseek/deepseek-v4-flash` on 11, and
 `qwen/qwen3.5-flash-02-23` on 15. A one-case difference is noise at this sample size; the spread
-between 7 and 15 is not.
+between 7 and 15 is not. These counts were measured before the names in the cases were replaced, so
+the next run is the new baseline.
 
 Do not carry a model over from the classifier eval on its score there. `google/gemini-2.5-flash-lite`
 has the best recall in `eval:section-placement` and never once returns an empty list here. The two
@@ -93,5 +94,7 @@ jobs reward opposite dispositions, and Hermes keeps `ARTICLE_ANALYSIS_MODEL` and
 
 The cases are a frozen sample of items that shipped in a 21-day window, with `restatementOnly`
 labelled by hand. They are checked in so a run is reproducible without touching the production
-database. Re-sample only when the corpus has moved enough to matter, and re-label by reading each
+database. The names in them are made up: each real company, ticker, person, regulator, exchange and
+outlet was replaced with a fictional one, the same one everywhere in the file, and the figures were
+left as they were. Do the same to any new sample before committing it. Re-sample only when the corpus has moved enough to matter, and re-label by reading each
 description against its headline: the label is a judgement, not something to infer with a model.

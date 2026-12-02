@@ -17,7 +17,7 @@ import {
 } from "./fetch-domains-eval.mjs";
 
 const cell = (overrides: Record<string, unknown>) => ({
-  domain: "swa.co.id",
+  domain: "news.example.co.id",
   variant: "baseline",
   kind: "failing",
   fetched: true,
@@ -31,37 +31,45 @@ const cell = (overrides: Record<string, unknown>) => ({
 
 const repeat = (count: number, overrides: Record<string, unknown>) =>
   Array.from({ length: count }, (_, index) =>
-    cell({ url: `https://swa.co.id/read/${String(index)}`, ...overrides }),
+    cell({
+      url: `https://news.example.co.id/read/${String(index)}`,
+      ...overrides,
+    }),
   );
 
 describe("URL variants", () => {
   it("strips query and fragment for the canonical form", () => {
     // Assert
     expect(
-      canonicalForm("https://www.swa.co.id/read/telkom-laba?utm_source=x#top"),
-    ).toBe("https://www.swa.co.id/read/telkom-laba");
+      canonicalForm(
+        "https://www.news.example.co.id/read/contoh-satu-laba?utm_source=x#top",
+      ),
+    ).toBe("https://www.news.example.co.id/read/contoh-satu-laba");
   });
 
   it("skips the canonical variant when the URL is already canonical", () => {
     // Assert
     expect(
-      variantUrls("canonical", "https://www.swa.co.id/read/telkom-laba"),
+      variantUrls(
+        "canonical",
+        "https://www.news.example.co.id/read/contoh-satu-laba",
+      ),
     ).toEqual([]);
   });
 
   it("offers a path suffix and an amp subdomain", () => {
     // Assert
-    expect(ampCandidates("https://www.swa.co.id/read/telkom-laba/")).toEqual([
-      "https://www.swa.co.id/read/telkom-laba/amp",
-      "https://amp.swa.co.id/read/telkom-laba/",
+    expect(
+      ampCandidates("https://www.news.example.co.id/read/contoh-satu-laba/"),
+    ).toEqual([
+      "https://www.news.example.co.id/read/contoh-satu-laba/amp",
+      "https://amp.news.example.co.id/read/contoh-satu-laba/",
     ]);
   });
 
   it("offers no AMP form for a URL that is already AMP", () => {
     // Assert
-    expect(
-      ampCandidates("https://portalpapua.pikiran-rakyat.com/amp/pr-123"),
-    ).toEqual([]);
+    expect(ampCandidates("https://daerah.example.com/amp/pr-123")).toEqual([]);
   });
 });
 
@@ -69,8 +77,8 @@ describe("articleMatch", () => {
   it("scores the share of title words found in the body", () => {
     // Act
     const ratio = articleMatch(
-      "OJK Terbitkan Aturan Penjaminan Polis",
-      "Otoritas Jasa Keuangan (OJK) menerbitkan aturan baru tentang penjaminan polis asuransi.",
+      "OKC Terbitkan Aturan Penjaminan Polis",
+      "Otoritas Contoh (OKC) menerbitkan aturan baru tentang penjaminan polis asuransi.",
     );
 
     // Assert
@@ -81,7 +89,7 @@ describe("articleMatch", () => {
     // Assert
     expect(
       articleMatch(
-        "Laba Investortrust Naik Tajam",
+        "Laba Contoh Satu Naik Tajam",
         "Beranda Terkini Market Ekonomi Opini Indeks",
       ),
     ).toBe(0);
@@ -107,19 +115,19 @@ describe("pickCorpus", () => {
     // Arrange
     const rows = [
       {
-        domain: "ojk.go.id",
+        domain: "berita.example.id",
         url: "a",
         status: "gate_dropped",
         fetchedAt: "2026-11-01",
       },
       {
-        domain: "ojk.go.id",
+        domain: "berita.example.id",
         url: "b",
         status: "gate_dropped",
         fetchedAt: "2026-11-03",
       },
       {
-        domain: "ojk.go.id",
+        domain: "berita.example.id",
         url: "c",
         status: "succeeded",
         fetchedAt: "2026-11-02",
@@ -134,7 +142,7 @@ describe("pickCorpus", () => {
 
     // Act
     const corpus = pickCorpus(rows, {
-      domains: ["ojk.go.id"],
+      domains: ["berita.example.id"],
       failing: 1,
       controls: 1,
     });
@@ -162,7 +170,7 @@ describe("decideDomain", () => {
     ]);
 
     // Act
-    const result = decideDomain("swa.co.id", groups);
+    const result = decideDomain("news.example.co.id", groups);
 
     // Assert
     expect(result).toEqual({ decision: "adopt", variant: "amp" });
@@ -181,7 +189,9 @@ describe("decideDomain", () => {
     );
 
     // Assert
-    expect(decideDomain("swa.co.id", groups).decision).toBe("short_by_nature");
+    expect(decideDomain("news.example.co.id", groups).decision).toBe(
+      "short_by_nature",
+    );
   });
 
   it("declines to decide on fewer than eight URLs", () => {
@@ -189,7 +199,9 @@ describe("decideDomain", () => {
     const groups = summarize(repeat(5, { usable: false }));
 
     // Assert
-    expect(decideDomain("swa.co.id", groups).decision).toBe("too_few_urls");
+    expect(decideDomain("news.example.co.id", groups).decision).toBe(
+      "too_few_urls",
+    );
   });
 
   it("rejects a variant that breaks the control URLs", () => {
@@ -207,7 +219,9 @@ describe("decideDomain", () => {
     ]);
 
     // Assert
-    expect(decideDomain("swa.co.id", groups).decision).toBe("no_serper_fix");
+    expect(decideDomain("news.example.co.id", groups).decision).toBe(
+      "no_serper_fix",
+    );
   });
 });
 
@@ -215,25 +229,26 @@ describe("feed scoring", () => {
   const now = Date.parse("2026-11-13T06:00:00Z");
   const items = [
     {
-      url: "https://money.kompas.com/read/2026/11/13/a",
+      url: "https://media.example.com/read/2026/11/13/a",
       publishedAt: "2026-11-13T05:00:00Z",
     },
     {
-      url: "https://money.kompas.com/read/2026/11/11/b",
+      url: "https://media.example.com/read/2026/11/11/b",
       publishedAt: "2026-11-11T05:00:00Z",
     },
     {
-      url: "https://news.google.com/rss/articles/xyz",
+      url: "https://aggregator.example.com/rss/articles/xyz",
       publishedAt: "2026-11-13T04:00:00Z",
     },
-    { url: "https://money.kompas.com/read/c" },
+    { url: "https://media.example.com/read/c" },
   ];
 
   it("counts fresh and direct items", () => {
     // Act
     const stats = feedStats(items, {
       now,
-      isExcluded: (url: string) => url.startsWith("https://news.google.com/"),
+      isExcluded: (url: string) =>
+        url.startsWith("https://aggregator.example.com/"),
     });
 
     // Assert
@@ -252,14 +267,13 @@ describe("feed scoring", () => {
 });
 
 describe("contentMatch", () => {
-  const title =
-    "Kemenperin Petakan Delapan Aspek Pengembangan Kawasan Industri";
+  const title = "Kemcon Petakan Delapan Aspek Pengembangan Kawasan Industri";
 
   it("ignores lines that only repeat the headline", () => {
     // Act
     const ratio = contentMatch(
       title,
-      `${title} — TVRI News\nJumat, 13 November 2026\nMasuk\n${title} — TVRI News | TVRI News`,
+      `${title} — Berita Contoh\nJumat, 13 November 2026\nMasuk\n${title} — Berita Contoh | Berita Contoh`,
     );
 
     // Assert
@@ -270,7 +284,7 @@ describe("contentMatch", () => {
     // Act
     const ratio = contentMatch(
       title,
-      `${title}\nKementerian Perindustrian memetakan delapan aspek pengembangan kawasan industri untuk menarik investasi baru.`,
+      `${title}\nKementerian Contoh memetakan delapan aspek pengembangan kawasan industri untuk menarik investasi baru.`,
     );
 
     // Assert
