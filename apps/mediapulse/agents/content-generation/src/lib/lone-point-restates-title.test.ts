@@ -42,7 +42,7 @@ describe("lonePointRestatesTitle", () => {
   it("passes when the heading carries no distinctive tokens", () => {
     // Assert
     expect(
-      lonePointRestatesTitle(["BRI opened a Taiwan branch."], "Update"),
+      lonePointRestatesTitle(["Contoh Satu opened a Taiwan branch."], "Update"),
     ).toBe(false);
   });
 

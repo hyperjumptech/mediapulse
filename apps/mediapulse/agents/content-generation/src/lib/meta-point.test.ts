@@ -7,11 +7,11 @@ describe("isMetaPoint", () => {
     // Assert
     expect(
       isMetaPoint(
-        "PT DCI Indonesia Tbk (DCII) is not mentioned; the coverage is of Arsari Group.",
+        "PT Contoh Satu Tbk (ZZAA) is not mentioned; the coverage is of Grup Contoh.",
       ),
     ).toBe(true);
     expect(isMetaPoint("There is no mention of a completion date.")).toBe(true);
-    expect(isMetaPoint("DCII is absent from the list of operators.")).toBe(
+    expect(isMetaPoint("ZZAA is absent from the list of operators.")).toBe(
       true,
     );
   });
@@ -20,12 +20,12 @@ describe("isMetaPoint", () => {
     // Assert
     expect(
       isMetaPoint(
-        "PT DCI Indonesia Tbk (DCII) is named in the article as a data centre provider.",
+        "PT Contoh Satu Tbk (ZZAA) is named in the article as a data centre provider.",
       ),
     ).toBe(true);
     expect(
       isMetaPoint(
-        "Other conglomerates are detailed, but DCII itself is only referenced by name.",
+        "Other conglomerates are detailed, but ZZAA itself is only referenced by name.",
       ),
     ).toBe(true);
     expect(isMetaPoint("The article does not say when the plant opens.")).toBe(
@@ -36,19 +36,17 @@ describe("isMetaPoint", () => {
   it("keeps an ordinary negative fact the article does state", () => {
     // Assert
     expect(
-      isMetaPoint(
-        "Hashim Djojohadikusumo said he does not use any AI model himself.",
-      ),
+      isMetaPoint("Andi Contoh said he does not use any AI model himself."),
     ).toBe(false);
     expect(
-      isMetaPoint("DSSA will not pay a dividend for the 2025 financial year."),
+      isMetaPoint("ZZAB will not pay a dividend for the 2025 financial year."),
     ).toBe(false);
     expect(
       isMetaPoint("The regulator did not approve the tariff increase."),
     ).toBe(false);
     expect(
       isMetaPoint(
-        "DCII operates nine data centres in five locations with 132 MW of shell capacity.",
+        "ZZAA operates nine data centres in five locations with 132 MW of shell capacity.",
       ),
     ).toBe(false);
   });

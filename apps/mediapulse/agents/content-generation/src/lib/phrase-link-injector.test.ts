@@ -11,10 +11,10 @@ import {
 describe("tokenize", () => {
   it("lowercases and splits on non-word characters", () => {
     // Act
-    const tokens = tokenize("Bank Central Asia");
+    const tokens = tokenize("Bank Contoh Satu");
 
     // Assert
-    expect(tokens).toEqual(["bank", "central", "asia"]);
+    expect(tokens).toEqual(["bank", "contoh", "satu"]);
   });
 
   it("folds combining marks so accented and plain spellings share a token", () => {
@@ -40,11 +40,11 @@ describe("tokenize", () => {
 
   it("filters out tokens shorter than 3 characters", () => {
     // Act
-    const tokens = tokenize("BCA Q1 earnings");
+    const tokens = tokenize("BCS Q1 earnings");
 
     // Assert
     expect(tokens).not.toContain("q1");
-    expect(tokens).toContain("bca");
+    expect(tokens).toContain("bcs");
     expect(tokens).toContain("earnings");
   });
 
@@ -60,9 +60,9 @@ describe("tokenize", () => {
 describe("findBestMatchingPhrase", () => {
   it("returns a phrase when summary contains words from the title", () => {
     // Setup
-    const titleTokens = new Set(["bank", "central", "asia", "earnings"]);
+    const titleTokens = new Set(["bank", "contoh", "satu", "earnings"]);
     const summary =
-      "Bank Central Asia reported strong quarterly earnings growth.";
+      "Bank Contoh Satu reported strong quarterly earnings growth.";
 
     // Act
     const phrase = findBestMatchingPhrase(summary, titleTokens);
@@ -134,9 +134,9 @@ describe("injectTitlePhraseLink", () => {
   it("wraps the matching phrase with a markdown link", () => {
     // Setup
     const summary =
-      "Bank Central Asia reported strong quarterly earnings growth this year.";
-    const title = "BCA Posts Quarterly Earnings Growth";
-    const url = "https://reuters.com/article/bca-earnings";
+      "Bank Contoh Satu reported strong quarterly earnings growth this year.";
+    const title = "BCS Posts Quarterly Earnings Growth";
+    const url = "https://media.example.com/article/bcs-earnings";
 
     // Act
     const result = injectTitlePhraseLink(summary, title, url);
@@ -150,7 +150,7 @@ describe("injectTitlePhraseLink", () => {
     // Setup
     const summary = "Global trade tensions continue to weigh on markets.";
     const title = "XYZXYZXYZ Unrelated Zqwert Title";
-    const url = "https://reuters.com/article/unrelated";
+    const url = "https://news.example.co.id/article/unrelated";
 
     // Act
     const result = injectTitlePhraseLink(summary, title, url);
@@ -165,7 +165,7 @@ describe("injectTitlePhraseLink", () => {
     const summary =
       "Earnings growth was strong. The earnings growth surprised analysts.";
     const title = "Strong Earnings Growth Reported";
-    const url = "https://bloomberg.com/article/earnings";
+    const url = "https://berita.example.id/article/earnings";
 
     // Act
     const result = injectTitlePhraseLink(summary, title, url);
@@ -181,7 +181,7 @@ describe("injectTitlePhraseLink", () => {
     const summary =
       "The central bank raised interest rates by 25 basis points.";
     const title = "Central Bank Raises Interest Rates";
-    const url = "https://ft.com/article/rates";
+    const url = "https://example.com/article/rates";
 
     // Act
     const result = injectTitlePhraseLink(summary, title, url);

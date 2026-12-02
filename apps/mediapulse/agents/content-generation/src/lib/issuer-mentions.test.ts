@@ -10,23 +10,23 @@ describe("issuerNamesFrom", () => {
   it("collects the symbol, the name, and the curated aliases once each", () => {
     // Setup
     const names = issuerNamesFrom({
-      symbol: "DSSA",
-      name: "Dian Swastatika Sentosa Tbk",
+      symbol: "ZZAA",
+      name: "Contoh Satu Tbk",
       aliases: [
-        "DSSA",
-        "Sinarmas Energy",
-        "Dian Swastatika",
-        "PT Dian Swastatika Sentosa Tbk",
+        "ZZAA",
+        "Grup Contoh Energy",
+        "Contoh Satu",
+        "PT Contoh Satu Tbk",
       ],
     });
 
     // Assert
     expect(names).toEqual([
-      "DSSA",
-      "Dian Swastatika Sentosa Tbk",
-      "Sinarmas Energy",
-      "Dian Swastatika",
-      "PT Dian Swastatika Sentosa Tbk",
+      "ZZAA",
+      "Contoh Satu Tbk",
+      "Grup Contoh Energy",
+      "Contoh Satu",
+      "PT Contoh Satu Tbk",
     ]);
   });
 
@@ -51,65 +51,63 @@ describe("issuerMentions", () => {
   it("finds the issuer inside a multi-company feature", () => {
     // Setup
     const article =
-      "Melalui salah satu pilar usahanya, PT Dian Swastatika Sentosa Tbk (DSSA), " +
+      "Melalui salah satu pilar usahanya, PT Contoh Satu Tbk (ZZAA), " +
       "perseroan berekspansi dari sebelumnya bisnis di sektor migas ke infrastruktur digital.";
     const names = issuerNamesFrom({
-      symbol: "DSSA",
-      name: "Dian Swastatika Sentosa Tbk",
-      aliases: ["Dian Swastatika"],
+      symbol: "ZZAA",
+      name: "Contoh Satu Tbk",
+      aliases: ["Contoh Satu"],
     });
 
     // Assert
-    expect(issuerMentions(article, names)).toContain("DSSA");
-    expect(issuerMentions(article, names)).toContain("Dian Swastatika");
+    expect(issuerMentions(article, names)).toContain("ZZAA");
+    expect(issuerMentions(article, names)).toContain("Contoh Satu");
   });
 
   it("matches an all-caps symbol only when the text writes it in caps", () => {
     // Setup
-    const names = issuerNamesFrom({ symbol: "WIFI" });
+    const names = issuerNamesFrom({ symbol: "ZZAB" });
 
     // Assert
-    expect(mentionsIssuer("Pelanggan mengeluh soal wifi kantor.", names)).toBe(
+    expect(mentionsIssuer("Pelanggan mengeluh soal zzab kantor.", names)).toBe(
       false,
     );
-    expect(mentionsIssuer("WIFI membukukan laba bersih.", names)).toBe(true);
+    expect(mentionsIssuer("ZZAB membukukan laba bersih.", names)).toBe(true);
   });
 
   it("matches a mixed-case name whatever case the text uses", () => {
     // Setup
-    const names = issuerNamesFrom({ name: "Dian Swastatika Sentosa Tbk" });
+    const names = issuerNamesFrom({ name: "Contoh Satu Tbk" });
 
     // Assert
-    expect(mentionsIssuer("dian swastatika sentosa tbk naik", names)).toBe(
-      true,
-    );
+    expect(mentionsIssuer("contoh satu tbk naik", names)).toBe(true);
   });
 
   it("tolerates a line break between the words of a name", () => {
     // Setup
-    const names = issuerNamesFrom({ name: "DCI Indonesia" });
+    const names = issuerNamesFrom({ name: "Contoh Dua" });
 
     // Assert
-    expect(mentionsIssuer("PT DCI\nIndonesia Tbk", names)).toBe(true);
+    expect(mentionsIssuer("PT Contoh\nDua Tbk", names)).toBe(true);
   });
 
   it("refuses a name buried inside a longer word", () => {
     // Setup
-    const names = issuerNamesFrom({ symbol: "DCI" });
+    const names = issuerNamesFrom({ symbol: "ZZAC" });
 
     // Assert
-    expect(mentionsIssuer("Perusahaan DCIX mengumumkan ekspansi.", names)).toBe(
-      false,
-    );
+    expect(
+      mentionsIssuer("Perusahaan ZZACX mengumumkan ekspansi.", names),
+    ).toBe(false);
   });
 
   it("reports no mention when the article never names the issuer", () => {
     // Setup
-    const names = issuerNamesFrom({ symbol: "DSSA", name: "Dian Swastatika" });
+    const names = issuerNamesFrom({ symbol: "ZZAA", name: "Contoh Satu" });
 
     // Assert
-    expect(issuerMentions("RAIA Grid diluncurkan oleh IFT.", names)).toEqual(
-      [],
-    );
+    expect(
+      issuerMentions("MerekSatu diluncurkan oleh Contoh Tiga.", names),
+    ).toEqual([]);
   });
 });

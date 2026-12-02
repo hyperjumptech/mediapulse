@@ -176,7 +176,7 @@ describe("generateContentWithOpenAI", () => {
       maxTotalContextChars: 100000,
       userPromptTemplate:
         "Ticker: {{tickerId}} | Date: {{date}} | Count: {{topNewsCount}}\n\n{{sourceSummaries}}",
-      tickerId: "BBCA",
+      tickerId: "ZZAA",
       date: "2026-04-16",
     });
 
@@ -186,7 +186,7 @@ describe("generateContentWithOpenAI", () => {
     };
     const userMsg = messages[1]!.content;
 
-    expect(userMsg).toContain("Ticker: BBCA");
+    expect(userMsg).toContain("Ticker: ZZAA");
     expect(userMsg).toContain("Date: 2026-04-16");
     expect(userMsg).toContain("Count: 3");
     expect(userMsg).not.toContain("{{tickerId}}");
