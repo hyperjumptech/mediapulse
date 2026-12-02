@@ -18,11 +18,11 @@ describe("toConfirmBrowserHtml", () => {
   it("renders a confirmed message", async () => {
     const response = toConfirmBrowserHtml({
       status: "confirmed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAB",
     });
     const html = await response.text();
     expect(html).toContain("Subscription confirmed");
-    expect(html).toContain("BBCA");
+    expect(html).toContain("ZZAB");
   });
 });
 
@@ -30,7 +30,7 @@ describe("handleConfirmLink", () => {
   it("sends welcome email when newly confirmed", async () => {
     const requestConfirmSubscription = vi.fn().mockResolvedValue({
       status: "confirmed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAB",
       email: "alice@example.com",
     });
     const sendRegistrationConfirmedEmail = vi.fn().mockResolvedValue(undefined);
@@ -43,7 +43,7 @@ describe("handleConfirmLink", () => {
     expect(requestConfirmSubscription).toHaveBeenCalledWith("token-123");
     expect(sendRegistrationConfirmedEmail).toHaveBeenCalledWith({
       to: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAB",
     });
     expect(await response.text()).toContain("Subscription confirmed");
   });
@@ -51,7 +51,7 @@ describe("handleConfirmLink", () => {
   it("still shows the confirmed page when the welcome email fails", async () => {
     const requestConfirmSubscription = vi.fn().mockResolvedValue({
       status: "confirmed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAB",
       email: "alice@example.com",
     });
     const sendFailure = new Error(
@@ -70,7 +70,7 @@ describe("handleConfirmLink", () => {
 
     expect(await response.text()).toContain("Subscription confirmed");
     expect(log.error).toHaveBeenCalledWith(
-      { err: sendFailure, tickerSymbol: "BBCA" },
+      { err: sendFailure, tickerSymbol: "ZZAB" },
       "user-registration: welcome email failed after confirmation",
     );
   });

@@ -252,13 +252,13 @@ describe("createGraphClient", () => {
             value: [
               makeMsg(
                 "01",
-                "[MediaPulse] Newsletter Subscription - AAPL",
+                "[MediaPulse] Newsletter Subscription - ZZAA",
                 "01",
               ),
               makeMsg("02", "Unrelated email", "02"),
               makeMsg(
                 "03",
-                "[MediaPulse] Newsletter Subscription - BBCA",
+                "[MediaPulse] Newsletter Subscription - ZZAB",
                 "03",
               ),
             ],
@@ -272,12 +272,12 @@ describe("createGraphClient", () => {
               makeMsg("04", "Another unrelated", "04"),
               makeMsg(
                 "05",
-                "[MediaPulse] Newsletter Subscription - TSLA",
+                "[MediaPulse] Newsletter Subscription - ZZAC",
                 "05",
               ),
               makeMsg(
                 "06",
-                "[MediaPulse] Newsletter Subscription - MSFT",
+                "[MediaPulse] Newsletter Subscription - ZZAD",
                 "06",
               ),
             ],
@@ -290,7 +290,7 @@ describe("createGraphClient", () => {
             value: [
               makeMsg(
                 "07",
-                "[MediaPulse] Newsletter Subscription - GOOG",
+                "[MediaPulse] Newsletter Subscription - ZZAE",
                 "07",
               ),
               makeMsg("08", "Spam", "08"),

@@ -21,7 +21,7 @@ describe("handleUnsubscribeConfirm", () => {
   it("performs a link-method unsubscribe and returns the outcome", async () => {
     const requestUnsubscribe = vi
       .fn()
-      .mockResolvedValue({ status: "unsubscribed", displaySymbol: "BBCA" });
+      .mockResolvedValue({ status: "unsubscribed", displaySymbol: "ZZAB" });
 
     const result = await handleUnsubscribeConfirm(
       { token: "token-123" },
@@ -29,14 +29,14 @@ describe("handleUnsubscribeConfirm", () => {
       { requestUnsubscribe },
     );
 
-    expect(result).toEqual({ status: "unsubscribed", displaySymbol: "BBCA" });
+    expect(result).toEqual({ status: "unsubscribed", displaySymbol: "ZZAB" });
     expect(requestUnsubscribe).toHaveBeenCalledWith("token-123", "link");
   });
 
   it("passes through the already_unsubscribed status", async () => {
     const requestUnsubscribe = vi.fn().mockResolvedValue({
       status: "already_unsubscribed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAB",
     });
 
     const result = await handleUnsubscribeConfirm(

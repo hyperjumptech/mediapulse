@@ -75,7 +75,7 @@ describe("run", () => {
   it("logs with tickerId when config.verbose is true", async () => {
     // Setup
     const ctx = runContext({
-      input: { tickerId: "AAPL" },
+      input: { tickerId: "ZZAA" },
       config: { verbose: true },
     });
 
@@ -85,7 +85,7 @@ describe("run", () => {
     // Assert
     expect(logger.info).toHaveBeenCalledTimes(1);
     expect(logger.info).toHaveBeenCalledWith(
-      { tickerId: "AAPL" },
+      { tickerId: "ZZAA" },
       "--> ticker-echo received verbose",
     );
   });
@@ -93,7 +93,7 @@ describe("run", () => {
   it("returns success true when verbose is true", async () => {
     // Setup
     const ctx = runContext({
-      input: { tickerId: "MSFT" },
+      input: { tickerId: "ZZAB" },
       config: { verbose: true },
     });
 

@@ -35,9 +35,9 @@ vi.mock("@workspace/utils/build-vcard", () => ({
 }));
 
 const sampleTickers: Ticker[] = [
-  { KodeEmiten: "AADI", NamaEmiten: "PT Adaro Andalan Indonesia Tbk" },
-  { KodeEmiten: "BBCA", NamaEmiten: "Bank Central Asia Tbk" },
-  { KodeEmiten: "TLKM", NamaEmiten: "Telkom Indonesia Tbk" },
+  { KodeEmiten: "ZZAA", NamaEmiten: "PT Contoh Satu Tbk" },
+  { KodeEmiten: "ZZAB", NamaEmiten: "Bank Contoh Dua Tbk" },
+  { KodeEmiten: "ZZAC", NamaEmiten: "Contoh Tiga Indonesia Tbk" },
 ];
 
 const fillAndSubmitForm = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -46,7 +46,7 @@ const fillAndSubmitForm = async (user: ReturnType<typeof userEvent.setup>) => {
     "John Doe",
   );
   await user.click(screen.getByLabelText(/Stock ticker/i));
-  await user.click(screen.getByText(/Bank Central Asia Tbk/i));
+  await user.click(screen.getByText(/Bank Contoh Dua Tbk/i));
   await user.click(screen.getByRole("button", { name: /^Subscribe$/i }));
 };
 
@@ -193,7 +193,7 @@ describe("RegistrationForm", () => {
       "id",
     );
     await user.click(screen.getByLabelText(/Stock ticker/i));
-    await user.click(screen.getByText(/Bank Central Asia Tbk/i));
+    await user.click(screen.getByText(/Bank Contoh Dua Tbk/i));
     await user.click(screen.getByRole("button", { name: /^Subscribe$/i }));
     await user.click(screen.getByRole("button", { name: /Apple Mail/i }));
 

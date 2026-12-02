@@ -34,7 +34,7 @@ describe("UnsubscribeConfirm", () => {
     render(
       <UnsubscribeConfirm
         token="token-123"
-        tickerSymbol="BBCA"
+        tickerSymbol="ZZAB"
         language="en"
       />,
     );
@@ -42,7 +42,7 @@ describe("UnsubscribeConfirm", () => {
     expect(
       screen.getByRole("heading", { name: /Unsubscribe\?/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/BBCA updates/)).toBeInTheDocument();
+    expect(screen.getByText(/ZZAB updates/)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Confirm unsubscribe/i }),
     ).toBeInTheDocument();
@@ -50,12 +50,12 @@ describe("UnsubscribeConfirm", () => {
 
   it("posts the token on confirm and renders the success outcome", async () => {
     fetchMock.mockResolvedValueOnce(
-      jsonResponse({ status: "unsubscribed", displaySymbol: "BBCA" }),
+      jsonResponse({ status: "unsubscribed", displaySymbol: "ZZAB" }),
     );
     render(
       <UnsubscribeConfirm
         token="token-123"
-        tickerSymbol="BBCA"
+        tickerSymbol="ZZAB"
         language="en"
       />,
     );
@@ -66,7 +66,7 @@ describe("UnsubscribeConfirm", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/You've been unsubscribed from BBCA updates\./),
+        screen.getByText(/You've been unsubscribed from ZZAB updates\./),
       ).toBeInTheDocument();
     });
     const resubscribeLink = screen.getByRole("link", {
@@ -82,12 +82,12 @@ describe("UnsubscribeConfirm", () => {
 
   it("renders the already-unsubscribed outcome", async () => {
     fetchMock.mockResolvedValueOnce(
-      jsonResponse({ status: "already_unsubscribed", displaySymbol: "BBCA" }),
+      jsonResponse({ status: "already_unsubscribed", displaySymbol: "ZZAB" }),
     );
     render(
       <UnsubscribeConfirm
         token="token-123"
-        tickerSymbol="BBCA"
+        tickerSymbol="ZZAB"
         language="en"
       />,
     );
@@ -98,7 +98,7 @@ describe("UnsubscribeConfirm", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/You're already unsubscribed from BBCA updates\./),
+        screen.getByText(/You're already unsubscribed from ZZAB updates\./),
       ).toBeInTheDocument();
     });
   });
@@ -108,7 +108,7 @@ describe("UnsubscribeConfirm", () => {
     render(
       <UnsubscribeConfirm
         token="token-123"
-        tickerSymbol="BBCA"
+        tickerSymbol="ZZAB"
         language="en"
       />,
     );

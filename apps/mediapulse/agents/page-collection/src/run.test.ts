@@ -50,8 +50,8 @@ vi.mock("./utilities/expand-source-urls", () => ({
   expandSourceUrl: vi.fn(async (url: string) => [
     {
       url,
-      title: "BBCA article title",
-      summary: "BBCA membukukan laba bersih kuartal III yang naik 12 persen",
+      title: "ZZAB article title",
+      summary: "ZZAB membukukan laba bersih kuartal III yang naik 12 persen",
     },
   ]),
 }));
@@ -78,8 +78,8 @@ describe("runPageCollection", () => {
     vi.mocked(expandSourceUrl).mockResolvedValue([
       {
         url: SOURCE_URL,
-        title: "BBCA article title",
-        summary: "BBCA membukukan laba bersih kuartal III yang naik 12 persen",
+        title: "ZZAB article title",
+        summary: "ZZAB membukukan laba bersih kuartal III yang naik 12 persen",
       },
     ]);
 
@@ -107,8 +107,8 @@ describe("runPageCollection", () => {
       tickers: [
         {
           id: "44444444-4444-4444-a444-444444444444",
-          symbol: "BBCA",
-          terms: ["BBCA", "Bank Central Asia"],
+          symbol: "ZZAB",
+          terms: ["ZZAB", "Bank Contoh Dua"],
         },
       ],
     });
@@ -132,9 +132,9 @@ describe("runPageCollection", () => {
       "44444444-4444-4444-a444-444444444444",
     );
     expect(persistedSource.url).toBe(SOURCE_URL);
-    expect(persistedSource.title).toBe("BBCA article title");
+    expect(persistedSource.title).toBe("ZZAB article title");
     expect(persistedSource.description).toBe(
-      "BBCA membukukan laba bersih kuartal III yang naik 12 persen",
+      "ZZAB membukukan laba bersih kuartal III yang naik 12 persen",
     );
     expect(persistedSource).not.toHaveProperty("content");
   });
@@ -143,9 +143,9 @@ describe("runPageCollection", () => {
     vi.mocked(expandSourceUrl).mockResolvedValue([
       {
         url: "https://news.google.com/rss/articles/CBMirgFBVV95cUxN",
-        title: "BBCA article title",
-        summary: "BBCA membukukan laba bersih kuartal III yang naik 12 persen",
-        publisherUrl: "https://www.kontan.co.id",
+        title: "ZZAB article title",
+        summary: "ZZAB membukukan laba bersih kuartal III yang naik 12 persen",
+        publisherUrl: "https://berita.example.id",
       },
     ]);
 
@@ -155,8 +155,8 @@ describe("runPageCollection", () => {
 
     const persistedSource = pageCollectionCreateMock.mock.calls[0]![0][0];
 
-    expect(persistedSource.source).toBe("Kontan");
-    expect(persistedSource.publisherUrl).toBe("https://www.kontan.co.id");
+    expect(persistedSource.source).toBe("Example");
+    expect(persistedSource.publisherUrl).toBe("https://berita.example.id");
     expect(persistedSource.url).toBe(
       "https://news.google.com/rss/articles/CBMirgFBVV95cUxN",
     );
@@ -209,15 +209,15 @@ describe("runPageCollection", () => {
     vi.mocked(expandSourceUrl).mockResolvedValue([
       {
         url: existingUrl,
-        summary: "BBCA existing article summary with enough descriptive text",
+        summary: "ZZAB existing article summary with enough descriptive text",
       },
       {
         url: newUrl,
-        summary: "BBCA new article summary with enough descriptive text here",
+        summary: "ZZAB new article summary with enough descriptive text here",
       },
       {
         url: newUrl,
-        summary: "BBCA new article summary with enough descriptive text here",
+        summary: "ZZAB new article summary with enough descriptive text here",
       },
     ]);
 
@@ -306,7 +306,7 @@ describe("runPageCollection", () => {
       {
         url: SOURCE_URL,
         title: "Just a moment...",
-        summary: "BBCA membukukan laba bersih kuartal III yang naik 12 persen",
+        summary: "ZZAB membukukan laba bersih kuartal III yang naik 12 persen",
       },
     ]);
 
@@ -323,7 +323,7 @@ describe("runPageCollection", () => {
     vi.mocked(expandSourceUrl).mockResolvedValue([
       {
         url: SOURCE_URL,
-        title: "BBCA article title",
+        title: "ZZAB article title",
         summary: "Read more",
       },
     ]);
@@ -355,17 +355,17 @@ describe("runPageCollection", () => {
       tickers: [
         {
           id: "55555555-5555-4555-a555-555555555555",
-          symbol: "AGRO",
-          terms: ["AGRO", "Bank Raya", "Bank", "Keuangan"],
-          issuerTerms: ["AGRO", "Bank Raya"],
+          symbol: "ZZAA",
+          terms: ["ZZAA", "Bank Contoh Satu", "Bank", "Keuangan"],
+          issuerTerms: ["ZZAA", "Bank Contoh Satu"],
           competitorTerms: [],
           industryTerms: ["Bank"],
         },
         {
           id: "44444444-4444-4444-a444-444444444444",
-          symbol: "BBCA",
-          terms: ["BBCA", "Bank Central Asia", "Bank", "Keuangan"],
-          issuerTerms: ["BBCA", "Bank Central Asia"],
+          symbol: "ZZAB",
+          terms: ["ZZAB", "Bank Contoh Dua", "Bank", "Keuangan"],
+          issuerTerms: ["ZZAB", "Bank Contoh Dua"],
           competitorTerms: [],
           industryTerms: ["Bank"],
         },

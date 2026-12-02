@@ -25,12 +25,12 @@ describe("requestUnsubscribe", () => {
     const fetchImpl = vi
       .fn<typeof fetch>()
       .mockResolvedValue(
-        jsonResponse({ status: "unsubscribed", displaySymbol: "BBCA" }),
+        jsonResponse({ status: "unsubscribed", displaySymbol: "ZZAB" }),
       );
 
     const result = await requestUnsubscribe("abc def", "link", fetchImpl);
 
-    expect(result).toEqual({ status: "unsubscribed", displaySymbol: "BBCA" });
+    expect(result).toEqual({ status: "unsubscribed", displaySymbol: "ZZAB" });
     expect(fetchImpl).toHaveBeenCalledWith(
       "http://agent-data-api.internal/api/v1/user-registration-unsubscribe?token=abc%20def",
       { method: "GET", cache: "no-store" },

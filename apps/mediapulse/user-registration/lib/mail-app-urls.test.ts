@@ -7,7 +7,7 @@ import {
   openMailClientUrl,
 } from "./mail-app-urls";
 
-const ticker = { KodeEmiten: "BBCA", NamaEmiten: "Bank Central Asia Tbk" };
+const ticker = { KodeEmiten: "ZZAB", NamaEmiten: "Bank Contoh Dua Tbk" };
 
 describe("buildRegistrationMailDraft", () => {
   it("builds subject and body with name, ticker, and language", () => {
@@ -18,9 +18,9 @@ describe("buildRegistrationMailDraft", () => {
       registrationEmail: "registration@test.example",
     });
 
-    expect(draft.subject).toBe("[MediaPulse] Newsletter Subscription - BBCA");
+    expect(draft.subject).toBe("[MediaPulse] Newsletter Subscription - ZZAB");
     expect(draft.body).toContain("Name: Jane Doe");
-    expect(draft.body).toContain("Ticker: BBCA");
+    expect(draft.body).toContain("Ticker: ZZAB");
     expect(draft.body).toContain("Language: id");
   });
 });

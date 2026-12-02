@@ -30,7 +30,7 @@ resetTestEnv();
 const pendingInput = {
   to: "alice@example.com",
   name: "Alice",
-  tickerSymbol: "BBCA",
+  tickerSymbol: "ZZAB",
   userTickerId: "11111111-1111-4111-a111-111111111111",
 };
 
@@ -129,7 +129,7 @@ describe("sendRegistrationConfirmedEmailDefault", () => {
     const fakes = createFakes({ data: { id: "email-456" }, error: null });
 
     await sendRegistrationConfirmedEmailDefault(
-      { to: "alice@example.com", tickerSymbol: "BBCA" },
+      { to: "alice@example.com", tickerSymbol: "ZZAB" },
       fakes,
     );
 
@@ -146,7 +146,7 @@ describe("sendRegistrationConfirmedEmailDefault", () => {
     });
 
     const sending = sendRegistrationConfirmedEmailDefault(
-      { to: "alice@example.com", tickerSymbol: "BBCA" },
+      { to: "alice@example.com", tickerSymbol: "ZZAB" },
       fakes,
     );
 

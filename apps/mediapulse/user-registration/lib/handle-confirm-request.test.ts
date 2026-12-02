@@ -46,7 +46,7 @@ describe("handleConfirmRequest", () => {
       {
         email: "alice@example.com",
         name: "Alice",
-        tickerSymbol: "BBCA",
+        tickerSymbol: "ZZAB",
         language: "en",
       },
       new Request("http://localhost"),
@@ -57,7 +57,7 @@ describe("handleConfirmRequest", () => {
     expect(sendPendingConfirmationEmail).toHaveBeenCalledWith({
       to: "alice@example.com",
       name: "Alice",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAB",
       userTickerId: "11111111-1111-4111-a111-111111111111",
     });
   });
@@ -74,7 +74,7 @@ describe("handleConfirmRequest", () => {
       {
         email: "alice@example.com",
         name: "Alice",
-        tickerSymbol: "BBCA",
+        tickerSymbol: "ZZAB",
         language: "en",
       },
       new Request("http://localhost"),
@@ -101,7 +101,7 @@ describe("handleConfirmRequest", () => {
       {
         email: "alice@example.com",
         name: "Alice",
-        tickerSymbol: "BBCA",
+        tickerSymbol: "ZZAB",
         language: "en",
       },
       new Request("http://localhost"),
@@ -110,7 +110,7 @@ describe("handleConfirmRequest", () => {
 
     expect(result).toEqual({ ok: true });
     expect(log.error).toHaveBeenCalledWith(
-      { err: sendFailure, tickerSymbol: "BBCA" },
+      { err: sendFailure, tickerSymbol: "ZZAB" },
       "user-registration: confirm request failed, no email sent",
     );
   });
@@ -125,7 +125,7 @@ describe("handleConfirmRequest", () => {
       {
         email: "alice@example.com",
         name: "Alice",
-        tickerSymbol: "BBCA",
+        tickerSymbol: "ZZAB",
         language: "en",
       },
       new Request("http://localhost"),
@@ -135,7 +135,7 @@ describe("handleConfirmRequest", () => {
     expect(result).toEqual({ ok: true });
     expect(requestWebSignup).not.toHaveBeenCalled();
     expect(log.info).toHaveBeenCalledWith(
-      { tickerSymbol: "BBCA", ipAllowed: false, emailAllowed: false },
+      { tickerSymbol: "ZZAB", ipAllowed: false, emailAllowed: false },
       "user-registration: confirm request rate limited, no email sent",
     );
   });

@@ -33,14 +33,14 @@ describe("UnsubscribePage", () => {
   });
 
   it("renders the confirm control for a valid token", async () => {
-    readUnsubscribeToken.mockReturnValue({ valid: true, tickerSymbol: "BBCA" });
+    readUnsubscribeToken.mockReturnValue({ valid: true, tickerSymbol: "ZZAB" });
 
     const ui = await UnsubscribePage({
       searchParams: Promise.resolve({ token: "token-123" }),
     });
     render(ui);
 
-    expect(screen.getByTestId("unsubscribe-confirm")).toHaveTextContent("BBCA");
+    expect(screen.getByTestId("unsubscribe-confirm")).toHaveTextContent("ZZAB");
   });
 
   it("shows the expired message and no confirm control for an expired token", async () => {

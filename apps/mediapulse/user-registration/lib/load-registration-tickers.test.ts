@@ -14,7 +14,7 @@ describe("loadRegistrationTickers", () => {
     const createClient = vi.fn().mockReturnValue({
       userRegistrationTickers: {
         get: vi.fn().mockResolvedValue({
-          tickers: [{ symbol: "BBCA", name: "Bank Central Asia Tbk" }],
+          tickers: [{ symbol: "ZZAB", name: "Bank Contoh Dua Tbk" }],
         }),
       },
     });
@@ -26,7 +26,7 @@ describe("loadRegistrationTickers", () => {
       version: "v1",
     });
     expect(result).toEqual([
-      { KodeEmiten: "BBCA", NamaEmiten: "Bank Central Asia Tbk" },
+      { KodeEmiten: "ZZAB", NamaEmiten: "Bank Contoh Dua Tbk" },
     ]);
   });
 });

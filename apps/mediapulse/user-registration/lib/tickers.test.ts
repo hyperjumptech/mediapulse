@@ -10,9 +10,9 @@ import {
 } from "./tickers";
 
 const sampleTickers: Ticker[] = [
-  { KodeEmiten: "AADI", NamaEmiten: "PT Adaro Andalan Indonesia Tbk" },
-  { KodeEmiten: "BBCA", NamaEmiten: "Bank Central Asia Tbk" },
-  { KodeEmiten: "TLKM", NamaEmiten: "Telkom Indonesia Tbk" },
+  { KodeEmiten: "ZZAA", NamaEmiten: "PT Contoh Satu Tbk" },
+  { KodeEmiten: "ZZAB", NamaEmiten: "Bank Contoh Dua Tbk" },
+  { KodeEmiten: "ZZAC", NamaEmiten: "Contoh Tiga Indonesia Tbk" },
 ];
 
 describe("filterTickers", () => {
@@ -26,11 +26,11 @@ describe("filterTickers", () => {
 
   it("filters by ticker code case-insensitively", () => {
     // Act
-    const result = filterTickers(sampleTickers, "bbca");
+    const result = filterTickers(sampleTickers, "zzab");
 
     // Assert
     expect(result).toHaveLength(1);
-    expect(result.at(0)?.KodeEmiten).toBe("BBCA");
+    expect(result.at(0)?.KodeEmiten).toBe("ZZAB");
   });
 
   it("filters by company name case-insensitively", () => {
@@ -39,7 +39,7 @@ describe("filterTickers", () => {
 
     // Assert
     expect(result).toHaveLength(1);
-    expect(result.at(0)?.NamaEmiten).toBe("Bank Central Asia Tbk");
+    expect(result.at(0)?.NamaEmiten).toBe("Bank Contoh Dua Tbk");
   });
 
   it("returns empty array when no ticker matches the query", () => {
@@ -60,16 +60,16 @@ describe("filterTickers", () => {
 
   it("trims whitespace from query before matching", () => {
     // Act
-    const result = filterTickers(sampleTickers, "  TLKM  ");
+    const result = filterTickers(sampleTickers, "  ZZAC  ");
 
     // Assert
     expect(result).toHaveLength(1);
-    expect(result.at(0)?.KodeEmiten).toBe("TLKM");
+    expect(result.at(0)?.KodeEmiten).toBe("ZZAC");
   });
 
   it("returns empty array when tickers list is empty", () => {
     // Act
-    const result = filterTickers([], "BBCA");
+    const result = filterTickers([], "ZZAB");
 
     // Assert
     expect(result).toHaveLength(0);
@@ -80,22 +80,22 @@ describe("formatTicker", () => {
   it("formats ticker as CODE - Name", () => {
     // Setup
     const ticker: Ticker = {
-      KodeEmiten: "BBCA",
-      NamaEmiten: "Bank Central Asia Tbk",
+      KodeEmiten: "ZZAB",
+      NamaEmiten: "Bank Contoh Dua Tbk",
     };
 
     // Act
     const result = formatTicker(ticker);
 
     // Assert
-    expect(result).toBe("BBCA - Bank Central Asia Tbk");
+    expect(result).toBe("ZZAB - Bank Contoh Dua Tbk");
   });
 });
 
 describe("buildMailtoUrl", () => {
   const ticker: Ticker = {
-    KodeEmiten: "BBCA",
-    NamaEmiten: "Bank Central Asia Tbk",
+    KodeEmiten: "ZZAB",
+    NamaEmiten: "Bank Contoh Dua Tbk",
   };
   const EXPECTED_REG_EMAIL = "mediapulse@hyperjump.tech";
 
@@ -110,8 +110,8 @@ describe("buildMailtoUrl", () => {
   it("includes encoded subject with ticker code", () => {
     // Setup
     const t: Ticker = {
-      KodeEmiten: "TLKM",
-      NamaEmiten: "Telkom Indonesia Tbk",
+      KodeEmiten: "ZZAC",
+      NamaEmiten: "Contoh Tiga Indonesia Tbk",
     };
 
     // Act
@@ -119,7 +119,7 @@ describe("buildMailtoUrl", () => {
 
     // Assert
     expect(url).toContain("subject=");
-    expect(url).toContain(encodeURIComponent("TLKM"));
+    expect(url).toContain(encodeURIComponent("ZZAC"));
   });
 
   it("joins body sections with spaced pipes for single-line mail clients", () => {
@@ -130,8 +130,8 @@ describe("buildMailtoUrl", () => {
   it("includes Name and Ticker code lines in the encoded body", () => {
     // Setup
     const t: Ticker = {
-      KodeEmiten: "AADI",
-      NamaEmiten: "PT Adaro Andalan Indonesia Tbk",
+      KodeEmiten: "ZZAA",
+      NamaEmiten: "PT Contoh Satu Tbk",
     };
 
     // Act
@@ -139,9 +139,9 @@ describe("buildMailtoUrl", () => {
 
     // Assert
     expect(url).toContain(encodeURIComponent("Name: Jane Doe"));
-    expect(url).toContain(encodeURIComponent("Ticker: AADI"));
+    expect(url).toContain(encodeURIComponent("Ticker: ZZAA"));
     expect(url).not.toContain(
-      encodeURIComponent("Ticker: AADI - PT Adaro Andalan Indonesia Tbk"),
+      encodeURIComponent("Ticker: ZZAA - PT Contoh Satu Tbk"),
     );
     expect(url).not.toContain(encodeURIComponent("Subscriber Name:"));
     expect(url).not.toContain(encodeURIComponent("Subscriber Email:"));

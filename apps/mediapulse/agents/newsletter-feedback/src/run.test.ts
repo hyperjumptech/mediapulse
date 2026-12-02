@@ -48,7 +48,7 @@ const NEWSLETTER_MESSAGE_ID =
  */
 const makeMessage = (overrides: Record<string, unknown> = {}) => ({
   id: "msg-1",
-  subject: "Re: Your AAPL newsletter",
+  subject: "Re: Your ZZAA newsletter",
   receivedDateTime: "2024-01-01T10:00:00Z",
   isRead: false,
   body: { content: "This was super helpful, thank you!", contentType: "text" },
@@ -192,7 +192,7 @@ describe("createRunHandler", () => {
     expect(
       options.matches(
         makeMessage({
-          subject: "[MediaPulse] Newsletter Subscription - AAPL",
+          subject: "[MediaPulse] Newsletter Subscription - ZZAA",
           internetMessageHeaders: [],
         }),
       ),
@@ -214,7 +214,7 @@ describe("createRunHandler", () => {
     const archiveMessage = vi.fn();
     const classify = vi.fn();
     const registrationMail = makeMessage({
-      subject: "[MediaPulse] Newsletter Subscription - AAPL",
+      subject: "[MediaPulse] Newsletter Subscription - ZZAA",
       internetMessageHeaders: [],
     });
     const run = createRunHandler({
