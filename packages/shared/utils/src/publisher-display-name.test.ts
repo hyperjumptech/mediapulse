@@ -9,7 +9,7 @@ describe("publisherNameFromSiteMetadata", () => {
   it("rejects a section name a subdomain declares as its site name", () => {
     const name = publisherNameFromSiteMetadata(
       "Metropolis",
-      "https://metropolis.batampos.co.id/li-claudia-hadiri-tech-week",
+      "https://metropolis.example.co.id/andi-contoh-hadiri-tech-week",
     );
 
     expect(name).toBe("");
@@ -17,8 +17,8 @@ describe("publisherNameFromSiteMetadata", () => {
 
   it("rejects a company's legal name", () => {
     const name = publisherNameFromSiteMetadata(
-      "PT. Kontan Grahanusa Mediatama",
-      "https://stocksetup.kontan.co.id/news/gems-segera-tebar-dividen",
+      "PT. Example Media Nusantara",
+      "https://stocksetup.example.co.id/news/zzaa-segera-tebar-dividen",
     );
 
     expect(name).toBe("");
@@ -26,27 +26,27 @@ describe("publisherNameFromSiteMetadata", () => {
 
   it("keeps the brand from a headline or tagline joined to it", () => {
     const fromHeadline = publisherNameFromSiteMetadata(
-      "10 UMKM Pangan Tembus Jaringan Ritel AEON Indonesia - Sindikat Post",
-      "https://sindikatpost.com/a",
+      "10 UMKM Pangan Tembus Jaringan Ritel MerekSatu Indonesia - Berita Contoh",
+      "https://beritacontoh.com/a",
     );
     const fromTagline = publisherNameFromSiteMetadata(
-      "beritajatim.com | Portal Berita Jawa Timur Hari Ini",
-      "https://beritajatim.com/a",
+      "kabarcontoh.com | Portal Berita Jawa Timur Hari Ini",
+      "https://kabarcontoh.com/a",
     );
     const fromBareHyphen = publisherNameFromSiteMetadata(
-      "INFODESANEWS-Bersama membangun Indonesia",
-      "https://infodesanews.com/a",
+      "INFOCONTOH-Bersama membangun Indonesia",
+      "https://infocontoh.com/a",
     );
 
-    expect(fromHeadline).toBe("Sindikat Post");
-    expect(fromTagline).toBe("beritajatim.com");
-    expect(fromBareHyphen).toBe("INFODESANEWS");
+    expect(fromHeadline).toBe("Berita Contoh");
+    expect(fromTagline).toBe("kabarcontoh.com");
+    expect(fromBareHyphen).toBe("INFOCONTOH");
   });
 
   it("rejects a tagline whose parts never name the site", () => {
     const name = publisherNameFromSiteMetadata(
-      "Faktual Indonesia: Menebar Fakta, Menuai Kebenaran",
-      "https://faktualid.com/a",
+      "Sampel Indonesia: Menebar Fakta, Menuai Kebenaran",
+      "https://sampelid.com/a",
     );
 
     expect(name).toBe("");
@@ -54,8 +54,8 @@ describe("publisherNameFromSiteMetadata", () => {
 
   it("rejects another site's domain", () => {
     const name = publisherNameFromSiteMetadata(
-      "KOMPAS.tv",
-      "https://harianumum.com/a",
+      "CONTOH.tv",
+      "https://example.com/a",
     );
 
     expect(name).toBe("");
@@ -63,8 +63,8 @@ describe("publisherNameFromSiteMetadata", () => {
 
   it("rejects a headline that does not name the site", () => {
     const name = publisherNameFromSiteMetadata(
-      "BI Dorong Hilirisasi dan Digitalisasi untuk Perkuat Ekonomi Lampung",
-      "https://kupastuntas.co/a",
+      "BSC Dorong Hilirisasi dan Digitalisasi untuk Perkuat Ekonomi Lampung",
+      "https://example.co/a",
     );
 
     expect(name).toBe("");
@@ -72,45 +72,48 @@ describe("publisherNameFromSiteMetadata", () => {
 
   it("reads a URL given as the site name as its hostname", () => {
     const name = publisherNameFromSiteMetadata(
-      "https://www.indonesiabusinesspost.com/",
-      "https://indonesiabusinesspost.com/a",
+      "https://www.example.com/",
+      "https://example.com/a",
     );
 
-    expect(name).toBe("indonesiabusinesspost.com");
+    expect(name).toBe("example.com");
   });
 
   it("keeps a real name even when it shares nothing with the domain", () => {
-    const quartz = publisherNameFromSiteMetadata("Quartz", "https://qz.com/a");
+    const unrelatedBrand = publisherNameFromSiteMetadata(
+      "Kuarsa",
+      "https://example.com/a",
+    );
     const university = publisherNameFromSiteMetadata(
-      "Universitas Airlangga",
-      "https://unair.ac.id/a",
+      "Universitas Contoh",
+      "https://example.ac.id/a",
     );
 
-    expect(quartz).toBe("Quartz");
-    expect(university).toBe("Universitas Airlangga");
+    expect(unrelatedBrand).toBe("Kuarsa");
+    expect(university).toBe("Universitas Contoh");
   });
 
   it("keeps a name that spells out the domain's brand", () => {
     const name = publisherNameFromSiteMetadata(
-      "The Jakarta Post",
-      "https://www.thejakartapost.com/business/a",
+      "The Example Post",
+      "https://www.theexamplepost.com/business/a",
     );
 
-    expect(name).toBe("The Jakarta Post");
+    expect(name).toBe("The Example Post");
   });
 
   it("still rejects generic placeholders", () => {
     expect(publisherNameFromSiteMetadata("Home", "https://a.com/x")).toBe("");
-    expect(
-      publisherNameFromSiteMetadata("Umum", "https://kuatbaca.com/x"),
-    ).toBe("");
+    expect(publisherNameFromSiteMetadata("Umum", "https://example.com/x")).toBe(
+      "",
+    );
   });
 });
 
 describe("sanitizePublisherDisplayName", () => {
   it("keeps a real publisher name and collapses its whitespace", () => {
-    expect(sanitizePublisherDisplayName("  The Jakarta  Post ")).toBe(
-      "The Jakarta Post",
+    expect(sanitizePublisherDisplayName("  The Example  Post ")).toBe(
+      "The Example Post",
     );
   });
 
@@ -137,28 +140,27 @@ describe("sanitizePublisherDisplayName", () => {
 describe("publisherNameMatchesDomain", () => {
   it("accepts a name that only adds spacing and casing", () => {
     expect(
-      publisherNameMatchesDomain("The Jakarta Post", "thejakartapost.com"),
+      publisherNameMatchesDomain("The Example Post", "theexamplepost.com"),
     ).toBe(true);
+    expect(publisherNameMatchesDomain("Sampel Tekno", "sampeltekno.com")).toBe(
+      true,
+    );
     expect(
-      publisherNameMatchesDomain("Bloomberg Technoz", "bloombergtechnoz.com"),
-    ).toBe(true);
-    expect(
-      publisherNameMatchesDomain("CNBC Indonesia", "cnbcindonesia.com"),
+      publisherNameMatchesDomain("ZZTV Indonesia", "zztvindonesia.com"),
     ).toBe(true);
   });
 
   it("accepts a name for a multi-level country suffix", () => {
-    expect(publisherNameMatchesDomain("Kontan", "kontan.co.id")).toBe(true);
+    expect(publisherNameMatchesDomain("Example", "example.co.id")).toBe(true);
   });
 
   it("rejects a name that adds or drops a word", () => {
     expect(
-      publisherNameMatchesDomain(
-        "Bloomberg Technology",
-        "bloombergtechnoz.com",
-      ),
+      publisherNameMatchesDomain("Sampel Teknologi", "sampeltekno.com"),
     ).toBe(false);
-    expect(publisherNameMatchesDomain("Antara", "antaranews.com")).toBe(false);
+    expect(publisherNameMatchesDomain("Example", "examplenews.com")).toBe(
+      false,
+    );
   });
 
   it("rejects a name for a domain with no brand token", () => {

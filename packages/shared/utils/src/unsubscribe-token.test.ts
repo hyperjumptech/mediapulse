@@ -11,7 +11,7 @@ describe("createUnsubscribeToken", () => {
   it("produces a two-part token separated by a dot", () => {
     const token = createUnsubscribeToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const parts = token.split(".");
@@ -25,7 +25,7 @@ describe("createUnsubscribeToken", () => {
 describe("verifyUnsubscribeToken", () => {
   it("round-trips: verify returns decoded fields after create", () => {
     const userTickerId = "550e8400-e29b-41d4-a716-446655440000";
-    const tickerSymbol = "AAPL";
+    const tickerSymbol = "ZZAA";
     const token = createUnsubscribeToken({
       userTickerId,
       tickerSymbol,
@@ -43,7 +43,7 @@ describe("verifyUnsubscribeToken", () => {
   it("rejects a tampered payload", () => {
     const token = createUnsubscribeToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const [payload, sig] = token.split(".");
@@ -59,7 +59,7 @@ describe("verifyUnsubscribeToken", () => {
   it("rejects a tampered signature", () => {
     const token = createUnsubscribeToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const [payload, sig] = token.split(".");
@@ -74,7 +74,7 @@ describe("verifyUnsubscribeToken", () => {
   it("rejects an expired token", () => {
     const token = createUnsubscribeToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
       expiresInMs: -1, // already expired
     });
@@ -88,7 +88,7 @@ describe("verifyUnsubscribeToken", () => {
   it("rejects a token signed with a different secret", () => {
     const token = createUnsubscribeToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const result = verifyUnsubscribeToken(token, OTHER_SECRET);
@@ -101,7 +101,7 @@ describe("verifyUnsubscribeToken", () => {
   it("accepts a token with very short expiry immediately after creation", () => {
     const token = createUnsubscribeToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
       expiresInMs: 5000, // 5 seconds
     });

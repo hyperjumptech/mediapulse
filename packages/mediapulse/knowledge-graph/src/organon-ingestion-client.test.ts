@@ -17,22 +17,22 @@ import {
 
 const MP = "https://mediapulse.hyperjump.tech/ontology#";
 const DCTERMS = "http://purl.org/dc/terms/";
-const PUBLISHER_IRI = "https://mediapulse.hyperjump.tech/id/publisher-kontan";
-const MAPB_IRI = "https://mediapulse.hyperjump.tech/id/mapb";
-const MAPI_IRI = "https://mediapulse.hyperjump.tech/id/mapi";
+const PUBLISHER_IRI = "https://mediapulse.hyperjump.tech/id/publisher-example";
+const SUBSIDIARY_IRI = "https://mediapulse.hyperjump.tech/id/zzaa";
+const PARENT_IRI = "https://mediapulse.hyperjump.tech/id/zzab";
 
 const article = (
   overrides: Partial<IngestionArticle> = {},
 ): IngestionArticle => ({
-  canonicalUrl: "https://www.kontan.co.id/news/map-boga-buka-gerai",
-  url: "https://www.kontan.co.id/news/map-boga-buka-gerai?utm_source=google",
-  title: "Map Boga Adiperkasa buka 50 gerai Starbucks baru",
-  description: "MAPB membuka 50 gerai baru.",
+  canonicalUrl: "https://news.example.co.id/news/contoh-satu-buka-gerai",
+  url: "https://news.example.co.id/news/contoh-satu-buka-gerai?utm_source=google",
+  title: "Contoh Satu buka 50 gerai MerekSatu baru",
+  description: "ZZAA membuka 50 gerai baru.",
   content: "Isi artikel.",
   publishedAt: "2026-11-14T01:30:00.000Z",
-  registrableDomain: "kontan.co.id",
+  registrableDomain: "example.co.id",
   publisherIri: PUBLISHER_IRI,
-  placedForIris: [MAPB_IRI, MAPI_IRI],
+  placedForIris: [SUBSIDIARY_IRI, PARENT_IRI],
   ...overrides,
 });
 
@@ -51,9 +51,9 @@ const boolean = (value: boolean) => ({
 });
 
 const ID = "https://mediapulse.hyperjump.tech/id/";
-const MAPB = `${ID}mapb`;
-const MAPI = `${ID}mapi`;
-const SHOPEE = `${ID}shopee`;
+const SUBSIDIARY = `${ID}zzaa`;
+const PARENT = `${ID}zzab`;
+const PARTNER = `${ID}sample-corp`;
 
 const jsonResponse = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), {
@@ -75,12 +75,12 @@ describe("buildIngestionRequest", () => {
 
     expect(request.content).toBe(
       [
-        "# Map Boga Adiperkasa buka 50 gerai Starbucks baru",
+        "# Contoh Satu buka 50 gerai MerekSatu baru",
         "",
         "- Published: 2026-11-14T01:30:00.000Z",
-        "- Publisher: kontan.co.id",
+        "- Publisher: example.co.id",
         "",
-        "MAPB membuka 50 gerai baru.",
+        "ZZAA membuka 50 gerai baru.",
         "",
         "Isi artikel.",
       ].join("\n"),
@@ -104,37 +104,37 @@ describe("buildIngestionRequest", () => {
     expect(request.metadata).toEqual([
       {
         predicate: `${MP}canonicalUrl`,
-        value: "https://www.kontan.co.id/news/map-boga-buka-gerai",
+        value: "https://news.example.co.id/news/contoh-satu-buka-gerai",
       },
       {
         predicate: `${MP}url`,
         value:
-          "https://www.kontan.co.id/news/map-boga-buka-gerai?utm_source=google",
+          "https://news.example.co.id/news/contoh-satu-buka-gerai?utm_source=google",
       },
       {
         predicate: `${DCTERMS}title`,
-        value: "Map Boga Adiperkasa buka 50 gerai Starbucks baru",
+        value: "Contoh Satu buka 50 gerai MerekSatu baru",
       },
       {
         predicate: `${DCTERMS}description`,
-        value: "MAPB membuka 50 gerai baru.",
+        value: "ZZAA membuka 50 gerai baru.",
       },
       { predicate: `${MP}publishedAt`, value: "2026-11-14T01:30:00.000Z" },
       { predicate: `${MP}sourceKind`, iri: `${MP}SourceNews` },
       { predicate: `${DCTERMS}publisher`, iri: PUBLISHER_IRI },
-      { predicate: `${MP}placedFor`, iri: MAPB_IRI },
-      { predicate: `${MP}placedFor`, iri: MAPI_IRI },
+      { predicate: `${MP}placedFor`, iri: SUBSIDIARY_IRI },
+      { predicate: `${MP}placedFor`, iri: PARENT_IRI },
     ]);
   });
 
   it("sends each placed-for company once", () => {
     const request = buildIngestionRequest(
-      article({ placedForIris: [MAPB_IRI, MAPB_IRI] }),
+      article({ placedForIris: [SUBSIDIARY_IRI, SUBSIDIARY_IRI] }),
     );
 
     expect(
       request.metadata.filter((fact) => fact.predicate === `${MP}placedFor`),
-    ).toEqual([{ predicate: `${MP}placedFor`, iri: MAPB_IRI }]);
+    ).toEqual([{ predicate: `${MP}placedFor`, iri: SUBSIDIARY_IRI }]);
   });
 
   it("leaves out the facts and header lines Mediapulse has no value for", () => {
@@ -162,7 +162,7 @@ describe("buildIngestionRequest", () => {
     );
 
     expect(request.content).toHaveLength(MAX_INGESTION_CONTENT_LENGTH);
-    expect(request.content.startsWith("# Map Boga Adiperkasa")).toBe(true);
+    expect(request.content.startsWith("# Contoh Satu")).toBe(true);
   });
 
   it("cuts a long title and description to the lengths Organon accepts", () => {
@@ -194,12 +194,12 @@ describe("createOrganonIngestionClient", () => {
       ),
     );
 
-    const iri = await createClient(fetchImpl).findPublisherIri("kontan.co.id");
+    const iri = await createClient(fetchImpl).findPublisherIri("example.co.id");
 
     expect(iri).toBe(PUBLISHER_IRI);
     const [url, init] = fetchImpl.mock.calls[0] ?? [];
     expect(url).toBe("https://organon.example/api/v1/sparql?inferred=true");
-    expect(init?.body).toContain('mp:registrableDomain "kontan.co.id"');
+    expect(init?.body).toContain('mp:registrableDomain "example.co.id"');
   });
 
   it("never puts a value that isn't a domain into the publisher query", async () => {
@@ -218,8 +218,8 @@ describe("createOrganonIngestionClient", () => {
       .mockResolvedValue(jsonResponse({ id }, 201));
 
     const iri = await createClient(fetchImpl).createPublisher({
-      registrableDomain: "kontan.co.id",
-      label: "kontan.co.id",
+      registrableDomain: "example.co.id",
+      label: "example.co.id",
     });
 
     expect(iri).toBe(PUBLISHER_IRI);
@@ -227,8 +227,8 @@ describe("createOrganonIngestionClient", () => {
     expect(url).toBe("https://organon.example/api/v1/instances");
     expect(JSON.parse(String(init?.body))).toEqual({
       classIri: `${MP}Publisher`,
-      label: "kontan.co.id",
-      values: [{ predicate: `${MP}registrableDomain`, value: "kontan.co.id" }],
+      label: "example.co.id",
+      values: [{ predicate: `${MP}registrableDomain`, value: "example.co.id" }],
     });
     expect(init?.headers).toEqual({
       authorization: "Bearer ingestion_key",
@@ -280,7 +280,8 @@ describe("createOrganonIngestionClient", () => {
               metadata: [
                 {
                   predicate: `${MP}canonicalUrl`,
-                  value: "https://www.kontan.co.id/news/map-boga-buka-gerai",
+                  value:
+                    "https://news.example.co.id/news/contoh-satu-buka-gerai",
                 },
               ],
             },
@@ -300,7 +301,8 @@ describe("createOrganonIngestionClient", () => {
         {
           id: "job-1",
           error: "Provider timed out",
-          canonicalUrl: "https://www.kontan.co.id/news/map-boga-buka-gerai",
+          canonicalUrl:
+            "https://news.example.co.id/news/contoh-satu-buka-gerai",
           finishedAt: "2026-11-17T02:00:00.000Z",
         },
       ],
@@ -341,21 +343,21 @@ describe("createOrganonIngestionClient", () => {
               result: {
                 instances: [
                   {
-                    ref: "mapb",
-                    existingIri: MAPB,
+                    ref: "zzaa",
+                    existingIri: SUBSIDIARY,
                     classIri: `${MP}ListedCompany`,
-                    label: "Map Boga Adiperkasa",
+                    label: "Contoh Satu",
                     values: [
-                      { predicate: `${MP}partnersWith`, ref: "shopee" },
-                      { predicate: `${MP}ticker`, value: "MAPB" },
+                      { predicate: `${MP}partnersWith`, ref: "sample-corp" },
+                      { predicate: `${MP}ticker`, value: "ZZAA" },
                     ],
                     matches: [],
                     issues: null,
                   },
                   {
-                    ref: "shopee",
+                    ref: "sample-corp",
                     classIri: `${MP}Company`,
-                    label: "Shopee",
+                    label: "Sample Corp",
                     values: [],
                     matches: [],
                     issues: null,
@@ -363,7 +365,12 @@ describe("createOrganonIngestionClient", () => {
                 ],
                 added: {
                   created: [
-                    { ref: "shopee", id: "s", iri: SHOPEE, label: "Shopee" },
+                    {
+                      ref: "sample-corp",
+                      id: "s",
+                      iri: PARTNER,
+                      label: "Sample Corp",
+                    },
                   ],
                   updated: [],
                   linked: [],
@@ -412,7 +419,11 @@ describe("createOrganonIngestionClient", () => {
     await expect(client.getJob("job-1")).resolves.toEqual({
       status: "completed",
       writtenLinks: [
-        { subject: MAPB, predicate: `${MP}partnersWith`, object: SHOPEE },
+        {
+          subject: SUBSIDIARY,
+          predicate: `${MP}partnersWith`,
+          object: PARTNER,
+        },
       ],
       isPartial: false,
       isEmptyRead: false,
@@ -446,8 +457,8 @@ describe("createOrganonIngestionClient", () => {
 
   it("reads back the request a job was sent with, and returns null once its text is gone or the job is unknown", async () => {
     const metadata = [
-      { predicate: `${MP}canonicalUrl`, value: "https://kontan.co.id/a" },
-      { predicate: `${MP}placedFor`, iri: MAPB },
+      { predicate: `${MP}canonicalUrl`, value: "https://news.example.co.id/a" },
+      { predicate: `${MP}placedFor`, iri: SUBSIDIARY },
     ];
     const fetchImpl = vi
       .fn<typeof fetch>()
@@ -456,13 +467,13 @@ describe("createOrganonIngestionClient", () => {
           {
             job: {
               id: "job-1",
-              name: "Map Boga buka gerai",
+              name: "Contoh Satu buka gerai",
               status: "completed",
               sourceClassIri: `${MP}DataSource`,
               metadata,
               result: {
                 instances: [],
-                source: { kind: "text", text: "# Map Boga buka gerai" },
+                source: { kind: "text", text: "# Contoh Satu buka gerai" },
               },
             },
           },
@@ -489,8 +500,8 @@ describe("createOrganonIngestionClient", () => {
     const client = createClient(fetchImpl);
 
     await expect(client.readJobRequest("job-1")).resolves.toEqual({
-      title: "Map Boga buka gerai",
-      content: "# Map Boga buka gerai",
+      title: "Contoh Satu buka gerai",
+      content: "# Contoh Satu buka gerai",
       sourceClassIri: `${MP}DataSource`,
       classIris: ARTICLE_CLASS_IRIS,
       metadata,
@@ -511,14 +522,14 @@ describe("createOrganonIngestionClient", () => {
         ? sparqlResponse([
             {
               figure: uri("https://mediapulse.hyperjump.tech/id/figure-1"),
-              label: literal("MAPB revenue 9M 2026"),
+              label: literal("ZZAA revenue 9M 2026"),
               currency: uri(`${MP}CurrencyIDR`),
               currencyCode: literal("IDR"),
               hasPoint: boolean(false),
             },
             {
               figure: uri("https://mediapulse.hyperjump.tech/id/figure-2"),
-              label: literal("ADES Holding revenue 1H 2026"),
+              label: literal("Example Holdings revenue 1H 2026"),
               currency: uri(`${MP}CurrencySAR`),
               hasPoint: boolean(true),
             },
@@ -532,18 +543,18 @@ describe("createOrganonIngestionClient", () => {
         : sparqlResponse([
             {
               point: uri("https://mediapulse.hyperjump.tech/id/p-1"),
-              ticker: literal("MAPB"),
-              quote: literal("MAPB merupakan anak usaha MAPI"),
-              about: uri(MAPB),
-              relationObject: uri(MAPI),
+              ticker: literal("ZZAA"),
+              quote: literal("ZZAA merupakan anak usaha ZZAB"),
+              about: uri(SUBSIDIARY),
+              relationObject: uri(PARENT),
               statesRelation: literal(`${MP}subsidiaryOf`),
             },
             {
               point: uri("https://mediapulse.hyperjump.tech/id/p-1"),
-              ticker: literal("MAPI"),
-              quote: literal("MAPB merupakan anak usaha MAPI"),
-              about: uri(MAPB),
-              relationObject: uri(MAPI),
+              ticker: literal("ZZAB"),
+              quote: literal("ZZAA merupakan anak usaha ZZAB"),
+              about: uri(SUBSIDIARY),
+              relationObject: uri(PARENT),
               statesRelation: literal(`${MP}subsidiaryOf`),
             },
             { point: uri("https://mediapulse.hyperjump.tech/id/p-2") },
@@ -557,10 +568,10 @@ describe("createOrganonIngestionClient", () => {
       points: [
         {
           iri: "https://mediapulse.hyperjump.tech/id/p-1",
-          tickerSymbols: ["MAPB", "MAPI"],
-          quote: "MAPB merupakan anak usaha MAPI",
-          about: [MAPB],
-          relationObjects: [MAPI],
+          tickerSymbols: ["ZZAA", "ZZAB"],
+          quote: "ZZAA merupakan anak usaha ZZAB",
+          about: [SUBSIDIARY],
+          relationObjects: [PARENT],
           statesRelation: `${MP}subsidiaryOf`,
         },
         {
@@ -575,13 +586,13 @@ describe("createOrganonIngestionClient", () => {
       figuresWithoutPoint: [
         {
           iri: "https://mediapulse.hyperjump.tech/id/figure-1",
-          label: "MAPB revenue 9M 2026",
+          label: "ZZAA revenue 9M 2026",
         },
       ],
       figuresInCurrency: [
         {
           iri: "https://mediapulse.hyperjump.tech/id/figure-2",
-          label: "ADES Holding revenue 1H 2026",
+          label: "Example Holdings revenue 1H 2026",
           currency: "CurrencySAR",
         },
         {
@@ -652,22 +663,24 @@ describe("linksWrittenBy", () => {
   it("resolves refs to the instances the job created, updated or matched, and keeps IRI values", () => {
     const links = linksWrittenBy({
       instances: [
-        item("mapb", [
-          { predicate: `${MP}partnersWith`, ref: "shopee" },
-          { predicate: `${MP}subsidiaryOf`, value: MAPI },
-          { predicate: `${MP}ticker`, value: "MAPB" },
+        item("zzaa", [
+          { predicate: `${MP}partnersWith`, ref: "sample-corp" },
+          { predicate: `${MP}subsidiaryOf`, value: PARENT },
+          { predicate: `${MP}ticker`, value: "ZZAA" },
         ]),
-        item("shopee", [{ predicate: `${MP}competesWith`, ref: "lazada" }]),
+        item("sample-corp", [
+          { predicate: `${MP}competesWith`, ref: "example-holdings" },
+        ]),
       ],
       added: added({
-        updated: [{ ref: "mapb", iri: MAPB }],
-        linked: [{ ref: "shopee", iri: SHOPEE }],
+        updated: [{ ref: "zzaa", iri: SUBSIDIARY }],
+        linked: [{ ref: "sample-corp", iri: PARTNER }],
       }),
     });
 
     expect(links).toEqual([
-      { subject: MAPB, predicate: `${MP}partnersWith`, object: SHOPEE },
-      { subject: MAPB, predicate: `${MP}subsidiaryOf`, object: MAPI },
+      { subject: SUBSIDIARY, predicate: `${MP}partnersWith`, object: PARTNER },
+      { subject: SUBSIDIARY, predicate: `${MP}subsidiaryOf`, object: PARENT },
     ]);
   });
 
@@ -675,24 +688,24 @@ describe("linksWrittenBy", () => {
     const links = linksWrittenBy({
       instances: [
         item(
-          "mapb",
+          "zzaa",
           [
-            { predicate: `${MP}primaryCompetitor`, value: SHOPEE },
+            { predicate: `${MP}primaryCompetitor`, value: PARTNER },
             { predicate: `${MP}partnersWith`, value: "<bad> iri" },
           ],
-          MAPB,
+          SUBSIDIARY,
         ),
         item(
-          "shopee",
-          [{ predicate: `${MP}partnersWith`, value: MAPB }],
-          SHOPEE,
+          "sample-corp",
+          [{ predicate: `${MP}partnersWith`, value: SUBSIDIARY }],
+          PARTNER,
         ),
       ],
       added: added({
-        skipped: [{ ref: "shopee" }],
+        skipped: [{ ref: "sample-corp" }],
         rejected: [
           {
-            ref: "mapb",
+            ref: "zzaa",
             fieldErrors: { [`${MP}primaryCompetitor`]: ["curated"] },
           },
         ],
@@ -708,9 +721,9 @@ describe("linksWrittenBy", () => {
       linksWrittenBy({
         instances: [
           item(
-            "mapb",
-            [{ predicate: `${MP}partnersWith`, value: SHOPEE }],
-            MAPB,
+            "zzaa",
+            [{ predicate: `${MP}partnersWith`, value: PARTNER }],
+            SUBSIDIARY,
           ),
         ],
         added: null,
@@ -762,8 +775,8 @@ describe("market relations and listed companies", () => {
   });
 
   it("puts each IRI in the VALUES list", () => {
-    expect(listedCompaniesAmongQuery([MAPB, MAPI])).toContain(
-      `VALUES ?company { <${MAPB}> <${MAPI}> }`,
+    expect(listedCompaniesAmongQuery([SUBSIDIARY, PARENT])).toContain(
+      `VALUES ?company { <${SUBSIDIARY}> <${PARENT}> }`,
     );
   });
 
@@ -774,8 +787,8 @@ describe("market relations and listed companies", () => {
     );
     const fetchImpl = vi.fn<typeof fetch>(async () =>
       sparqlResponse([
-        { ticker: literal("MAPB"), company: uri(MAPB) },
-        { ticker: literal("MAPI"), company: uri(MAPI) },
+        { ticker: literal("ZZAA"), company: uri(SUBSIDIARY) },
+        { ticker: literal("ZZAB"), company: uri(PARENT) },
       ]),
     );
     const client = createClient(fetchImpl);
@@ -787,8 +800,8 @@ describe("market relations and listed companies", () => {
 
     expect(companies).toEqual(
       new Map([
-        ["MAPB", MAPB],
-        ["MAPI", MAPI],
+        ["ZZAA", SUBSIDIARY],
+        ["ZZAB", PARENT],
       ]),
     );
     expect(fetchImpl).toHaveBeenCalledTimes(2);
@@ -799,8 +812,8 @@ describe("market relations and listed companies", () => {
     const client = createClient(fetchImpl);
 
     const companies = await client.listedCompanyIrisByTicker([
-      'MAPB" } ?x ?y ?z . {',
-      "mapb",
+      'ZZAA" } ?x ?y ?z . {',
+      "zzaa",
       "",
     ]);
 
@@ -811,22 +824,22 @@ describe("market relations and listed companies", () => {
   it("keeps one company per ticker, the same one every run", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () =>
       sparqlResponse([
-        { ticker: literal("MAPB"), company: uri(`${ID}mapb-2`) },
-        { ticker: literal("MAPB"), company: uri(`${ID}mapb-1`) },
+        { ticker: literal("ZZAA"), company: uri(`${ID}zzaa-2`) },
+        { ticker: literal("ZZAA"), company: uri(`${ID}zzaa-1`) },
       ]),
     );
     const client = createClient(fetchImpl);
 
-    const companies = await client.listedCompanyIrisByTicker(["MAPB"]);
+    const companies = await client.listedCompanyIrisByTicker(["ZZAA"]);
 
-    expect(companies).toEqual(new Map([["MAPB", `${ID}mapb-1`]]));
+    expect(companies).toEqual(new Map([["ZZAA", `${ID}zzaa-1`]]));
   });
 
   it("looks tickers up in stated triples only, without inference", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => sparqlResponse([]));
     const client = createClient(fetchImpl);
 
-    await client.listedCompanyIrisByTicker(["MAPB"]);
+    await client.listedCompanyIrisByTicker(["ZZAA"]);
 
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     const [url] = fetchImpl.mock.calls[0] ?? [];
@@ -834,28 +847,28 @@ describe("market relations and listed companies", () => {
   });
 
   it("keeps the stated listed company when a company linked to it with sameAs would sort first", async () => {
-    const sameAsPartner = `${ID}map-boga`;
+    const sameAsPartner = `${ID}contoh-satu`;
     const fetchImpl = vi.fn<typeof fetch>(async (input) =>
       sparqlResponse(
         String(input).includes("inferred=true")
           ? [
-              { ticker: literal("MAPB"), company: uri(MAPB) },
-              { ticker: literal("MAPB"), company: uri(sameAsPartner) },
+              { ticker: literal("ZZAA"), company: uri(SUBSIDIARY) },
+              { ticker: literal("ZZAA"), company: uri(sameAsPartner) },
             ]
-          : [{ ticker: literal("MAPB"), company: uri(MAPB) }],
+          : [{ ticker: literal("ZZAA"), company: uri(SUBSIDIARY) }],
       ),
     );
     const client = createClient(fetchImpl);
 
-    const companies = await client.listedCompanyIrisByTicker(["MAPB"]);
+    const companies = await client.listedCompanyIrisByTicker(["ZZAA"]);
 
-    expect(sameAsPartner < MAPB).toBe(true);
-    expect(companies).toEqual(new Map([["MAPB", MAPB]]));
+    expect(sameAsPartner < SUBSIDIARY).toBe(true);
+    expect(companies).toEqual(new Map([["ZZAA", SUBSIDIARY]]));
   });
 
   it("puts each symbol in the VALUES list as a quoted string", () => {
-    expect(listedCompaniesByTickerQuery(["MAPB", "MAPI"])).toContain(
-      'VALUES ?ticker { "MAPB" "MAPI" }',
+    expect(listedCompaniesByTickerQuery(["ZZAA", "ZZAB"])).toContain(
+      'VALUES ?ticker { "ZZAA" "ZZAB" }',
     );
   });
 });

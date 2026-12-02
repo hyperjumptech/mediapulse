@@ -9,7 +9,7 @@ describe("pageCollectionRunInputSchema", () => {
     // Setup
     const input = {
       id: "11111111-1111-4111-a111-111111111111",
-      tickerId: "BBCA",
+      tickerId: "ZZAA",
       startedAt: "2026-05-21T12:00:00.000Z",
       completedAt: "2026-05-21T12:03:00.000Z",
       status: "success" as const,

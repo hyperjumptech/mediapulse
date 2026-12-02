@@ -10,7 +10,7 @@ describe("dataCollectionFailureInputSchema", () => {
     const base = {
       id: "11111111-1111-4111-a111-111111111111",
       runId: "22222222-2222-4222-a222-222222222222",
-      tickerId: "BBCA",
+      tickerId: "ZZAA",
       stage: "web-fetch" as const,
       searchQueryId: "33333333-3333-4333-a333-333333333333",
       url: "https://example.com/article",

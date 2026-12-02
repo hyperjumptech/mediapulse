@@ -42,7 +42,7 @@ describe("extractPublishedDate", () => {
     const result = extractPublishedDate(
       {
         content: "Plain article body without any date markers.",
-        url: "https://www.tribunnews.com/bisnis/2025/06/10/some-headline-slug",
+        url: "https://news.example.co.id/bisnis/2025/06/10/some-headline-slug",
       },
       now,
     );
@@ -91,7 +91,7 @@ describe("extractDateFromUrl", () => {
 
   it("extracts a /YYYY/MM/DD/ path date", () => {
     const result = extractDateFromUrl(
-      "https://www.tribunnews.com/bisnis/2025/06/10/aman-targetkan-pendapatan",
+      "https://news.example.co.id/bisnis/2025/06/10/contoh-satu-targetkan-pendapatan",
       now,
     );
 
@@ -137,7 +137,7 @@ describe("extractPublishedDate: natural-language datelines", () => {
 
   it("reads an Indonesian dateline from the body", () => {
     const result = extractPublishedDate(
-      { content: "Jakarta, 5 Agustus 2026 - OJK melaporkan kredit tumbuh." },
+      { content: "Jakarta, 5 Agustus 2026 - OKC melaporkan kredit tumbuh." },
       now,
     );
 
@@ -157,7 +157,7 @@ describe("extractPublishedDate: natural-language datelines", () => {
     const result = extractPublishedDate(
       {
         content:
-          "Moratelindo menarik pinjaman Bank Mandiri Rp426 miliar. Jumat, 29 Desember 2023",
+          "Contoh Dua menarik pinjaman Bank Contoh Tiga Rp426 miliar. Jumat, 29 Desember 2023",
       },
       now,
     );
@@ -198,7 +198,7 @@ describe("extractDateFromUrl: compact path dates", () => {
 
   it("reads a compact YYYYMMDD path segment", () => {
     const result = extractDateFromUrl(
-      "https://finansial.bisnis.com/read/20260805/563/1993809/ojk-terbitkan-pojk",
+      "https://finansial.example.com/read/20260805/563/1993809/okc-terbitkan-peraturan",
       now,
     );
 
@@ -207,7 +207,7 @@ describe("extractDateFromUrl: compact path dates", () => {
 
   it("reads a compact date prefixing a longer timestamp", () => {
     const result = extractDateFromUrl(
-      "https://www.cnnindonesia.com/teknologi/20260805203648-213-1389079/xlsmart",
+      "https://media.example.com/teknologi/20260805203648-213-1389079/contoh-empat",
       now,
     );
 
@@ -216,7 +216,7 @@ describe("extractDateFromUrl: compact path dates", () => {
 
   it("does not read an impossible date out of an id-like digit run", () => {
     const result = extractDateFromUrl(
-      "https://www.beritajogja.com/news/187480834/bri-dukung-optimalisasi",
+      "https://berita.example.id/news/187480834/contoh-lima-dukung-optimalisasi",
       now,
     );
 
@@ -266,12 +266,12 @@ describe("extractFromRelativeAge", () => {
 describe("extractPublishedDate: relative byline fallback", () => {
   const now = new Date("2026-08-10T00:00:00.000Z");
 
-  it("dates a stockwatch-style page that carries no absolute date", () => {
+  it("dates a dividend-listing page that carries no absolute date", () => {
     const result = extractPublishedDate(
       {
         content:
-          "Sebar Rp19 per Saham, Cek Disini Jadwal Lengkap Dividen 2022 Erajaya Swasembada\nRedaksi · 3 tahun yang lalu",
-        url: "https://stockwatch.id/sebar-rp19-per-saham-cek-disini-jadwal-lengkap-dividen-2022-erajaya-swasembada",
+          "Sebar Rp19 per Saham, Cek Disini Jadwal Lengkap Dividen 2022 Contoh Enam\nRedaksi · 3 tahun yang lalu",
+        url: "https://example.com/sebar-rp19-per-saham-cek-disini-jadwal-lengkap-dividen-2022-contoh-enam",
       },
       now,
     );

@@ -8,21 +8,21 @@ import {
   routingRelevanceTerms,
 } from "./ticker-relevance-gate";
 
-const bankCentralAsia = {
+const bankContohSatu = {
   id: "11111111-1111-4111-a111-111111111111",
-  symbol: "BBCA",
-  terms: ["BBCA", "Bank Central Asia", "Financials"],
+  symbol: "ZZAA",
+  terms: ["ZZAA", "Bank Contoh Satu", "Financials"],
 };
 
 describe("createTickerRelevanceMatcher", () => {
   it("matches a symbol as a whole word in capitals", () => {
-    const matcher = createTickerRelevanceMatcher([bankCentralAsia]);
-    const result = matcher.match("Laba BBCA naik pada kuartal ini");
+    const matcher = createTickerRelevanceMatcher([bankContohSatu]);
+    const result = matcher.match("Laba ZZAA naik pada kuartal ini");
 
     expect(result).toEqual({
-      tickerId: bankCentralAsia.id,
-      tickerSymbol: "BBCA",
-      term: "BBCA",
+      tickerId: bankContohSatu.id,
+      tickerSymbol: "ZZAA",
+      term: "ZZAA",
     });
   });
 
@@ -30,84 +30,84 @@ describe("createTickerRelevanceMatcher", () => {
     const matcher = createTickerRelevanceMatcher([
       {
         id: "12121212-1212-4212-a212-121212121212",
-        symbol: "GOTO",
-        terms: ["GOTO", "GoTo"],
+        symbol: "ZZAC",
+        terms: ["ZZAC", "ZzAc"],
       },
     ]);
 
-    expect(matcher.match("GoTo catat laba bersih")?.term).toBe("GoTo");
+    expect(matcher.match("ZzAc catat laba bersih")?.term).toBe("ZzAc");
   });
 
   it("does not match a symbol written as an ordinary lowercase word", () => {
     const matcher = createTickerRelevanceMatcher([
       {
         id: "55555555-5555-4555-a555-555555555555",
-        symbol: "AMAN",
-        terms: ["AMAN", "Makmur Berkah Amanda"],
+        symbol: "ZZAD",
+        terms: ["ZZAD", "Contoh Empat"],
       },
     ]);
 
-    expect(matcher.match("Petugas pemadam tetap aman di lapangan")).toBeNull();
-    expect(matcher.match("Saham AMAN menguat")).not.toBeNull();
+    expect(matcher.match("Petugas menulis zzad di lapangan")).toBeNull();
+    expect(matcher.match("Saham ZZAD menguat")).not.toBeNull();
   });
 
   it("does not match a symbol embedded inside a longer word", () => {
-    const matcher = createTickerRelevanceMatcher([bankCentralAsia]);
+    const matcher = createTickerRelevanceMatcher([bankContohSatu]);
 
-    expect(matcher.match("The BBCAX fund posted gains")).toBeNull();
-    expect(matcher.match("Report from XBBCA analysts")).toBeNull();
-    expect(matcher.match("BBCA2 is a different instrument")).toBeNull();
+    expect(matcher.match("The ZZAAX fund posted gains")).toBeNull();
+    expect(matcher.match("Report from XZZAA analysts")).toBeNull();
+    expect(matcher.match("ZZAA2 is a different instrument")).toBeNull();
   });
 
   it("matches a symbol adjacent to punctuation and line breaks", () => {
-    const matcher = createTickerRelevanceMatcher([bankCentralAsia]);
+    const matcher = createTickerRelevanceMatcher([bankContohSatu]);
 
-    expect(matcher.match("Shares of (BBCA) rose.")).not.toBeNull();
-    expect(matcher.match("Coverage:\nBBCA, BMRI")).not.toBeNull();
+    expect(matcher.match("Shares of (ZZAA) rose.")).not.toBeNull();
+    expect(matcher.match("Coverage:\nZZAA, ZZAB")).not.toBeNull();
   });
 
   it("matches a multi-word term only as a full phrase", () => {
-    const matcher = createTickerRelevanceMatcher([bankCentralAsia]);
+    const matcher = createTickerRelevanceMatcher([bankContohSatu]);
 
-    expect(matcher.match("PT Bank Central Asia Tbk reported")).not.toBeNull();
-    expect(matcher.match("Bank Negara and Central Java news")).toBeNull();
+    expect(matcher.match("PT Bank Contoh Satu Tbk reported")).not.toBeNull();
+    expect(matcher.match("Bank Daerah and Contoh Satu news")).toBeNull();
   });
 
   it("tolerates collapsed whitespace inside a multi-word term", () => {
-    const matcher = createTickerRelevanceMatcher([bankCentralAsia]);
-    const result = matcher.match("Bank  Central\nAsia announced a dividend");
+    const matcher = createTickerRelevanceMatcher([bankContohSatu]);
+    const result = matcher.match("Bank  Contoh\nSatu announced a dividend");
 
-    expect(result?.term).toBe("Bank Central Asia");
+    expect(result?.term).toBe("Bank Contoh Satu");
   });
 
   it("escapes regular expression metacharacters in terms", () => {
     const matcher = createTickerRelevanceMatcher([
       {
         id: "22222222-2222-4222-a222-222222222222",
-        symbol: "BBCA.JK",
-        terms: ["BBCA.JK"],
+        symbol: "ZZAA.JK",
+        terms: ["ZZAA.JK"],
       },
     ]);
 
-    expect(matcher.match("Quote for BBCA.JK today")).not.toBeNull();
-    expect(matcher.match("Quote for BBCAXJK today")).toBeNull();
+    expect(matcher.match("Quote for ZZAA.JK today")).not.toBeNull();
+    expect(matcher.match("Quote for ZZAAXJK today")).toBeNull();
   });
 
   it("reports the ticker that owns the matched term", () => {
     const matcher = createTickerRelevanceMatcher([
-      bankCentralAsia,
+      bankContohSatu,
       {
         id: "33333333-3333-4333-a333-333333333333",
-        symbol: "TLKM",
-        terms: ["TLKM", "Telkom Indonesia"],
+        symbol: "ZZAE",
+        terms: ["ZZAE", "Contoh Lima"],
       },
     ]);
-    const result = matcher.match("Telkom Indonesia expands its data centres");
+    const result = matcher.match("Contoh Lima expands its data centres");
 
     expect(result).toEqual({
       tickerId: "33333333-3333-4333-a333-333333333333",
-      tickerSymbol: "TLKM",
-      term: "Telkom Indonesia",
+      tickerSymbol: "ZZAE",
+      term: "Contoh Lima",
     });
   });
 
@@ -132,61 +132,63 @@ describe("createTickerRelevanceMatcher", () => {
   });
 
   it("returns null for blank candidate text", () => {
-    const matcher = createTickerRelevanceMatcher([bankCentralAsia]);
+    const matcher = createTickerRelevanceMatcher([bankContohSatu]);
 
     expect(matcher.match("   ")).toBeNull();
   });
 });
 
 describe("matchAll", () => {
-  const bankMandiri = {
+  const bankContohDua = {
     id: "66666666-6666-4666-a666-666666666666",
-    symbol: "BMRI",
-    terms: ["BMRI", "Bank Mandiri", "BBCA", "Bank"],
-    issuerTerms: ["BMRI", "Bank Mandiri"],
-    competitorTerms: ["BBCA"],
+    symbol: "ZZAB",
+    terms: ["ZZAB", "Bank Contoh Dua", "ZZAA", "Bank"],
+    issuerTerms: ["ZZAB", "Bank Contoh Dua"],
+    competitorTerms: ["ZZAA"],
   };
-  const bankRaya = {
+  const bankContohTiga = {
     id: "77777777-7777-4777-a777-777777777777",
-    symbol: "AGRO",
-    terms: ["AGRO", "Bank Raya", "Bank"],
-    issuerTerms: ["AGRO", "Bank Raya"],
+    symbol: "ZZAF",
+    terms: ["ZZAF", "Bank Contoh Tiga", "Bank"],
+    issuerTerms: ["ZZAF", "Bank Contoh Tiga"],
     competitorTerms: [],
   };
   const coalMiner = {
     id: "88888888-8888-4888-a888-888888888888",
-    symbol: "AADI",
-    terms: ["AADI", "Adaro Andalan", "Batu Bara"],
-    issuerTerms: ["AADI", "Adaro Andalan"],
+    symbol: "ZZAG",
+    terms: ["ZZAG", "Contoh Tujuh", "Batu Bara"],
+    issuerTerms: ["ZZAG", "Contoh Tujuh"],
     competitorTerms: [],
   };
 
   it("reports every ticker the text matches, each on its first matching term", () => {
     const matcher = createTickerRelevanceMatcher([
-      bankRaya,
-      bankMandiri,
+      bankContohTiga,
+      bankContohDua,
       coalMiner,
     ]);
     const matched = matcher.matchAll(
-      "Laba Bank Mandiri (BMRI) Oktober 2026 tembus Rp46,52 triliun",
+      "Laba Bank Contoh Dua (ZZAB) Oktober 2026 tembus Rp46,52 triliun",
     );
 
     expect(matched).toEqual([
-      { tickerId: bankRaya.id, tickerSymbol: "AGRO", term: "Bank" },
-      { tickerId: bankMandiri.id, tickerSymbol: "BMRI", term: "BMRI" },
+      { tickerId: bankContohTiga.id, tickerSymbol: "ZZAF", term: "Bank" },
+      { tickerId: bankContohDua.id, tickerSymbol: "ZZAB", term: "ZZAB" },
     ]);
   });
 
   it("returns no ticker for text none of them matches", () => {
-    const matcher = createTickerRelevanceMatcher([bankRaya, coalMiner]);
+    const matcher = createTickerRelevanceMatcher([bankContohTiga, coalMiner]);
 
     expect(matcher.matchAll("Harga emas naik tipis")).toEqual([]);
     expect(matcher.matchAll("   ")).toEqual([]);
   });
 
   it("tells whether the terms say which names belong to the issuer", () => {
-    expect(createTickerRelevanceMatcher([bankRaya]).hasNamedTerms).toBe(true);
-    expect(createTickerRelevanceMatcher([bankCentralAsia]).hasNamedTerms).toBe(
+    expect(createTickerRelevanceMatcher([bankContohTiga]).hasNamedTerms).toBe(
+      true,
+    );
+    expect(createTickerRelevanceMatcher([bankContohSatu]).hasNamedTerms).toBe(
       false,
     );
   });
@@ -196,42 +198,42 @@ describe("routingRelevanceTerms", () => {
   it("routes on issuer, competitor and specific industry terms only", () => {
     const routed = routingRelevanceTerms({
       id: "99999999-9999-4999-a999-999999999999",
-      symbol: "BBCA",
-      terms: ["BBCA", "Bank Central Asia", "BMRI", "Bank", "Keuangan"],
-      issuerTerms: ["BBCA", "Bank Central Asia"],
-      competitorTerms: ["BMRI"],
+      symbol: "ZZAA",
+      terms: ["ZZAA", "Bank Contoh Satu", "ZZAB", "Bank", "Keuangan"],
+      issuerTerms: ["ZZAA", "Bank Contoh Satu"],
+      competitorTerms: ["ZZAB"],
       industryTerms: ["Bank"],
     });
 
-    expect(routed.terms).toEqual(["BBCA", "Bank Central Asia", "BMRI", "Bank"]);
+    expect(routed.terms).toEqual(["ZZAA", "Bank Contoh Satu", "ZZAB", "Bank"]);
   });
 
   it("leaves out a name that also means something else", () => {
     const routed = routingRelevanceTerms({
       id: "99999999-9999-4999-a999-999999999999",
-      symbol: "SMAR",
-      terms: ["SMAR", "Sinar Mas Agro", "Mitra", "Sawit"],
-      issuerTerms: ["SMAR", "Sinar Mas Agro", "Mitra"],
+      symbol: "ZZAH",
+      terms: ["ZZAH", "Contoh Delapan Agro", "Mitra", "Sawit"],
+      issuerTerms: ["ZZAH", "Contoh Delapan Agro", "Mitra"],
       competitorTerms: [],
       industryTerms: ["Sawit"],
       ambiguousTerms: ["Mitra"],
     });
 
-    expect(routed.terms).toEqual(["SMAR", "Sinar Mas Agro", "Sawit"]);
+    expect(routed.terms).toEqual(["ZZAH", "Contoh Delapan Agro", "Sawit"]);
   });
 
   it("keeps every term when the lists that split them are missing", () => {
-    expect(routingRelevanceTerms(bankCentralAsia)).toEqual(bankCentralAsia);
+    expect(routingRelevanceTerms(bankContohSatu)).toEqual(bankContohSatu);
   });
 });
 
 describe("terms that news copy never writes verbatim", () => {
   const cableMaker = {
     id: "22222222-2222-4222-a222-222222222222",
-    symbol: "CCSI",
+    symbol: "ZZAI",
     terms: [
-      "CCSI",
-      "PT Communication Cable Systems Indonesia Tbk.",
+      "ZZAI",
+      "PT Contoh Sembilan Indonesia Tbk.",
       "Kelistrikan",
       "Komponen & Peralatan Kelistrikan",
       "Perindustrian",
@@ -242,7 +244,7 @@ describe("terms that news copy never writes verbatim", () => {
     const ampersandOnly = createTickerRelevanceMatcher([
       {
         id: "55555555-5555-4555-a555-555555555555",
-        symbol: "CCSI",
+        symbol: "ZZAI",
         terms: ["Komponen & Peralatan Listrik"],
       },
     ]);
@@ -266,7 +268,7 @@ describe("terms that news copy never writes verbatim", () => {
     );
 
     expect(result).toMatchObject({
-      tickerSymbol: "CCSI",
+      tickerSymbol: "ZZAI",
       term: "Kelistrikan",
     });
   });
@@ -276,7 +278,7 @@ describe("terms that news copy never writes verbatim", () => {
 
     expect(matcher.match("Pertumbuhan industri manufaktur melambat")).toEqual({
       tickerId: cableMaker.id,
-      tickerSymbol: "CCSI",
+      tickerSymbol: "ZZAI",
       term: "Perindustrian",
     });
     expect(matcher.match("Peralatan baru dipasang di pabrik")).toBeNull();
@@ -293,7 +295,7 @@ describe("terms that news copy never writes verbatim", () => {
     const matcher = createTickerRelevanceMatcher([
       {
         id: "44444444-4444-4444-a444-444444444444",
-        symbol: "NOBU",
+        symbol: "ZZAJ",
         terms: ["Perbankan"],
       },
     ]);
@@ -306,7 +308,7 @@ describe("terms that news copy never writes verbatim", () => {
     const matcher = createTickerRelevanceMatcher([
       {
         id: "33333333-3333-4333-a333-333333333333",
-        symbol: "AGRO",
+        symbol: "ZZAF",
         terms: ["Keuangan", "Perbankan"],
       },
     ]);

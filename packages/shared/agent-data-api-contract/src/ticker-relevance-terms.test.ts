@@ -24,8 +24,8 @@ describe("getTickerRelevanceTermsResponseSchema", () => {
       tickers: [
         {
           id: "11111111-1111-4111-a111-111111111111",
-          symbol: "BBCA",
-          terms: ["BBCA", "Bank Central Asia Tbk", "BCA", "Keuangan"],
+          symbol: "ZZAA",
+          terms: ["ZZAA", "Bank Contoh Satu Tbk", "BCS", "Keuangan"],
         },
       ],
     });
@@ -33,9 +33,9 @@ describe("getTickerRelevanceTermsResponseSchema", () => {
     // Assert
     expect(parsed.tickers).toHaveLength(1);
     expect(parsed.tickers[0]?.terms).toEqual([
-      "BBCA",
-      "Bank Central Asia Tbk",
-      "BCA",
+      "ZZAA",
+      "Bank Contoh Satu Tbk",
+      "BCS",
       "Keuangan",
     ]);
   });

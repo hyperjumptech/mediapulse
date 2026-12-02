@@ -21,24 +21,24 @@ describe("getTickerResponseSchema", () => {
     // Act
     const parsed = getTickerResponseSchema.parse({
       id: "11111111-1111-4111-a111-111111111111",
-      symbol: "BBCA",
-      name: "Bank Central Asia Tbk",
-      aliases: ["BCA", "Bank Central Asia"],
+      symbol: "ZZAA",
+      name: "Bank Contoh Satu Tbk",
+      aliases: ["BCS", "Bank Contoh Satu"],
       sector: "Keuangan",
       industry: "Perbankan",
       subSector: "Bank",
       subIndustry: "Bank",
       businessActivity: "Jasa Perbankan",
-      peers: [{ symbol: "BBRI", name: "Bank Rakyat Indonesia Tbk" }],
+      peers: [{ symbol: "ZZAB", name: "Bank Contoh Dua Tbk" }],
     });
 
     // Assert
-    expect(parsed.aliases).toEqual(["BCA", "Bank Central Asia"]);
+    expect(parsed.aliases).toEqual(["BCS", "Bank Contoh Satu"]);
     expect(parsed.sector).toBe("Keuangan");
     expect(parsed.industry).toBe("Perbankan");
     expect(parsed.businessActivity).toBe("Jasa Perbankan");
     expect(parsed.peers).toEqual([
-      { symbol: "BBRI", name: "Bank Rakyat Indonesia Tbk" },
+      { symbol: "ZZAB", name: "Bank Contoh Dua Tbk" },
     ]);
   });
 });

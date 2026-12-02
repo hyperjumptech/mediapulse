@@ -30,7 +30,7 @@ describe("countQueryHits", () => {
     const providers = [
       makeProvider("serper", () => Promise.resolve(hitsResult(3))),
     ];
-    const result = await countQueryHits("kopi kenangan", {
+    const result = await countQueryHits("kopi merekdua", {
       providers,
       locales: [{ gl: "id", hl: "id" }],
       cursor: new RoundRobinCursor(),
@@ -72,7 +72,7 @@ describe("countQueryHits", () => {
         return Promise.resolve(hitsResult(call === 1 ? 1 : 7));
       }),
     ];
-    const result = await countQueryHits("fore coffee", {
+    const result = await countQueryHits("mereksatu coffee", {
       providers,
       locales: [
         { gl: "id", hl: "id" },
@@ -123,7 +123,7 @@ describe("countQueryHits", () => {
       makeProvider("serper", () => Promise.reject(new Error("boom"))),
       makeProvider("tavily", () => Promise.resolve(hitsResult(4, 2))),
     ];
-    const result = await countQueryHits("tomoro coffee", {
+    const result = await countQueryHits("merektiga coffee", {
       providers,
       locales: [{ gl: "id", hl: "id" }],
       cursor: new RoundRobinCursor(),
@@ -142,7 +142,7 @@ describe("searchTopResults", () => {
     const providers = [
       makeProvider("serper", () => Promise.resolve(hitsResult(5))),
     ];
-    const results = await searchTopResults("kopi kenangan terbaru", {
+    const results = await searchTopResults("kopi merekdua terbaru", {
       providers,
       locale: { gl: "id", hl: "id" },
       cursor: new RoundRobinCursor(),
@@ -159,7 +159,7 @@ describe("searchTopResults", () => {
       makeProvider("serper", () => Promise.reject(new Error("boom"))),
       makeProvider("tavily", () => Promise.resolve(hitsResult(2))),
     ];
-    const results = await searchTopResults("tomoro terbaru", {
+    const results = await searchTopResults("merektiga terbaru", {
       providers,
       locale: { gl: "id", hl: "id" },
       cursor: new RoundRobinCursor(),

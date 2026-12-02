@@ -64,13 +64,13 @@ const createFakeTickerDb = (initialTickers: StoredTicker[]) => {
 describe("syncTickersFromKnowledgeGraph", () => {
   it("adds missing symbols and leaves every existing ticker name as it is", async () => {
     const fake = createFakeTickerDb([
-      { symbol: "BBCA", name: "Bank Central Asia Tbk." },
-      { symbol: "GOTO", name: "PT GoTo Gojek Tokopedia Tbk" },
+      { symbol: "ZZAA", name: "Contoh Satu Tbk." },
+      { symbol: "ZZAB", name: "PT Contoh Dua Tbk" },
     ]);
     const companies: ListedCompany[] = [
-      { symbol: "BBCA", name: "PT Bank Central Asia Tbk" },
-      { symbol: "GOTO", name: "PT GoTo Gojek Tokopedia Tbk" },
-      { symbol: "MAPB", name: "PT Map Boga Adiperkasa Tbk" },
+      { symbol: "ZZAA", name: "PT Contoh Satu Tbk" },
+      { symbol: "ZZAB", name: "PT Contoh Dua Tbk" },
+      { symbol: "ZZAC", name: "PT Contoh Tiga Tbk" },
     ];
 
     const result = await syncTickersFromKnowledgeGraph(companies, fake.db);
@@ -83,38 +83,38 @@ describe("syncTickersFromKnowledgeGraph", () => {
     });
     expect(fake.createManyCalls).toEqual([
       {
-        data: [{ symbol: "MAPB", name: "PT Map Boga Adiperkasa Tbk" }],
+        data: [{ symbol: "ZZAC", name: "PT Contoh Tiga Tbk" }],
         skipDuplicates: true,
       },
     ]);
     expect(fake.tickers()).toEqual([
-      { symbol: "BBCA", name: "Bank Central Asia Tbk." },
-      { symbol: "GOTO", name: "PT GoTo Gojek Tokopedia Tbk" },
-      { symbol: "MAPB", name: "PT Map Boga Adiperkasa Tbk" },
+      { symbol: "ZZAA", name: "Contoh Satu Tbk." },
+      { symbol: "ZZAB", name: "PT Contoh Dua Tbk" },
+      { symbol: "ZZAC", name: "PT Contoh Tiga Tbk" },
     ]);
   });
 
   it("removes unlisted tickers nothing references and keeps the referenced ones", async () => {
     const fake = createFakeTickerDb([
-      { symbol: "TOYS", name: "PT Sunindo Adipersada Tbk." },
-      { symbol: "BBCA", name: "PT Bank Central Asia Tbk" },
-      { symbol: "SBAT", name: "PT Sejahtera Bintang Abadi Textile Tbk." },
+      { symbol: "ZZAE", name: "PT Contoh Lima Tbk." },
+      { symbol: "ZZAA", name: "PT Contoh Satu Tbk" },
+      { symbol: "ZZAD", name: "PT Contoh Empat Tbk." },
       { symbol: "OLDX", name: "Old Issuer Tbk", referenced: true },
     ]);
 
     const result = await syncTickersFromKnowledgeGraph(
-      [{ symbol: "BBCA", name: "PT Bank Central Asia Tbk" }],
+      [{ symbol: "ZZAA", name: "PT Contoh Satu Tbk" }],
       fake.db,
     );
 
     expect(result).toEqual({
       added: 0,
       alreadyPresent: 1,
-      removed: ["SBAT", "TOYS"],
+      removed: ["ZZAD", "ZZAE"],
       keptUnlisted: ["OLDX"],
     });
     expect(fake.tickers().map((ticker) => ticker.symbol)).toEqual([
-      "BBCA",
+      "ZZAA",
       "OLDX",
     ]);
   });
@@ -129,14 +129,14 @@ describe("syncTickersFromKnowledgeGraph", () => {
     );
     const fake = createFakeTickerDb([
       ...unlisted,
-      { symbol: "BBCA", name: "PT Bank Central Asia Tbk" },
+      { symbol: "ZZAA", name: "PT Contoh Satu Tbk" },
     ]);
 
     await expect(
       syncTickersFromKnowledgeGraph(
         [
-          { symbol: "BBCA", name: "PT Bank Central Asia Tbk" },
-          { symbol: "MAPB", name: "PT Map Boga Adiperkasa Tbk" },
+          { symbol: "ZZAA", name: "PT Contoh Satu Tbk" },
+          { symbol: "ZZAC", name: "PT Contoh Tiga Tbk" },
         ],
         fake.db,
       ),
@@ -146,10 +146,10 @@ describe("syncTickersFromKnowledgeGraph", () => {
   });
 
   it("matches a symbol stored in another case instead of adding or removing it", async () => {
-    const fake = createFakeTickerDb([{ symbol: "bbca", name: "Old Name" }]);
+    const fake = createFakeTickerDb([{ symbol: "zzaa", name: "Old Name" }]);
 
     const result = await syncTickersFromKnowledgeGraph(
-      [{ symbol: "BBCA", name: "PT Bank Central Asia Tbk" }],
+      [{ symbol: "ZZAA", name: "PT Contoh Satu Tbk" }],
       fake.db,
     );
 
@@ -159,7 +159,7 @@ describe("syncTickersFromKnowledgeGraph", () => {
       removed: [],
       keptUnlisted: [],
     });
-    expect(fake.tickers()).toEqual([{ symbol: "bbca", name: "Old Name" }]);
+    expect(fake.tickers()).toEqual([{ symbol: "zzaa", name: "Old Name" }]);
   });
 
   it("writes each symbol once when the list repeats it", async () => {
@@ -167,8 +167,8 @@ describe("syncTickersFromKnowledgeGraph", () => {
 
     const result = await syncTickersFromKnowledgeGraph(
       [
-        { symbol: "MAPB", name: "PT Map Boga Adiperkasa Tbk" },
-        { symbol: "mapb", name: "Map Boga" },
+        { symbol: "ZZAC", name: "PT Contoh Tiga Tbk" },
+        { symbol: "zzac", name: "Contoh Tiga" },
       ],
       fake.db,
     );
@@ -176,7 +176,7 @@ describe("syncTickersFromKnowledgeGraph", () => {
     expect(result.added).toBe(1);
     expect(fake.createManyCalls).toEqual([
       {
-        data: [{ symbol: "MAPB", name: "PT Map Boga Adiperkasa Tbk" }],
+        data: [{ symbol: "ZZAC", name: "PT Contoh Tiga Tbk" }],
         skipDuplicates: true,
       },
     ]);
@@ -184,11 +184,11 @@ describe("syncTickersFromKnowledgeGraph", () => {
 
   it("writes nothing when the table already matches", async () => {
     const fake = createFakeTickerDb([
-      { symbol: "BBCA", name: "PT Bank Central Asia Tbk" },
+      { symbol: "ZZAA", name: "PT Contoh Satu Tbk" },
     ]);
 
     await syncTickersFromKnowledgeGraph(
-      [{ symbol: "BBCA", name: "PT Bank Central Asia Tbk" }],
+      [{ symbol: "ZZAA", name: "PT Contoh Satu Tbk" }],
       fake.db,
     );
 

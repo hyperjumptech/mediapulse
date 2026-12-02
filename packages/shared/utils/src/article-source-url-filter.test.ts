@@ -12,7 +12,7 @@ import {
 describe("canonicalizeUrl", () => {
   it("collapses a paginated article's pages onto one canonical URL", () => {
     const base =
-      "https://market.bisnis.com/read/20260825/192/1998715/intip-mesin-pertumbuhan-dcii";
+      "https://market.bisnis.com/read/20260825/192/1998715/intip-mesin-pertumbuhan-zzaj";
 
     expect(canonicalizeUrl(base)).toBe(base);
     expect(canonicalizeUrl(`${base}/2`)).toBe(base);
@@ -20,48 +20,48 @@ describe("canonicalizeUrl", () => {
   });
 
   it("leaves trailing numeric segments alone on hosts that do not paginate articles", () => {
-    const url = "https://cnbcindonesia.com/market/2026/top-5-emiten/3";
+    const url = "https://media.example.com/market/2026/top-5-emiten/3";
 
     expect(canonicalizeUrl(url)).toBe(url);
   });
 
   it("folds http, a www host and a trailing slash onto one URL", () => {
-    const canonical = "https://money.kompas.com/read/123/data-center";
+    const canonical = "https://money.example.com/read/123/data-center";
 
     expect(
-      canonicalizeUrl("http://www.money.kompas.com/read/123/data-center/"),
+      canonicalizeUrl("http://www.money.example.com/read/123/data-center/"),
     ).toBe(canonical);
     expect(
-      canonicalizeUrl("https://money.kompas.com/read/123/data-center"),
+      canonicalizeUrl("https://money.example.com/read/123/data-center"),
     ).toBe(canonical);
     expect(
-      canonicalizeUrl("http://money.kompas.com/read/123/data-center"),
+      canonicalizeUrl("http://money.example.com/read/123/data-center"),
     ).toBe(canonical);
   });
 
   it("drops the amp and source parameters publishers append to the same article", () => {
-    const canonical = "https://money.kompas.com/read/123/data-center";
+    const canonical = "https://money.example.com/read/123/data-center";
 
     expect(
       canonicalizeUrl(
-        "https://money.kompas.com/read/123/data-center?source=terkini_artikel",
+        "https://money.example.com/read/123/data-center?source=terkini_artikel",
       ),
     ).toBe(canonical);
     expect(
-      canonicalizeUrl("https://money.kompas.com/read/123/data-center?amp=1"),
+      canonicalizeUrl("https://money.example.com/read/123/data-center?amp=1"),
     ).toBe(canonical);
   });
 
   it("folds page=all, which is the whole article, and keeps a real page", () => {
-    const base = "https://wartaekonomi.co.id/read631924/bahlil";
+    const base = "https://berita.example.id/read631924/budi-sampel";
 
     expect(canonicalizeUrl(`${base}?page=all`)).toBe(base);
     expect(canonicalizeUrl(`${base}?page=2`)).toBe(`${base}?page=2`);
   });
 
   it("keeps a www-only host reachable rather than emptying it", () => {
-    expect(canonicalizeUrl("https://www.kompas.id/artikel/pusat-data")).toBe(
-      "https://kompas.id/artikel/pusat-data",
+    expect(canonicalizeUrl("https://www.example.id/artikel/pusat-data")).toBe(
+      "https://example.id/artikel/pusat-data",
     );
   });
 
@@ -73,10 +73,12 @@ describe("canonicalizeUrl", () => {
 
   it("strips hashes and tracking params while preserving non-tracking params", () => {
     const canonical = canonicalizeUrl(
-      "https://Finance.Yahoo.com/quote/BBCA.JK/?utm_source=x&region=ID#fragment",
+      "https://Finance.Example.com/quote/ZZAA.JK/?utm_source=x&region=ID#fragment",
     );
 
-    expect(canonical).toBe("https://finance.yahoo.com/quote/BBCA.JK?region=ID");
+    expect(canonical).toBe(
+      "https://finance.example.com/quote/ZZAA.JK?region=ID",
+    );
   });
 
   it("throws when the input is not a valid absolute URL", () => {
@@ -92,14 +94,14 @@ describe("unwrapRedirectUrl", () => {
   it("returns the destination carried in a wrapper's query parameter", () => {
     expect(
       unwrapRedirectUrl(
-        "https://www.google.com/url?url=https%3A%2F%2Finvestasi.kontan.co.id%2Fnews%2Fantm-tumbuh&sa=U",
+        "https://www.google.com/url?url=https%3A%2F%2Finvestasi.example.co.id%2Fnews%2Fzzak-tumbuh&sa=U",
       ),
-    ).toBe("https://investasi.kontan.co.id/news/antm-tumbuh");
+    ).toBe("https://investasi.example.co.id/news/zzak-tumbuh");
     expect(
       unwrapRedirectUrl(
-        "https://l.facebook.com/l.php?u=https%3A%2F%2Fmarket.bisnis.com%2Fread%2F123",
+        "https://l.facebook.com/l.php?u=https%3A%2F%2Fmarket.example.net%2Fread%2F123",
       ),
-    ).toBe("https://market.bisnis.com/read/123");
+    ).toBe("https://market.example.net/read/123");
   });
 
   it("reports a wrapper whose target is an opaque token", () => {
@@ -112,7 +114,7 @@ describe("unwrapRedirectUrl", () => {
 
   it("returns undefined for an ordinary article URL", () => {
     expect(
-      unwrapRedirectUrl("https://investasi.kontan.co.id/news/antm-tumbuh"),
+      unwrapRedirectUrl("https://investasi.example.co.id/news/zzak-tumbuh"),
     ).toBeUndefined();
     expect(unwrapRedirectUrl("not-a-url")).toBeUndefined();
   });
@@ -127,12 +129,12 @@ describe("unwrapRedirectUrl", () => {
 describe("classifyNoisyUrl: redirect wrappers", () => {
   it("classifies the publisher URL a wrapper points at, not the wrapper", () => {
     const decision = classifyNoisyUrl(
-      "https://www.google.com/url?url=https%3A%2F%2Finvestasi.kontan.co.id%2Fnews%2Fantm-tumbuh",
+      "https://www.google.com/url?url=https%3A%2F%2Finvestasi.example.co.id%2Fnews%2Fzzak-tumbuh",
     );
 
     expect(decision).toEqual({
       blocked: false,
-      canonicalUrl: "https://investasi.kontan.co.id/news/antm-tumbuh",
+      canonicalUrl: "https://investasi.example.co.id/news/zzak-tumbuh",
     });
   });
 
@@ -173,102 +175,102 @@ describe("classifyNoisyUrl", () => {
   it.each([
     {
       name: "Yahoo Finance quote (US host)",
-      url: "https://finance.yahoo.com/quote/BBCA.JK/",
+      url: "https://finance.yahoo.com/quote/ZZAA.JK/",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Yahoo Finance quote (regional host)",
-      url: "https://sg.finance.yahoo.com/quote/NJ9.F/news/",
+      url: "https://sg.finance.yahoo.com/quote/ZZ9.F/news/",
       reason: "blocked_host_path" as const,
     },
     {
       name: "CNBC quotes",
-      url: "https://www.cnbc.com/quotes/BBCA",
+      url: "https://www.cnbc.com/quotes/ZZAA",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Bloomberg company profile",
-      url: "https://www.bloomberg.com/profile/company/BBCA:IJ",
+      url: "https://www.bloomberg.com/profile/company/ZZAA:IJ",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Bloomberg quote",
-      url: "https://www.bloomberg.com/quote/BBCA:IJ",
+      url: "https://www.bloomberg.com/quote/ZZAA:IJ",
       reason: "blocked_host_path" as const,
     },
     {
       name: "SeekingAlpha symbol hub",
-      url: "https://seekingalpha.com/symbol/BBCA",
+      url: "https://seekingalpha.com/symbol/ZZAA",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Investing equities hub",
-      url: "https://www.investing.com/equities/bnk-central-as",
+      url: "https://www.investing.com/equities/bnk-contoh-satu",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Reuters markets company page",
-      url: "https://www.reuters.com/markets/companies/BBCA.JK/",
+      url: "https://www.reuters.com/markets/companies/ZZAA.JK/",
       reason: "blocked_host_path" as const,
     },
     {
       name: "TradingView symbols hub",
-      url: "https://www.tradingview.com/symbols/IDX-BBCA/news/",
+      url: "https://www.tradingview.com/symbols/ZZAA/news/",
       reason: "low_value_source" as const,
     },
     {
       name: "Morningstar stock quote",
-      url: "https://www.morningstar.com/stocks/xidx/pgeo/quote",
+      url: "https://www.morningstar.com/stocks/xcon/zzab/quote",
       reason: "blocked_host_path" as const,
     },
     {
       name: "MarketBeat stock hub",
-      url: "https://www.marketbeat.com/stocks/OTCMKTS/PBCRY/",
+      url: "https://www.marketbeat.com/stocks/XCON/ZZAAY/",
       reason: "blocked_host_path" as const,
     },
     {
       name: "GuruFocus stock summary",
-      url: "https://www.gurufocus.com/stock/ISX:BBCA/summary",
+      url: "https://www.gurufocus.com/stock/XCON:ZZAA/summary",
       reason: "blocked_host_path" as const,
     },
     {
       name: "StockAnalysis ETF history",
-      url: "https://stockanalysis.com/etf/bbca/history/",
+      url: "https://stockanalysis.com/etf/zzaa/history/",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Fintel equity hub",
-      url: "https://fintel.io/s/id/bbca",
+      url: "https://fintel.io/s/id/zzaa",
       reason: "blocked_host_path" as const,
     },
     {
       name: "sectors.app ticker hub",
-      url: "https://sectors.app/idx/bbca",
+      url: "https://sectors.app/idx/zzaa",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Pluang asset hub",
-      url: "https://pluang.com/en/asset/indo-stock/PGEO?assetTab=financial",
+      url: "https://pluang.com/en/asset/indo-stock/ZZAB?assetTab=financial",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Perplexity finance hub",
-      url: "https://www.perplexity.ai/finance/BBCA.JK/earnings",
+      url: "https://www.perplexity.ai/finance/ZZAA.JK/earnings",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Quartr company hub",
-      url: "https://quartr.com/companies/pt-bank-central-asia-tbk_16028",
+      url: "https://quartr.com/companies/pt-bank-contoh-satu-tbk_16028",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Marketscreener finances",
-      url: "https://www.marketscreener.com/quote/stock/PT-BANK-CENTRAL-ASIA-TBK-6493397/finances/",
+      url: "https://www.marketscreener.com/quote/stock/PT-BANK-CONTOH-SATU-TBK-6493397/finances/",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Scribd document",
-      url: "https://www.scribd.com/document/924346448/Pt-Bank-Central-Asia-Tbk-06-11-2025",
+      url: "https://www.scribd.com/document/924346448/Pt-Bank-Contoh-Satu-Tbk-06-11-2025",
       reason: "blocked_host_path" as const,
     },
     {
@@ -278,22 +280,22 @@ describe("classifyNoisyUrl", () => {
     },
     {
       name: "TradingEconomics ticker token path",
-      url: "https://tradingeconomics.com/bbca:ij",
+      url: "https://tradingeconomics.com/zzaa:ij",
       reason: "blocked_host_path" as const,
     },
     {
       name: "IDNFinancials two-segment profile",
-      url: "https://www.idnfinancials.com/pgeo/pt-pertamina-geothermal-energy-tbk",
+      url: "https://www.idnfinancials.com/zzab/pt-contoh-dua-energy-tbk",
       reason: "blocked_host_path" as const,
     },
     {
       name: "Marketchameleon overview hub",
-      url: "https://marketchameleon.com/Overview/BBCA/Summary/",
+      url: "https://marketchameleon.com/Overview/ZZAA/Summary/",
       reason: "blocked_host_path" as const,
     },
     {
       name: "LinkedIn social host",
-      url: "https://www.linkedin.com/pulse/reclaiming-bca-billion-dollar-idea-mistake-leigh-mckiernon-ppdnc",
+      url: "https://www.linkedin.com/pulse/reclaiming-bcs-billion-dollar-idea-mistake-citra-contoh-ppdnc",
       reason: "blocked_host" as const,
     },
     {
@@ -303,7 +305,7 @@ describe("classifyNoisyUrl", () => {
     },
     {
       name: "MSN stock details",
-      url: "https://www.msn.com/en-us/money/stockdetails/bbca-id-stock/fi-bn91jc",
+      url: "https://www.msn.com/en-us/money/stockdetails/zzaa-id-stock/fi-bn91jc",
       reason: "blocked_host" as const,
     },
     {
@@ -313,17 +315,17 @@ describe("classifyNoisyUrl", () => {
     },
     {
       name: "AchmadNurHidayat.ID syndication mirror",
-      url: "https://achmadnurhidayat.id/saham-bri-melonjak-pembelian-asing",
+      url: "https://achmadnurhidayat.id/saham-contoh-empat-melonjak-pembelian-asing",
       reason: "blocked_host" as const,
     },
     {
       name: "MatrixBCG low-signal host",
-      url: "https://matrixbcg.com/blogs/owners/bca",
+      url: "https://matrixbcg.com/blogs/owners/bcs",
       reason: "blocked_host" as const,
     },
     {
       name: "Qoo10 marketplace news mirror",
-      url: "https://www.qoo10.co.id/bisnis/541497/jp-morgan-naikkan-target-saham-bbri-rp-3400",
+      url: "https://www.qoo10.co.id/bisnis/541497/sampel-sekuritas-naikkan-target-saham-zzac-rp-3400",
       reason: "blocked_host" as const,
     },
     {
@@ -333,47 +335,47 @@ describe("classifyNoisyUrl", () => {
     },
     {
       name: "JournalArta generated technical page",
-      url: "https://journalarta.com/news/2026/08/12/saham-amrt-menguat-0-72-death-cross-menekan-jadi-sorotan",
+      url: "https://journalarta.com/news/2026/08/12/saham-zzad-menguat-0-72-death-cross-menekan-jadi-sorotan",
       reason: "low_value_source" as const,
     },
     {
       name: "PDF extension",
-      url: "https://www.bca.co.id/-/media/Feature/Report/File/Berita-Investor/2026/20260128-KI-Share-Buyback-EN.pdf",
+      url: "https://www.bcs.example.co.id/-/media/Feature/Report/File/Berita-Investor/2026/20260128-KI-Share-Buyback-EN.pdf",
       reason: "blocked_extension" as const,
     },
     {
       name: "XML extension",
-      url: "https://www.dbs.com.sg/treasures/aics/templatedata/article/equity/data/en/DBSV/012014/BBCA_IJ.xml",
+      url: "https://www.example.com.sg/treasures/aics/templatedata/article/equity/data/en/SMPV/012014/ZZAA_IJ.xml",
       reason: "blocked_extension" as const,
     },
     {
       name: "Tag listing path",
-      url: "https://6abc.com/tag/baby/",
+      url: "https://tv.example.com/tag/baby/",
       reason: "blocked_path" as const,
     },
     {
       name: "Investor-relations listing suffix",
-      url: "https://www.alphaspread.com/security/idx/bbca/investor-relations",
+      url: "https://www.example.org/security/bursa/zzaa/investor-relations",
       reason: "blocked_path" as const,
     },
     {
       name: "Press-release listing suffix",
-      url: "https://www.pge.pertamina.com/en/press-release",
+      url: "https://contohdua.example.com/en/press-release",
       reason: "blocked_path" as const,
     },
     {
       name: "Algorithmic price-prediction page",
-      url: "https://247wallst.com/companies/GRAB/price-prediction",
+      url: "https://wallst.example.com/companies/ZZAE/price-prediction",
       reason: "blocked_path" as const,
     },
     {
       name: "Stock-forecast page",
-      url: "https://example.com/companies/GRAB/stock-forecast",
+      url: "https://example.com/companies/ZZAE/stock-forecast",
       reason: "blocked_path" as const,
     },
     {
       name: "Price-target page",
-      url: "https://example.com/stocks/BBCA/price-target",
+      url: "https://example.com/stocks/ZZAA/price-target",
       reason: "blocked_path" as const,
     },
   ])("CSV-derived block: $name", ({ url, reason }) => {
@@ -388,43 +390,43 @@ describe("classifyNoisyUrl", () => {
   it.each([
     {
       name: "Yahoo Finance news article",
-      url: "https://finance.yahoo.com/news/bbva-kkr-form-climate-focused-060544867.html",
+      url: "https://finance.yahoo.com/news/sample-corp-example-holdings-form-climate-focused-060544867.html",
     },
     {
       name: "Investing.com news article",
-      url: "https://www.investing.com/news/stock-market-news/bbva-expands-openai-partnership-gives-chatgpt-access-to-120000-staff-93CH-4405130",
+      url: "https://www.investing.com/news/stock-market-news/sample-corp-expands-ai-partnership-gives-assistant-access-to-120000-staff-93CH-4405130",
     },
     {
       name: "Marketscreener news article",
-      url: "https://www.marketscreener.com/news/pt-bank-central-asia-tbk-9m-2025-performance-result-prudent-business-growth-drives-bca-results-ce7d5ad3d98df126",
+      url: "https://www.marketscreener.com/news/pt-bank-contoh-satu-tbk-9m-2025-performance-result-prudent-business-growth-drives-bcs-results-ce7d5ad3d98df126",
     },
     {
       name: "Marketscreener quote hub with news story slug",
-      url: "https://www.marketscreener.com/quote/stock/PT-PERTAMINA-GEOTHERMAL-E-151016431/news/PT-Pertamina-Geothermal-Energy-Tbk-Announces-Board-Changes-46879522/",
+      url: "https://www.marketscreener.com/quote/stock/PT-CONTOH-DUA-E-151016431/news/PT-Contoh-Dua-Energy-Tbk-Announces-Board-Changes-46879522/",
     },
     {
-      name: "Tempo read article",
-      url: "https://en.tempo.co/read/2083671/bca-to-buyback-rp5-trillion-in-shares",
+      name: "English-edition read article",
+      url: "https://en.example.co/read/2083671/bcs-to-buyback-rp5-trillion-in-shares",
     },
     {
       name: "Reuters world article",
       url: "https://www.reuters.com/world/asia-pacific/sample-story-2026-01-01/",
     },
     {
-      name: "PR Newswire release",
-      url: "https://www.prnewswire.com/news-releases/bbva-deepens-partnership-with-google-cloud-to-innovate-with-ai-302496060.html",
+      name: "Wire release",
+      url: "https://wire.example.com/news-releases/sample-corp-deepens-partnership-with-example-cloud-to-innovate-with-ai-302496060.html",
     },
     {
       name: "Single press release with slug",
-      url: "https://www.pge.pertamina.com/en/press-release/pge-posts-us318-86-million-in-revenue-through-q3-2025-with-additional-capacity-at-lumut-balai-unit-2-a-key-driver",
+      url: "https://contohdua.example.com/en/press-release/contoh-dua-posts-us318-86-million-in-revenue-through-q3-2025-with-additional-capacity-at-lumut-balai-unit-2-a-key-driver",
     },
     {
-      name: "Global Renewable News article path",
-      url: "https://globalrenewablenews.com/article/energy/category/generation/52/1167990/pge-demonstrates-digital-transformation-boosts-national-geothermal-efficiency-and-competitiveness.html",
+      name: "Trade-press article path",
+      url: "https://renewables.example.com/article/energy/category/generation/52/1167990/contoh-dua-demonstrates-digital-transformation-boosts-national-geothermal-efficiency-and-competitiveness.html",
     },
     {
-      name: "Fitch research article-style path",
-      url: "https://www.fitchratings.com/research/banks/pt-bank-central-asia-tbk-update-19-11-2025",
+      name: "Ratings research article-style path",
+      url: "https://ratings.example.com/research/banks/pt-bank-contoh-satu-tbk-update-19-11-2025",
     },
   ])("CSV-derived allow: $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
@@ -480,14 +482,17 @@ describe("classifyNoisyUrl", () => {
 
 describe("classifyNoisyUrl: non-article pages seen in collected data", () => {
   it.each([
-    { name: "Bare domain", url: "https://cloudin.asia" },
-    { name: "Bare domain with www", url: "https://www.indotelko.com" },
-    { name: "Bare domain, country TLD", url: "https://dnb.co.id" },
+    { name: "Bare domain", url: "https://example.asia" },
+    { name: "Bare domain with www", url: "https://www.telko.example.com" },
+    { name: "Bare domain, country TLD", url: "https://example.co.id" },
     {
       name: "Bare domain with trailing slash",
-      url: "https://www.siberindo.io/",
+      url: "https://www.example.io/",
     },
-    { name: "Homepage under a locale path", url: "https://ioh.co.id/EN/home" },
+    {
+      name: "Homepage under a locale path",
+      url: "https://operator.example.co.id/EN/home",
+    },
     { name: "Section index segment", url: "https://example.com/berita/index" },
   ])("site homepage: $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
@@ -501,19 +506,19 @@ describe("classifyNoisyUrl: non-article pages seen in collected data", () => {
   it.each([
     {
       name: "Generated ticker comparison page",
-      url: "https://pluang.com/en/compare/fore-idss-vs-pskt-idss",
+      url: "https://broker.example.com/en/compare/zzaf-idss-vs-zzag-idss",
     },
     {
       name: "Generated ticker comparison page, other pair",
-      url: "https://pluang.com/en/compare/masb-idss-vs-tlkm-idss",
+      url: "https://broker.example.com/en/compare/zzah-idss-vs-zzai-idss",
     },
     {
       name: "Academic author profile",
-      url: "https://www.researchgate.net/profile/Fitri-Kartiasih",
+      url: "https://www.researchgate.net/profile/Dewi-Sampel",
     },
     {
       name: "Dividend data page",
-      url: "https://stockinvest.us/dividends/TLK",
+      url: "https://example.us/dividends/ZZAL",
     },
   ])("non-article page: $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
@@ -526,7 +531,7 @@ describe("classifyNoisyUrl: non-article pages seen in collected data", () => {
 
   it("blocks the plural company-profiles path exchanges use", () => {
     const decision = classifyNoisyUrl(
-      "https://www.idx.id/en/listed-companies/company-profiles/TLKM",
+      "https://bursa.example.id/en/listed-companies/company-profiles/ZZAI",
     );
 
     expect(decision.blocked).toBe(true);
@@ -534,32 +539,32 @@ describe("classifyNoisyUrl: non-article pages seen in collected data", () => {
 
   it.each([
     {
-      name: "Substack post",
-      url: "https://neverlater.substack.com/p/teazzi-has-built-a-strong-presence",
+      name: "Newsletter platform post",
+      url: "https://contoh.newsletter.example.com/p/merekdua-has-built-a-strong-presence",
     },
     {
       name: "News slug with id",
-      url: "https://emitennews.com/news/ternyata-ini-alasan-fore-belum-bagi-dividen-meski-omset-naik-5172",
+      url: "https://emiten.example.com/news/ternyata-ini-alasan-zzaf-belum-bagi-dividen-meski-omset-naik-5172",
     },
     {
       name: "Indonesian news portal",
-      url: "https://www.antaranews.com/berita/5657688/konektivitas-berbasis-ai-asia-pasifik",
+      url: "https://kantorberita.example.com/berita/5657688/konektivitas-berbasis-ai-asia-pasifik",
     },
     {
       name: "Analysis slug",
-      url: "https://katadata.co.id/analisisdata/6a58a56fde9d7/transformasi-tlkm-30",
+      url: "https://data.example.co.id/analisisdata/6a58a56fde9d7/transformasi-zzai-30",
     },
     {
       name: "Read path with numeric ids",
-      url: "https://teknologi.bisnis.com/read/20260716/101/1988449/strategi-perampingan-telkom-tlkm",
+      url: "https://teknologi.example.net/read/20260716/101/1988449/strategi-perampingan-contoh-tiga-zzai",
     },
     {
       name: "Research report slug",
-      url: "https://www.brights.id/en/research-and-news/research-report/telkom-indonesia-tlkmij-rp-2520-buy",
+      url: "https://riset.example.id/en/research-and-news/research-report/contoh-tiga-zzaiij-rp-2520-buy",
     },
     {
       name: "Market trend slug",
-      url: "https://www.trenasia.id/tren-pasar/saham-tlkm-masih-murah-asing-borong-saat-pasar-berdarah",
+      url: "https://tren.example.id/tren-pasar/saham-zzai-masih-murah-asing-borong-saat-pasar-berdarah",
     },
   ])("keeps a real article: $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
@@ -576,7 +581,7 @@ describe("classifyNoisyUrl: reference and market-data pages", () => {
     },
     {
       name: "English Wikipedia",
-      url: "https://en.wikipedia.org/wiki/Telkom_Indonesia",
+      url: "https://en.wikipedia.org/wiki/Contoh_Tiga",
     },
     {
       name: "Britannica entry",
@@ -594,15 +599,15 @@ describe("classifyNoisyUrl: reference and market-data pages", () => {
   it.each([
     {
       name: "Broker research ratings page",
-      url: "https://www.barrons.com/market-data/stocks/tlkm/research-ratings?countrycode=id",
+      url: "https://weekly.example.com/market-data/stocks/zzai/research-ratings?countrycode=id",
     },
     {
       name: "Financials tab",
-      url: "https://example.com/stocks/tlkm/financials",
+      url: "https://example.com/stocks/zzai/financials",
     },
     {
       name: "Balance sheet tab",
-      url: "https://example.com/stocks/tlkm/balance-sheet",
+      url: "https://example.com/stocks/zzai/balance-sheet",
     },
   ])("market-data page: $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
@@ -614,7 +619,7 @@ describe("classifyNoisyUrl: reference and market-data pages", () => {
   });
 
   it.each([
-    "https://rri.co.id/kupang/berita-foto/55673/bri-berkolaborasi-buka-ruang-pertumbuhan",
+    "https://radio.example.co.id/kupang/berita-foto/55673/contoh-empat-berkolaborasi-buka-ruang-pertumbuhan",
     "https://www.example.co.id/foto/2026/08/05/rapat-umum-pemegang-saham",
     "https://news.example.com/galeri/peresmian-pabrik-baru",
     "https://www.example.com/photo-news/annual-meeting-2026",
@@ -645,7 +650,7 @@ describe("classifyNoisyUrl: reference and market-data pages", () => {
 
   it("keeps a news story about company earnings", () => {
     const decision = classifyNoisyUrl(
-      "https://www.trenasia.id/tren-pasar/saham-tlkm-masih-murah-asing-borong-saat-pasar-berdarah",
+      "https://tren.example.id/tren-pasar/saham-zzai-masih-murah-asing-borong-saat-pasar-berdarah",
     );
 
     expect(decision.blocked).toBe(false);
@@ -656,11 +661,11 @@ describe("classifyNoisyUrl: second-wave non-article sources", () => {
   it.each([
     {
       name: "TradingView, syndicated news included",
-      url: "https://www.tradingview.com/news/kontan:3dd467df887ea:0",
+      url: "https://www.tradingview.com/news/example:3dd467df887ea:0",
     },
     {
       name: "ZoomInfo company record",
-      url: "https://www.zoominfo.com/c/pt-telkom-indonesia-persero-tbk/345500426",
+      url: "https://www.zoominfo.com/c/pt-contoh-tiga-persero-tbk/345500426",
     },
     {
       name: "Tracxn company database",
@@ -668,7 +673,7 @@ describe("classifyNoisyUrl: second-wave non-article sources", () => {
     },
     {
       name: "Dealroom note",
-      url: "https://app.dealroom.co/news/note/fore-coffee-taps-idr-337b-ipo",
+      url: "https://app.dealroom.co/news/note/mereksatu-coffee-taps-idr-337b-ipo",
     },
   ])("data platform blocked host-wide: $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
@@ -681,10 +686,10 @@ describe("classifyNoisyUrl: second-wave non-article sources", () => {
 
   it("blocks the singular simplywall.st /stock/ path as well as /stocks/", () => {
     expect(
-      classifyNoisyUrl("https://simplywall.st/stock/idx/tlkm").blocked,
+      classifyNoisyUrl("https://simplywall.st/stock/bursa/zzai").blocked,
     ).toBe(true);
     expect(
-      classifyNoisyUrl("https://simplywall.st/stocks/idx/tlkm").blocked,
+      classifyNoisyUrl("https://simplywall.st/stocks/bursa/zzai").blocked,
     ).toBe(true);
   });
 
@@ -697,9 +702,9 @@ describe("classifyNoisyUrl: second-wave non-article sources", () => {
   });
 
   it.each([
-    { name: "Section index", url: "https://www.worldcoffeeportal.com/news" },
+    { name: "Section index", url: "https://coffee.example.com/news" },
     { name: "Indonesian section index", url: "https://example.com/berita" },
-    { name: "Locale-only path", url: "https://www.kuehne-nagel.com/id" },
+    { name: "Locale-only path", url: "https://logistics.example.com/id" },
     { name: "Locale with region", url: "https://example.com/en-us" },
   ])("site homepage: $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
@@ -713,11 +718,11 @@ describe("classifyNoisyUrl: second-wave non-article sources", () => {
   it.each([
     {
       name: "Paginated listing",
-      url: "https://www.telkom.co.id/sites/berita/id_ID/page/news-about-telkom-122",
+      url: "https://corporate.example.co.id/sites/berita/id_ID/page/news-about-contoh-tiga-122",
     },
     {
       name: "Marketing product page",
-      url: "https://businessmodelcanvastemplate.com/products/fore-coffee-swot-analysis",
+      url: "https://templates.example.com/products/mereksatu-coffee-swot-analysis",
     },
   ])("non-article page: $name", ({ url }) => {
     expect(classifyNoisyUrl(url).blocked).toBe(true);
@@ -726,19 +731,19 @@ describe("classifyNoisyUrl: second-wave non-article sources", () => {
   it.each([
     {
       name: "Story under a news section",
-      url: "https://emitennews.com/news/ternyata-ini-alasan-fore-belum-bagi-dividen-5172",
+      url: "https://emiten.example.com/news/ternyata-ini-alasan-zzaf-belum-bagi-dividen-5172",
     },
     {
       name: "Story under an Indonesian berita section",
-      url: "https://www.antaranews.com/berita/5657688/konektivitas-berbasis-ai",
+      url: "https://kantorberita.example.com/berita/5657688/konektivitas-berbasis-ai",
     },
     {
       name: "Hyphenated section that is not an index",
-      url: "https://www.idxchannel.com/market-news/ekspansif-fore-buka-40-gerai",
+      url: "https://channel.example.com/market-news/ekspansif-zzaf-buka-40-gerai",
     },
     {
       name: "Story under a locale prefix",
-      url: "https://www.brights.id/en/research-and-news/research-report/telkom-indonesia",
+      url: "https://riset.example.id/en/research-and-news/research-report/contoh-tiga",
     },
   ])("keeps a real article: $name", ({ url }) => {
     expect(classifyNoisyUrl(url).blocked).toBe(false);
@@ -749,9 +754,9 @@ describe("classifyNoisyUrl: school domains", () => {
   it.each([
     {
       name: "School article path",
-      url: "https://smkn2klaten.sch.id/berita/artikel/41/student-english-forum",
+      url: "https://smkcontoh.sch.id/berita/artikel/41/student-english-forum",
     },
-    { name: "School root", url: "https://sman1jakarta.sch.id" },
+    { name: "School root", url: "https://smacontoh.sch.id" },
   ])("blocks $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
 
@@ -763,8 +768,9 @@ describe("classifyNoisyUrl: school domains", () => {
 
   it("does not block a publisher whose name merely contains sch", () => {
     expect(
-      classifyNoisyUrl("https://www.schroders.com/en/insights/market-update")
-        .blocked,
+      classifyNoisyUrl(
+        "https://schsampel.example.com/en/insights/market-update",
+      ).blocked,
     ).toBe(false);
   });
 });
@@ -773,7 +779,7 @@ describe("classifyNoisyUrl: vendor and directory pages", () => {
   it.each([
     {
       name: "Vendor technology page",
-      url: "https://www.redhat.com/en/technologies/cloud-computing/connectivity-link",
+      url: "https://vendor.example.com/en/technologies/cloud-computing/connectivity-link",
     },
     {
       name: "Vendor solutions page",
@@ -785,11 +791,11 @@ describe("classifyNoisyUrl: vendor and directory pages", () => {
     },
     {
       name: "Company directory entry",
-      url: "https://www.indonesia-investments.com/business/indonesian-companies/telekomunikasi-indonesia/item201",
+      url: "https://directory.example.com/business/indonesian-companies/contoh-tiga/item201",
     },
     {
       name: "Exchange listed-companies directory",
-      url: "https://example.com/en/listed-companies/TLKM",
+      url: "https://example.com/en/listed-companies/ZZAI",
     },
   ])("non-article page: $name", ({ url }) => {
     const decision = classifyNoisyUrl(url);
@@ -803,7 +809,7 @@ describe("classifyNoisyUrl: vendor and directory pages", () => {
   it.each([
     {
       name: "Press release listing with a pagination query",
-      url: "https://asean.newsroom.ibm.com/press-releases?l=50",
+      url: "https://asean.newsroom.example.com/press-releases?l=50",
     },
     { name: "Newsroom index", url: "https://example.com/newsroom" },
     {
@@ -822,7 +828,7 @@ describe("classifyNoisyUrl: vendor and directory pages", () => {
   it.each([
     {
       name: "Story under a companies section",
-      url: "https://example.com/business/companies/telkom-lands-subsea-cable",
+      url: "https://example.com/business/companies/contoh-tiga-lands-subsea-cable",
     },
     {
       name: "Headline containing the word companies",
@@ -830,11 +836,11 @@ describe("classifyNoisyUrl: vendor and directory pages", () => {
     },
     {
       name: "Story under a newsroom section",
-      url: "https://example.com/newsroom/telkom-perkuat-konektivitas-digital",
+      url: "https://example.com/newsroom/contoh-tiga-perkuat-konektivitas-digital",
     },
     {
       name: "Story under a press-releases section",
-      url: "https://example.com/press-releases/nacsa-mcmc-ibm-partnership",
+      url: "https://example.com/press-releases/okc-kemcon-sample-corp-partnership",
     },
   ])("keeps a real article: $name", ({ url }) => {
     expect(classifyNoisyUrl(url).blocked).toBe(false);
@@ -843,13 +849,15 @@ describe("classifyNoisyUrl: vendor and directory pages", () => {
 
 describe("classifyNoisyUrl: Indonesian section pages and pagination", () => {
   it("blocks a rubrik section listing", () => {
-    expect(classifyNoisyUrl("https://selular.id/rubrik/telkom").blocked).toBe(
-      true,
-    );
+    expect(
+      classifyNoisyUrl("https://seluler.example.id/rubrik/contoh-tiga").blocked,
+    ).toBe(true);
   });
 
   it("blocks a rubrik sub-section even though the path contains /news/", () => {
-    const decision = classifyNoisyUrl("https://selular.id/rubrik/news/feature");
+    const decision = classifyNoisyUrl(
+      "https://seluler.example.id/rubrik/news/feature",
+    );
 
     expect(decision.blocked).toBe(true);
     if (decision.blocked) {
@@ -859,14 +867,14 @@ describe("classifyNoisyUrl: Indonesian section pages and pagination", () => {
 
   it("blocks a broker stock-price page", () => {
     expect(
-      classifyNoisyUrl("https://ajaib.co.id/saham/aset/TLKM").blocked,
+      classifyNoisyUrl("https://ajaib.co.id/saham/aset/ZZAI").blocked,
     ).toBe(true);
   });
 
   it("blocks a paginated continuation of an article", () => {
     expect(
       classifyNoisyUrl(
-        "https://www.bloombergtechnoz.com/detail-news/115056/tlkm-diborong-asing-di-tengah-transformasi-bisnis/2",
+        "https://tekno.example.com/detail-news/115056/zzai-diborong-asing-di-tengah-transformasi-bisnis/2",
       ).blocked,
     ).toBe(true);
   });
@@ -874,19 +882,19 @@ describe("classifyNoisyUrl: Indonesian section pages and pagination", () => {
   it.each([
     {
       name: "First page of the same article",
-      url: "https://www.bloombergtechnoz.com/detail-news/115056/tlkm-diborong-asing-di-tengah-transformasi-bisnis",
+      url: "https://tekno.example.com/detail-news/115056/zzai-diborong-asing-di-tengah-transformasi-bisnis",
     },
     {
       name: "Article whose path ends in a long numeric id",
-      url: "https://investor.id/business/447241/pendaratan-kabel-nongsachangi-dorong-kemitraan",
+      url: "https://investor.example.id/business/447241/pendaratan-kabel-nongsachangi-dorong-kemitraan",
     },
     {
       name: "Article under a saham section",
-      url: "https://www.liputan6.com/saham/read/8250770/fore-bukukan-laba-bersih-semester-i-2026",
+      url: "https://liputan.example.com/saham/read/8250770/zzaf-bukukan-laba-bersih-semester-i-2026",
     },
     {
-      name: "Selular article at its dated permalink",
-      url: "https://selular.id/2026/07/telkomgroup-perkuat-gerbang-digital-lewat-kabel-laut-ncc",
+      name: "Article at its dated permalink",
+      url: "https://seluler.example.id/2026/07/contohtigagroup-perkuat-gerbang-digital-lewat-kabel-laut-baru",
     },
   ])("keeps a real article: $name", ({ url }) => {
     expect(classifyNoisyUrl(url).blocked).toBe(false);
@@ -896,7 +904,7 @@ describe("classifyNoisyUrl: Indonesian section pages and pagination", () => {
 describe("classifyNoisyUrl: recruitment listings and image galleries", () => {
   it("blocks a job listing a publisher files under its news section", () => {
     const result = classifyNoisyUrl(
-      "https://sulbar.tribunnews.com/news/81692/lowongan-kerja-muf-agustus-2026-dibuka-tersedia-300-lebih-posisi",
+      "https://sulbar.daerah.example.com/news/81692/lowongan-kerja-contoh-lima-agustus-2026-dibuka-tersedia-300-lebih-posisi",
     );
 
     expect(result.blocked).toBe(true);
@@ -905,7 +913,7 @@ describe("classifyNoisyUrl: recruitment listings and image galleries", () => {
 
   it("blocks a job listing outside a news path", () => {
     const result = classifyNoisyUrl(
-      "https://banjarmasin.tribunnews.com/kalsel/1371436/lowongan-kerja-adaro-group-penempatan-di-tanahlaut-kalsel",
+      "https://banjarmasin.daerah.example.com/kalsel/1371436/lowongan-kerja-grup-contoh-penempatan-di-tanahlaut-kalsel",
     );
 
     expect(result.blocked).toBe(true);
@@ -923,7 +931,7 @@ describe("classifyNoisyUrl: recruitment listings and image galleries", () => {
 
   it("blocks an image gallery path", () => {
     const result = classifyNoisyUrl(
-      "https://money.kompas.com/image/2026/08/06/090100626/airlangga-dorong-investasi-china",
+      "https://money.example.com/image/2026/08/06/090100626/andi-contoh-dorong-investasi-china",
     );
 
     expect(result.blocked).toBe(true);
@@ -932,7 +940,7 @@ describe("classifyNoisyUrl: recruitment listings and image galleries", () => {
 
   it("blocks a workforce-data vendor page", () => {
     const result = classifyNoisyUrl(
-      "https://www.reveliolabs.com/companies/soho-global-health/employees",
+      "https://www.reveliolabs.com/companies/contoh-global-health/employees",
     );
 
     expect(result.blocked).toBe(true);
@@ -941,7 +949,7 @@ describe("classifyNoisyUrl: recruitment listings and image galleries", () => {
 
   it("keeps a story that merely reports on hiring", () => {
     const result = classifyNoisyUrl(
-      "https://market.bisnis.com/read/20260810/192/1993592/bank-mandiri-tambah-3-000-karyawan-tahun-ini",
+      "https://market.example.net/read/20260810/192/1993592/bank-contoh-enam-tambah-3-000-karyawan-tahun-ini",
     );
 
     expect(result.blocked).toBe(false);
@@ -960,7 +968,7 @@ describe("isUnresolvableAggregatorUrl", () => {
   it("leaves a publisher article alone", () => {
     expect(
       isUnresolvableAggregatorUrl(
-        "https://keuangan.kontan.co.id/news/pembiayaan-emas-bca-syariah-melonjak-1276-hingga-juni-2026",
+        "https://keuangan.example.co.id/news/pembiayaan-emas-bcs-syariah-melonjak-1276-hingga-juni-2026",
       ),
     ).toBe(false);
   });

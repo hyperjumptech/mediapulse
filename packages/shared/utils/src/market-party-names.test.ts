@@ -15,15 +15,15 @@ const context = (
   regulators: { name: string; aliases: string[] }[] = [],
 ): MarketPartyProfile => ({ competitors, regulators });
 
-const fore = context(
+const coffeeIssuer = context(
   [
-    { name: "Kopi Kenangan", aliases: ["Kopi Kenangan"] },
-    { name: "Tomoro Coffee", aliases: ["Tomoro"] },
+    { name: "Kopi MerekDua", aliases: ["Kopi MerekDua"] },
+    { name: "MerekTiga Coffee", aliases: ["MerekTiga"] },
   ],
   [
     {
-      name: "National Agency of Drug and Food Control",
-      aliases: ["BPOM", "Badan POM"],
+      name: "Otoritas Contoh",
+      aliases: ["OKC", "Badan OKC"],
     },
   ],
 );
@@ -31,77 +31,77 @@ const fore = context(
 describe("textNamesMarketParty", () => {
   it("finds a regulator named only by its alias", () => {
     const match = textNamesMarketParty(
-      "Batas BPA Dipangkas Drastis 12 Kali Lipat, BPOM Perketat Aturan Galon Guna Ulang",
-      fore,
+      "Batas BPA Dipangkas Drastis 12 Kali Lipat, OKC Perketat Aturan Galon Guna Ulang",
+      coffeeIssuer,
     );
 
     expect(match).toStrictEqual({
       kind: "regulator",
-      name: "National Agency of Drug and Food Control",
-      surfaceForm: "BPOM",
+      name: "Otoritas Contoh",
+      surfaceForm: "OKC",
     });
   });
 
   it("finds a competitor named by its alias", () => {
     const match = textNamesMarketParty(
-      "TOMORO COFFEE Collaborates with Muhammad Aga to Launch a New Series",
-      fore,
+      "MEREKTIGA COFFEE Collaborates with Budi Sampel to Launch a New Series",
+      coffeeIssuer,
     );
 
     expect(match).toStrictEqual({
       kind: "competitor",
-      name: "Tomoro Coffee",
-      surfaceForm: "Tomoro",
+      name: "MerekTiga Coffee",
+      surfaceForm: "MerekTiga",
     });
   });
 
   it("finds a competitor by the brand token of its registered name", () => {
-    const mora = context([
-      { name: "Telkom Indonesia (Persero)", aliases: ["TLKM"] },
+    const telecomIssuer = context([
+      { name: "Contohkom Indonesia (Persero)", aliases: ["ZZAA"] },
     ]);
 
     const match = textNamesMarketParty(
-      "BATIC 2026: Telkom Pacu Transformasi di Era AI",
-      mora,
+      "Forum Digital 2026: Contohkom Pacu Transformasi di Era AI",
+      telecomIssuer,
     );
 
     expect(match).toStrictEqual({
       kind: "competitor",
-      name: "Telkom Indonesia (Persero)",
-      surfaceForm: "Telkom",
+      name: "Contohkom Indonesia (Persero)",
+      surfaceForm: "Contohkom",
     });
   });
 
   it("does not match an ordinary Indonesian word inside a company name", () => {
     const match = textNamesMarketParty(
-      "Intip Booth Pertamina di IndoEBTKE ConEx 2026, Ada Kopi Geothermal",
-      fore,
+      "Intip Booth Contoh Dua di Pameran Energi 2026, Ada Kopi Geothermal",
+      coffeeIssuer,
     );
 
     expect(match).toBeNull();
   });
 
   it("does not match a symbol-like alias as an English word", () => {
-    const aman = context([
-      { name: "Bekasi Fajar Industrial Estate", aliases: ["BEST"] },
+    const estateIssuer = context([
+      { name: "Sampel Industrial Estate", aliases: ["ZZAB"] },
     ]);
 
     const match = textNamesMarketParty(
-      "The best industrial policy for the year ahead",
-      aman,
+      "The zzab industrial policy for the year ahead",
+      estateIssuer,
     );
 
     expect(match).toBeNull();
   });
 
   it("does not match a generic token shared by many company names", () => {
-    const bmri = context([
-      { name: "Bank Negara Indonesia (Persero)", aliases: ["BBNI"] },
+    const bankIssuer = context([
+      { name: "Bank Contoh Indonesia (Persero)", aliases: ["ZZAC"] },
     ]);
 
     const match = textNamesMarketParty(
       "Industri perbankan nasional tumbuh di Indonesia",
-      bmri,
+      bankIssuer,
     );
 
     expect(match).toBeNull();
@@ -112,60 +112,62 @@ describe("textNamesMarketParty", () => {
   });
 
   it("returns null for empty text", () => {
-    expect(textNamesMarketParty("   ", fore)).toBeNull();
+    expect(textNamesMarketParty("   ", coffeeIssuer)).toBeNull();
   });
 });
 
 describe("textNamesMarketParties", () => {
   it("returns every party the text names, not only the first", () => {
     const matches = textNamesMarketParties(
-      "Kopi Kenangan dan Tomoro sama-sama menunggu aturan baru BPOM",
-      fore,
+      "Kopi MerekDua dan MerekTiga sama-sama menunggu aturan baru OKC",
+      coffeeIssuer,
     );
 
     expect(matches.map((match: MarketPartyMatch) => match.name)).toStrictEqual([
-      "Kopi Kenangan",
-      "Tomoro Coffee",
-      "National Agency of Drug and Food Control",
+      "Kopi MerekDua",
+      "MerekTiga Coffee",
+      "Otoritas Contoh",
     ]);
   });
 
   it("reports a party once however many of its spellings the text carries", () => {
-    const mapi = context([
-      { name: "Mitra Adiperkasa", aliases: ["MAPI", "Starbucks"] },
+    const retailIssuer = context([
+      { name: "Mitra Contoh Satu", aliases: ["ZZAD", "MerekSatu"] },
     ]);
 
     const matches = textNamesMarketParties(
-      "Starbucks, yang dioperasikan MAPI, membuka gerai baru",
-      mapi,
+      "MerekSatu, yang dioperasikan ZZAD, membuka gerai baru",
+      retailIssuer,
     );
 
     expect(matches).toStrictEqual([
       {
         kind: "competitor",
-        name: "Mitra Adiperkasa",
-        surfaceForm: "MAPI",
+        name: "Mitra Contoh Satu",
+        surfaceForm: "ZZAD",
       },
     ]);
   });
 
   it("returns nothing for an empty text", () => {
-    expect(textNamesMarketParties("   ", fore)).toStrictEqual([]);
+    expect(textNamesMarketParties("   ", coffeeIssuer)).toStrictEqual([]);
   });
 });
 
 describe("normalizeEntityName", () => {
   it("normalises two spellings of one company alike", () => {
-    const withLegalForm = normalizeEntityName("PT Fore Kopi Indonesia Tbk");
-    const withoutLegalForm = normalizeEntityName("Fore Kopi Indonesia");
+    const withLegalForm = normalizeEntityName(
+      "PT MerekSatu Kopi Indonesia Tbk",
+    );
+    const withoutLegalForm = normalizeEntityName("MerekSatu Kopi Indonesia");
 
-    expect(withLegalForm).toBe("fore kopi indonesia");
-    expect(withoutLegalForm).toBe("fore kopi indonesia");
+    expect(withLegalForm).toBe("mereksatu kopi indonesia");
+    expect(withoutLegalForm).toBe("mereksatu kopi indonesia");
   });
 
   it("drops case, punctuation and diacritics", () => {
-    expect(normalizeEntityName("Télkom Indonesia (Persero)")).toBe(
-      "telkom indonesia",
+    expect(normalizeEntityName("Cóntohkom Indonesia (Persero)")).toBe(
+      "contohkom indonesia",
     );
   });
 

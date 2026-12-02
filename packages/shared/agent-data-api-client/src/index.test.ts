@@ -197,14 +197,14 @@ describe("createAgentDataApiClient", () => {
     const result = await client.contentGenerationFetchEvents.create([
       {
         dataSourceId: "44444444-4444-4444-a444-444444444444",
-        tickerId: "ticker-bca",
+        tickerId: "ticker-bcs",
         reason: "description too thin",
         provider: "serper",
         status: "succeeded",
       },
       {
         dataSourceId: "55555555-5555-4555-a555-555555555555",
-        tickerId: "ticker-bca",
+        tickerId: "ticker-bcs",
         reason: "no body",
         status: "fetch_failed",
       },
@@ -216,14 +216,14 @@ describe("createAgentDataApiClient", () => {
         json: [
           {
             dataSourceId: "44444444-4444-4444-a444-444444444444",
-            tickerId: "ticker-bca",
+            tickerId: "ticker-bcs",
             reason: "description too thin",
             provider: "serper",
             status: "succeeded",
           },
           {
             dataSourceId: "55555555-5555-4555-a555-555555555555",
-            tickerId: "ticker-bca",
+            tickerId: "ticker-bcs",
             reason: "no body",
             status: "fetch_failed",
           },
@@ -351,7 +351,7 @@ describe("createAgentDataApiClient", () => {
     // Setup
     const getFn = vi.fn().mockResolvedValue({
       body: JSON.stringify({
-        error: "Unknown entityName for article entity: BCA",
+        error: "Unknown entityName for article entity: BCS",
       }),
       statusCode: 400,
     });
@@ -366,7 +366,7 @@ describe("createAgentDataApiClient", () => {
 
     // Assert
     await expect(act).rejects.toThrow(
-      'Agent data API error: 400 - {"error":"Unknown entityName for article entity: BCA"}',
+      'Agent data API error: 400 - {"error":"Unknown entityName for article entity: BCS"}',
     );
   });
 
@@ -383,8 +383,8 @@ describe("createAgentDataApiClient", () => {
             content: "Body",
             createdAt: "2026-03-19T00:00:00.000Z",
             ticker: {
-              symbol: "AGRO",
-              name: "PT Bank Raya Indonesia Tbk",
+              symbol: "ZZAC",
+              name: "PT Bank Contoh Tiga Tbk",
               sector: "Keuangan",
               industry: "Bank",
               subIndustry: "Bank",
@@ -493,8 +493,8 @@ describe("createAgentDataApiClient", () => {
       body: JSON.stringify({
         ticker: {
           id: "11111111-1111-4111-a111-111111111111",
-          symbol: "AAPL",
-          name: "Apple Inc.",
+          symbol: "ZZAD",
+          name: "Sample Corp",
           metadata: null,
           sector: "Technology",
           industry: "Consumer Electronics",
@@ -531,7 +531,7 @@ describe("createAgentDataApiClient", () => {
       activate: true,
       queries: [
         {
-          text: "AAPL latest news",
+          text: "ZZAD latest news",
           intent: "industryPulse",
           rank: 1,
         },
@@ -539,7 +539,7 @@ describe("createAgentDataApiClient", () => {
     });
 
     // Assert
-    expect(getResponse.ticker.symbol).toBe("AAPL");
+    expect(getResponse.ticker.symbol).toBe("ZZAD");
     expect(getResponse.ticker.sector).toBe("Technology");
     expect(getResponse.ticker.industry).toBe("Consumer Electronics");
     expect(postResponse.created).toBe(1);
@@ -588,7 +588,7 @@ describe("createAgentDataApiClient", () => {
       body: JSON.stringify({
         items: [
           {
-            subject: "BCA profit up 12%",
+            subject: "BCS profit up 12%",
             createdAt: "2026-04-20T12:00:00.000Z",
           },
         ],
@@ -615,7 +615,7 @@ describe("createAgentDataApiClient", () => {
       }),
     );
     expect(result.items).toHaveLength(1);
-    expect(result.items[0]?.subject).toBe("BCA profit up 12%");
+    expect(result.items[0]?.subject).toBe("BCS profit up 12%");
   });
 
   it("supports content-generation-bullets-recent GET", async () => {
@@ -626,9 +626,9 @@ describe("createAgentDataApiClient", () => {
           {
             newsletterId: "nl-1",
             sectionKey: "quickHits",
-            bulletText: "BCA profit up 12%",
+            bulletText: "BCS profit up 12%",
             dataSourceId: "ds-1",
-            url: "https://example.com/bca",
+            url: "https://example.com/bcs",
             createdAt: "2026-04-20T12:00:00.000Z",
           },
         ],
@@ -649,9 +649,9 @@ describe("createAgentDataApiClient", () => {
 
     // Assert
     expect(result.items).toHaveLength(1);
-    expect(result.items[0]?.bulletText).toBe("BCA profit up 12%");
+    expect(result.items[0]?.bulletText).toBe("BCS profit up 12%");
     expect(result.items[0]?.dataSourceId).toBe("ds-1");
-    expect(result.items[0]?.url).toBe("https://example.com/bca");
+    expect(result.items[0]?.url).toBe("https://example.com/bcs");
   });
 
   it("builds contentGenerationRuns GET with typed query", async () => {
@@ -698,12 +698,12 @@ describe("createAgentDataApiClient", () => {
 
     // Act
     await client.contentGenerationRuns.get({
-      tickerId: "ticker-bca",
+      tickerId: "ticker-bcs",
     });
 
     // Assert
     expect(getFn).toHaveBeenCalledWith(
-      `http://agent-data-api${agentDataApiPathname(AGENT_DATA_API_DEFAULT_VERSION, "contentGenerationRuns")}?tickerId=ticker-bca`,
+      `http://agent-data-api${agentDataApiPathname(AGENT_DATA_API_DEFAULT_VERSION, "contentGenerationRuns")}?tickerId=ticker-bcs`,
       expect.objectContaining({
         headers: { Authorization: "Bearer sdk-token" },
       }),
@@ -769,7 +769,7 @@ describe("createAgentDataApiClient", () => {
         id: "33333333-3333-4333-a333-333333333333",
         agentId: "content-generation",
         agentVersion: "1.0.0",
-        tickerId: "ticker-bca",
+        tickerId: "ticker-bcs",
         outcome: "success",
         stage: null,
         errorCode: null,
@@ -792,7 +792,7 @@ describe("createAgentDataApiClient", () => {
     const result = await client.contentGenerationRuns.create({
       agentId: "content-generation",
       agentVersion: "1.0.0",
-      tickerId: "ticker-bca",
+      tickerId: "ticker-bcs",
       outcome: "success",
       durationMs: 1200,
       newsletterId: null,
@@ -803,17 +803,17 @@ describe("createAgentDataApiClient", () => {
       `http://agent-data-api${agentDataApiPathname(AGENT_DATA_API_DEFAULT_VERSION, "contentGenerationRuns")}`,
       expect.objectContaining({
         json: expect.objectContaining({
-          tickerId: "ticker-bca",
+          tickerId: "ticker-bcs",
         }),
       }),
     );
-    expect(result.tickerId).toBe("ticker-bca");
+    expect(result.tickerId).toBe("ticker-bcs");
   });
 
   it("builds userRegistrationTickers GET without query string or auth header", async () => {
     const getFn = vi.fn().mockResolvedValue({
       body: JSON.stringify({
-        tickers: [{ symbol: "BBCA", name: "Bank Central Asia Tbk" }],
+        tickers: [{ symbol: "ZZAA", name: "Bank Contoh Satu Tbk" }],
       }),
       statusCode: 200,
     });
@@ -831,7 +831,7 @@ describe("createAgentDataApiClient", () => {
       }),
     );
     expect(result.tickers).toHaveLength(1);
-    expect(result.tickers[0]?.symbol).toBe("BBCA");
+    expect(result.tickers[0]?.symbol).toBe("ZZAA");
   });
 
   it("builds tickerRelevanceTerms GET and parses per-ticker terms", async () => {
@@ -840,8 +840,8 @@ describe("createAgentDataApiClient", () => {
         tickers: [
           {
             id: "11111111-1111-4111-a111-111111111111",
-            symbol: "BBCA",
-            terms: ["BBCA", "Bank Central Asia Tbk", "Keuangan"],
+            symbol: "ZZAA",
+            terms: ["ZZAA", "Bank Contoh Satu Tbk", "Keuangan"],
           },
         ],
       }),
@@ -863,8 +863,8 @@ describe("createAgentDataApiClient", () => {
     );
     expect(result.tickers).toHaveLength(1);
     expect(result.tickers[0]?.terms).toEqual([
-      "BBCA",
-      "Bank Central Asia Tbk",
+      "ZZAA",
+      "Bank Contoh Satu Tbk",
       "Keuangan",
     ]);
   });
@@ -908,15 +908,15 @@ describe("agent-data-api path helpers", () => {
     const getFn = vi.fn().mockResolvedValue({
       body: JSON.stringify({
         id: "11111111-1111-4111-a111-111111111111",
-        symbol: "BBCA",
-        name: "Bank Central Asia Tbk",
-        aliases: ["BCA"],
+        symbol: "ZZAA",
+        name: "Bank Contoh Satu Tbk",
+        aliases: ["BCS"],
         sector: "Keuangan",
         industry: "Perbankan",
         subSector: "Bank",
         subIndustry: "Bank",
         businessActivity: "Jasa Perbankan",
-        peers: [{ symbol: "BBRI", name: "Bank Rakyat Indonesia Tbk" }],
+        peers: [{ symbol: "ZZAB", name: "Bank Contoh Dua Tbk" }],
       }),
       statusCode: 200,
     });
@@ -932,8 +932,8 @@ describe("agent-data-api path helpers", () => {
     });
 
     // Assert
-    expect(result.symbol).toBe("BBCA");
-    expect(result.aliases).toEqual(["BCA"]);
+    expect(result.symbol).toBe("ZZAA");
+    expect(result.aliases).toEqual(["BCS"]);
     expect(getFn).toHaveBeenCalledWith(
       `http://agent-data-api${agentDataApiPathname(AGENT_DATA_API_DEFAULT_VERSION, "ticker")}?tickerId=11111111-1111-4111-a111-111111111111`,
       expect.anything(),
