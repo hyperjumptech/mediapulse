@@ -73,13 +73,13 @@ describe("getTickerForAgent", () => {
   it("fills aliases and the Indonesian classification from the profile", async () => {
     const { db } = dbReturning({
       id: TICKER_ID,
-      symbol: "AGRO",
-      name: "PT Bank Raya Indonesia Tbk",
+      symbol: "ZZAA",
+      name: "PT Contoh Satu Tbk",
     });
     const profileSource = createInMemoryTickerProfileSource(
       new Map([
         [
-          "AGRO",
+          "ZZAA",
           {
             ...blankProfile,
             businessOperation: "Perbankan digital",
@@ -96,7 +96,7 @@ describe("getTickerForAgent", () => {
             subSectorIndonesian: "Bank",
             industryIndonesian: "Bank",
             subIndustryIndonesian: "",
-            aliases: ["BRI Agro", "Bank Agroniaga", " bri agro ", ""],
+            aliases: ["CS Digital", "Bank Contoh Satu", " cs digital ", ""],
           },
         ],
       ]),
@@ -106,9 +106,9 @@ describe("getTickerForAgent", () => {
 
     expect(result).toEqual({
       id: TICKER_ID,
-      symbol: "AGRO",
-      name: "PT Bank Raya Indonesia Tbk",
-      aliases: ["BRI Agro", "Bank Agroniaga"],
+      symbol: "ZZAA",
+      name: "PT Contoh Satu Tbk",
+      aliases: ["CS Digital", "Bank Contoh Satu"],
       sector: "Keuangan",
       industry: "Bank",
       subSector: "Bank",

@@ -70,33 +70,31 @@ describe("upsertPublishersSeen", () => {
     const db = makeDb([]);
     const result = await upsertPublishersSeen(
       [
-        { domain: "kontan.co.id", displayName: "Kontan" },
-        { domain: "bisnis.com", displayName: "Bisnis" },
+        { domain: "example.co.id", displayName: "Example" },
+        { domain: "example.id", displayName: "Sampel" },
       ],
       { publisher: db.delegate, now: new Date("2026-09-09T00:00:00.000Z") },
     );
 
     expect(result.createdCount).toBe(2);
-    expect(db.store.get("kontan.co.id")?.nameSource).toBe("derived");
+    expect(db.store.get("example.co.id")?.nameSource).toBe("derived");
   });
 
   it("never overwrites the display name of an existing row", async () => {
     const db = makeDb([
       {
-        domain: "thejakartapost.com",
-        displayName: "The Jakarta Post",
+        domain: "example.com",
+        displayName: "The Example Post",
         nameSource: "manual",
       },
     ]);
     const result = await upsertPublishersSeen(
-      [{ domain: "thejakartapost.com", displayName: "Thejakartapost" }],
+      [{ domain: "example.com", displayName: "Examplepost" }],
       { publisher: db.delegate },
     );
 
     expect(result.createdCount).toBe(0);
-    expect(db.store.get("thejakartapost.com")?.displayName).toBe(
-      "The Jakarta Post",
-    );
+    expect(db.store.get("example.com")?.displayName).toBe("The Example Post");
     expect(db.publisher.update).not.toHaveBeenCalled();
   });
 
@@ -104,8 +102,8 @@ describe("upsertPublishersSeen", () => {
     const db = makeDb([]);
     const result = await upsertPublishersSeen(
       [
-        { domain: "bisnis.com", displayName: "Bisnis" },
-        { domain: "bisnis.com", displayName: "Bisnis" },
+        { domain: "example.id", displayName: "Sampel" },
+        { domain: "example.id", displayName: "Sampel" },
       ],
       { publisher: db.delegate },
     );
@@ -142,16 +140,16 @@ describe("recordPublisherNames", () => {
   it("writes a better-sourced name over a derived one", async () => {
     const db = makeDb([
       {
-        domain: "bloombergtechnoz.com",
-        displayName: "Bloombergtechnoz",
+        domain: "example.net",
+        displayName: "Examplenet",
         nameSource: "derived",
       },
     ]);
     const result = await recordPublisherNames(
       [
         {
-          domain: "bloombergtechnoz.com",
-          displayName: "Bloomberg Technoz",
+          domain: "example.net",
+          displayName: "Example Net",
           nameSource: "llm",
         },
       ],
@@ -159,24 +157,22 @@ describe("recordPublisherNames", () => {
     );
 
     expect(result).toEqual({ updatedCount: 1, skippedCount: 0 });
-    expect(db.store.get("bloombergtechnoz.com")?.displayName).toBe(
-      "Bloomberg Technoz",
-    );
+    expect(db.store.get("example.net")?.displayName).toBe("Example Net");
   });
 
   it("leaves a manual name alone when site metadata disagrees", async () => {
     const db = makeDb([
       {
-        domain: "antaranews.com",
-        displayName: "Antara",
+        domain: "example.org",
+        displayName: "Kabar",
         nameSource: "manual",
       },
     ]);
     const result = await recordPublisherNames(
       [
         {
-          domain: "antaranews.com",
-          displayName: "ANTARA News Agency Portal",
+          domain: "example.org",
+          displayName: "KABAR News Agency Portal",
           nameSource: "site_metadata",
         },
       ],
@@ -184,22 +180,22 @@ describe("recordPublisherNames", () => {
     );
 
     expect(result).toEqual({ updatedCount: 0, skippedCount: 1 });
-    expect(db.store.get("antaranews.com")?.displayName).toBe("Antara");
+    expect(db.store.get("example.org")?.displayName).toBe("Kabar");
   });
 
   it("lets a source refresh its own earlier name", async () => {
     const db = makeDb([
       {
-        domain: "detik.com",
-        displayName: "Detik",
+        domain: "media.example.com",
+        displayName: "Media",
         nameSource: "site_metadata",
       },
     ]);
     const result = await recordPublisherNames(
       [
         {
-          domain: "detik.com",
-          displayName: "detikcom",
+          domain: "media.example.com",
+          displayName: "mediacom",
           nameSource: "site_metadata",
         },
       ],
@@ -207,7 +203,7 @@ describe("recordPublisherNames", () => {
     );
 
     expect(result.updatedCount).toBe(1);
-    expect(db.store.get("detik.com")?.displayName).toBe("detikcom");
+    expect(db.store.get("media.example.com")?.displayName).toBe("mediacom");
   });
 
   it("skips a domain that has no reference row", async () => {

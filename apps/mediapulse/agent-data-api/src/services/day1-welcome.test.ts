@@ -11,10 +11,10 @@ import { createInMemoryTickerProfileSource } from "./ticker-profile/ticker-profi
 const NOW = new Date("2026-10-14T00:00:00.000Z");
 
 const profile = {
-  companyOverview: "Telkom runs Indonesia's largest network.",
+  companyOverview: "Contoh Satu runs Indonesia's largest network.",
   businessOperation: "Fixed, mobile and data center services.",
   companyOverviewIndonesian:
-    "Telkom mengoperasikan jaringan terbesar di Indonesia.",
+    "Contoh Satu mengoperasikan jaringan terbesar di Indonesia.",
   businessOperationIndonesian: "Layanan telepon tetap, seluler dan pusat data.",
   names: [],
   brands: [],
@@ -32,11 +32,11 @@ const profile = {
   subIndustryIndonesian: "Operator Jaringan Tetap dan Seluler",
   aliases: [],
   competitors: [
-    { name: "Indosat", aliases: ["ISAT"] },
-    { name: " XL Axiata ", aliases: [] },
+    { name: "Contoh Dua", aliases: ["ZZAB"] },
+    { name: " Contoh Tiga ", aliases: [] },
     { aliases: ["missing name"] },
   ],
-  regulators: [{ name: "Komdigi", aliases: [] }],
+  regulators: [{ name: "Kemcon", aliases: [] }],
 };
 
 const dispatchRow = (overrides: Record<string, unknown> = {}) => ({
@@ -51,12 +51,12 @@ const dispatchRow = (overrides: Record<string, unknown> = {}) => ({
     registrationConfirmedAt: new Date("2026-10-13T00:00:00.000Z"),
     user: { email: "reader@example.com", enabled: true },
   },
-  ticker: { symbol: "TLKM", name: "Telkom Indonesia" },
+  ticker: { symbol: "ZZAA", name: "Contoh Satu" },
   ...overrides,
 });
 
-const telkomProfiles = () =>
-  vi.fn(createInMemoryTickerProfileSource(new Map([["TLKM", profile]])));
+const issuerProfiles = () =>
+  vi.fn(createInMemoryTickerProfileSource(new Map([["ZZAA", profile]])));
 
 const createDb = (dispatch: unknown) => {
   const findUnique = vi.fn().mockResolvedValue(dispatch);
@@ -90,7 +90,7 @@ describe("getDay1Welcome", () => {
 
   it("builds an English welcome from the profile", async () => {
     const { db, findMany } = createDb(dispatchRow());
-    const profileSource = telkomProfiles();
+    const profileSource = issuerProfiles();
 
     const { welcome } = await getDay1Welcome(
       db,
@@ -106,17 +106,17 @@ describe("getDay1Welcome", () => {
       language: "en",
       sentAt: null,
       recipient: { email: "reader@example.com" },
-      tickerSymbol: "TLKM",
-      companyName: "Telkom Indonesia",
-      overview: "Telkom runs Indonesia's largest network.",
+      tickerSymbol: "ZZAA",
+      companyName: "Contoh Satu",
+      overview: "Contoh Satu runs Indonesia's largest network.",
       businessOperation: "Fixed, mobile and data center services.",
       classification: [
         "Infrastructures",
         "Telecommunication",
         "Integrated Telecom",
       ],
-      competitors: ["Indosat", "XL Axiata"],
-      regulators: ["Komdigi"],
+      competitors: ["Contoh Dua", "Contoh Tiga"],
+      regulators: ["Kemcon"],
       recentStories: [],
     });
     expect(findMany).toHaveBeenCalledWith(
@@ -124,7 +124,7 @@ describe("getDay1Welcome", () => {
         where: expect.objectContaining({ tickerId: "ticker-1" }),
       }),
     );
-    expect(profileSource).toHaveBeenCalledWith(["TLKM"]);
+    expect(profileSource).toHaveBeenCalledWith(["ZZAA"]);
   });
 
   it("uses the Indonesian classification, overview and business operation for an Indonesian reader", async () => {
@@ -134,12 +134,12 @@ describe("getDay1Welcome", () => {
       db,
       { dispatchId: "11111111-1111-4111-8111-111111111111" },
       NOW,
-      telkomProfiles(),
+      issuerProfiles(),
     );
 
     expect(welcome).toMatchObject({
       language: "id",
-      overview: "Telkom mengoperasikan jaringan terbesar di Indonesia.",
+      overview: "Contoh Satu mengoperasikan jaringan terbesar di Indonesia.",
       businessOperation: "Layanan telepon tetap, seluler dan pusat data.",
       classification: [
         "Infrastruktur",
@@ -160,7 +160,7 @@ describe("getDay1Welcome", () => {
     );
 
     expect(welcome).toMatchObject({
-      companyName: "Telkom Indonesia",
+      companyName: "Contoh Satu",
       overview: null,
       classification: [],
       competitors: [],
@@ -177,7 +177,7 @@ describe("getDay1Welcome", () => {
       db,
       { dispatchId: "11111111-1111-4111-8111-111111111111" },
       NOW,
-      telkomProfiles(),
+      issuerProfiles(),
     );
 
     expect(welcome?.sentAt).toBe("2026-10-13T09:00:00.000Z");
@@ -205,7 +205,7 @@ describe("getDay1Welcome", () => {
       db,
       { dispatchId: "11111111-1111-4111-8111-111111111111" },
       NOW,
-      telkomProfiles(),
+      issuerProfiles(),
     );
 
     expect(welcome?.recipient).toBeNull();
@@ -217,7 +217,7 @@ describe("getDay1Welcome", () => {
     ["a skipped dispatch", dispatchRow({ kind: "none" })],
   ])("returns no welcome for %s", async (_label, dispatch) => {
     const { db, findMany } = createDb(dispatch);
-    const profileSource = telkomProfiles();
+    const profileSource = issuerProfiles();
 
     const result = await getDay1Welcome(
       db,

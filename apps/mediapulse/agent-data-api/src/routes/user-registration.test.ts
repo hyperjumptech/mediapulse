@@ -45,7 +45,7 @@ describe("user-registration unsubscribe route handlers", () => {
   it("returns JSON for GET unsubscribe lookups", async () => {
     vi.mocked(processUnsubscribe).mockResolvedValue({
       status: "already_unsubscribed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
     });
     const app = new Hono();
     app.get("/unsubscribe", getUserRegistrationUnsubscribeHandler);
@@ -57,7 +57,7 @@ describe("user-registration unsubscribe route handlers", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       status: "already_unsubscribed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
     });
     expect(processUnsubscribe).toHaveBeenCalledWith({
       token: "test-token",
@@ -69,7 +69,7 @@ describe("user-registration unsubscribe route handlers", () => {
   it("returns JSON for POST one-click unsubscribe", async () => {
     vi.mocked(processUnsubscribe).mockResolvedValue({
       status: "unsubscribed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
     });
     const app = new Hono();
     app.post("/unsubscribe", postUserRegistrationUnsubscribeHandler);
@@ -83,7 +83,7 @@ describe("user-registration unsubscribe route handlers", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       status: "unsubscribed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
     });
     expect(processUnsubscribe).toHaveBeenCalledWith({
       token: "test-token",
@@ -107,7 +107,7 @@ describe("user-registration unsubscribe route handlers", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         email: "alice@example.com",
-        tickerSymbol: "BBCA",
+        tickerSymbol: "ZZAA",
         name: "Alice",
         language: "en",
       }),
@@ -125,7 +125,7 @@ describe("user-registration unsubscribe route handlers", () => {
   it("returns JSON for GET confirm subscription", async () => {
     vi.mocked(processConfirmSubscription).mockResolvedValue({
       status: "confirmed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
       email: "alice@example.com",
     });
     const app = new Hono();
@@ -141,7 +141,7 @@ describe("user-registration unsubscribe route handlers", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       status: "confirmed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
       email: "alice@example.com",
     });
     expect(processConfirmSubscription).toHaveBeenCalledWith({

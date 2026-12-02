@@ -39,7 +39,7 @@ const deferred = <Value>() => {
 };
 
 const snapshot = (overview: string) =>
-  new Map([["MAPB", profileWithOverview(overview)]]);
+  new Map([["ZZAA", profileWithOverview(overview)]]);
 
 describe("createTickerProfileCache", () => {
   it("shares one load between callers while the cache is cold", async () => {
@@ -47,12 +47,12 @@ describe("createTickerProfileCache", () => {
     const load = vi.fn(() => pending.promise);
     const cache = createTickerProfileCache({ load, ttlMs: 1000, now: () => 0 });
 
-    const first = cache.source(["MAPB"]);
-    const second = cache.source(["mapb"]);
+    const first = cache.source(["ZZAA"]);
+    const second = cache.source(["zzaa"]);
     pending.resolve(snapshot("first"));
 
-    expect((await first).get("MAPB")?.companyOverview).toBe("first");
-    expect((await second).get("mapb")?.companyOverview).toBe("first");
+    expect((await first).get("ZZAA")?.companyOverview).toBe("first");
+    expect((await second).get("zzaa")?.companyOverview).toBe("first");
     expect(load).toHaveBeenCalledTimes(1);
   });
 
@@ -65,9 +65,9 @@ describe("createTickerProfileCache", () => {
       now: () => currentTime,
     });
 
-    await cache.source(["MAPB"]);
+    await cache.source(["ZZAA"]);
     currentTime = 999;
-    await cache.source(["MAPB"]);
+    await cache.source(["ZZAA"]);
 
     expect(load).toHaveBeenCalledTimes(1);
   });
@@ -84,19 +84,19 @@ describe("createTickerProfileCache", () => {
       ttlMs: 1000,
       now: () => currentTime,
     });
-    await cache.source(["MAPB"]);
+    await cache.source(["ZZAA"]);
     currentTime = 1500;
 
-    const duringRefresh = await cache.source(["MAPB"]);
-    const alsoDuringRefresh = await cache.source(["MAPB"]);
+    const duringRefresh = await cache.source(["ZZAA"]);
+    const alsoDuringRefresh = await cache.source(["ZZAA"]);
     refreshed.resolve(snapshot("second"));
     await refreshed.promise;
     await Promise.resolve();
-    const afterRefresh = await cache.source(["MAPB"]);
+    const afterRefresh = await cache.source(["ZZAA"]);
 
-    expect(duringRefresh.get("MAPB")?.companyOverview).toBe("first");
-    expect(alsoDuringRefresh.get("MAPB")?.companyOverview).toBe("first");
-    expect(afterRefresh.get("MAPB")?.companyOverview).toBe("second");
+    expect(duringRefresh.get("ZZAA")?.companyOverview).toBe("first");
+    expect(alsoDuringRefresh.get("ZZAA")?.companyOverview).toBe("first");
+    expect(afterRefresh.get("ZZAA")?.companyOverview).toBe("second");
     expect(load).toHaveBeenCalledTimes(2);
   });
 
@@ -115,19 +115,19 @@ describe("createTickerProfileCache", () => {
       now: () => currentTime,
       onRefreshError,
     });
-    await cache.source(["MAPB"]);
+    await cache.source(["ZZAA"]);
     currentTime = 2000;
 
-    const whileFailing = await cache.source(["MAPB"]);
+    const whileFailing = await cache.source(["ZZAA"]);
     await vi.waitFor(() => expect(onRefreshError).toHaveBeenCalledTimes(1));
     currentTime = 3000;
-    const insideCooldown = await cache.source(["MAPB"]);
+    const insideCooldown = await cache.source(["ZZAA"]);
     currentTime = 40_000;
-    await cache.source(["MAPB"]);
+    await cache.source(["ZZAA"]);
     await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(3));
 
-    expect(whileFailing.get("MAPB")?.companyOverview).toBe("first");
-    expect(insideCooldown.get("MAPB")?.companyOverview).toBe("first");
+    expect(whileFailing.get("ZZAA")?.companyOverview).toBe("first");
+    expect(insideCooldown.get("ZZAA")?.companyOverview).toBe("first");
     expect(onRefreshError.mock.calls[0]?.[0]).toMatchObject({
       snapshotAgeMs: 2000,
     });
@@ -146,14 +146,14 @@ describe("createTickerProfileCache", () => {
       now: () => currentTime,
     });
 
-    await expect(cache.source(["MAPB"])).rejects.toThrow("Organon is down");
+    await expect(cache.source(["ZZAA"])).rejects.toThrow("Organon is down");
     currentTime = 10_000;
-    await expect(cache.source(["MAPB"])).rejects.toThrow("Organon is down");
+    await expect(cache.source(["ZZAA"])).rejects.toThrow("Organon is down");
     currentTime = 31_000;
-    const recovered = await cache.source(["MAPB"]);
+    const recovered = await cache.source(["ZZAA"]);
 
     expect(load).toHaveBeenCalledTimes(2);
-    expect(recovered.get("MAPB")?.companyOverview).toBe("recovered");
+    expect(recovered.get("ZZAA")?.companyOverview).toBe("recovered");
   });
 
   it("warms the cache and reports how many tickers it loaded", async () => {
@@ -167,7 +167,7 @@ describe("createTickerProfileCache", () => {
     });
 
     await cache.warm();
-    await cache.source(["MAPB"]);
+    await cache.source(["ZZAA"]);
 
     expect(load).toHaveBeenCalledTimes(1);
     expect(onLoaded).toHaveBeenCalledWith({ tickerCount: 1, durationMs: 0 });

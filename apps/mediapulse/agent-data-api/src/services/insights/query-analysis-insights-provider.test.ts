@@ -31,18 +31,18 @@ const baseSnapshot = {
   },
   queryAttribution: [
     {
-      text: "AAPL earnings",
+      text: "ZZAA earnings",
       source: "llm",
       intent: "industryPulse",
       persona: "value-investor",
     },
     {
-      text: "AAPL fundamentals",
+      text: "ZZAA fundamentals",
       source: "deterministic",
       intent: "dealsAndMovements",
     },
     {
-      text: "AAPL sentiment",
+      text: "ZZAA sentiment",
       source: "llm",
       intent: "regulatoryPolicyWatch",
       persona: "trader",
@@ -109,7 +109,7 @@ describe("createQueryAnalysisInsightsProvider", () => {
   it("produces a payload that validates against insightsPayloadSchema", async () => {
     const sets = makeSets(3);
     const queries = makeQueries(sets.map((s) => s.id));
-    const yields = makeYieldRows(["AAPL earnings", "AAPL fundamentals"]);
+    const yields = makeYieldRows(["ZZAA earnings", "ZZAA fundamentals"]);
 
     const provider = createQueryAnalysisInsightsProvider(
       makeDeps(sets, queries, yields),
@@ -170,7 +170,7 @@ describe("createQueryAnalysisInsightsProvider", () => {
     const snapshotNoPersona = {
       ...baseSnapshot,
       queryAttribution: [
-        { text: "AAPL earnings", source: "llm", intent: "industryPulse" },
+        { text: "ZZAA earnings", source: "llm", intent: "industryPulse" },
       ],
     };
     const sets = [

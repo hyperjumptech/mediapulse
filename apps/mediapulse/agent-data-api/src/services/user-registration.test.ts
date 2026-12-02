@@ -19,8 +19,8 @@ vi.mock("@mediapulse/database", () => ({
 
 const TICKER = {
   id: "ticker-uuid-1",
-  symbol: "BBCA",
-  name: "Bank BCA",
+  symbol: "ZZAA",
+  name: "Contoh Satu",
   createdAt: new Date(),
   updatedAt: new Date(),
 };
@@ -61,9 +61,9 @@ describe("processRegistration", () => {
   });
 
   it.each([
-    ["lowercase", "bbca"],
-    ["mixed-case", "BbCa"],
-    ["surrounding whitespace", " BBCA "],
+    ["lowercase", "zzaa"],
+    ["mixed-case", "ZzAa"],
+    ["surrounding whitespace", " ZZAA "],
   ])("normalizes %s symbol before lookup", async (_label, symbol) => {
     const { prisma } = await import("@mediapulse/database");
     vi.mocked(prisma.ticker.findUnique).mockResolvedValue(null);
@@ -75,7 +75,7 @@ describe("processRegistration", () => {
     });
 
     expect(prisma.ticker.findUnique).toHaveBeenCalledWith({
-      where: { symbol: "BBCA" },
+      where: { symbol: "ZZAA" },
     });
   });
 
@@ -114,7 +114,7 @@ describe("processRegistration", () => {
     const { processRegistration } = await import("./user-registration.js");
     const result = await processRegistration({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       name: "alice",
     });
 
@@ -150,7 +150,7 @@ describe("processRegistration", () => {
     const { processRegistration } = await import("./user-registration.js");
     await processRegistration({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
     });
 
     expect(prisma.userTicker.findUnique).toHaveBeenCalledWith({
@@ -182,7 +182,7 @@ describe("processRegistration", () => {
     const { processRegistration } = await import("./user-registration.js");
     const result = await processRegistration({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       name: "alice",
       language: "id",
     });
@@ -225,7 +225,7 @@ describe("processRegistration", () => {
     const { processRegistration } = await import("./user-registration.js");
     const result = await processRegistration({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
     });
 
     expect(result).toEqual({
@@ -260,7 +260,7 @@ describe("processRegistration", () => {
     const { processRegistration } = await import("./user-registration.js");
     const result = await processRegistration({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
     });
 
     expect(result).toEqual({
@@ -293,7 +293,7 @@ describe("processRegistration", () => {
     const { processRegistration } = await import("./user-registration.js");
     const result = await processRegistration({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
     });
 
     expect(result).toEqual({
@@ -363,7 +363,7 @@ describe("processRegistration with immediate confirmation", () => {
     const { processRegistration } = await import("./user-registration.js");
     const result = await processRegistration({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       confirmed: true,
     });
 
@@ -396,7 +396,7 @@ describe("processRegistration with immediate confirmation", () => {
     const { processRegistration } = await import("./user-registration.js");
     await processRegistration({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       confirmed: true,
     });
 
@@ -431,7 +431,7 @@ describe("processWebSignup", () => {
     const { processWebSignup } = await import("./user-registration.js");
     const result = await processWebSignup({
       email: "alice@example.com",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       name: "Alice",
       language: "en",
     });
@@ -470,13 +470,13 @@ describe("processConfirmSubscription", () => {
     const { createRegistrationConfirmToken } = await import("@workspace/utils");
     const token = createRegistrationConfirmToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const { prisma } = await import("@mediapulse/database");
     vi.mocked(prisma.userTicker.findUnique).mockResolvedValue({
       ...makeUserTicker(),
-      ticker: { symbol: "BBCA" },
+      ticker: { symbol: "ZZAA" },
     } as never);
 
     const { processConfirmSubscription } =
@@ -485,7 +485,7 @@ describe("processConfirmSubscription", () => {
 
     expect(result).toEqual({
       status: "already_confirmed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
     });
     expect(prisma.userTicker.update).not.toHaveBeenCalled();
   });
@@ -494,13 +494,13 @@ describe("processConfirmSubscription", () => {
     const { createRegistrationConfirmToken } = await import("@workspace/utils");
     const token = createRegistrationConfirmToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const { prisma } = await import("@mediapulse/database");
     vi.mocked(prisma.userTicker.findUnique).mockResolvedValue({
       ...makeUserTicker({ registrationConfirmedAt: null }),
-      ticker: { symbol: "BBCA" },
+      ticker: { symbol: "ZZAA" },
       user: { email: "alice@example.com" },
     } as never);
     vi.mocked(prisma.userTicker.update).mockResolvedValue(
@@ -513,7 +513,7 @@ describe("processConfirmSubscription", () => {
 
     expect(result).toEqual({
       status: "confirmed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
       email: "alice@example.com",
     });
     expect(prisma.userTicker.update).toHaveBeenCalledWith({
@@ -555,7 +555,7 @@ describe("subscription activation", () => {
     const onSubscriptionActivated = vi.fn();
     const { processRegistration } = await import("./user-registration.js");
     await processRegistration(
-      { email: USER.email, tickerSymbol: "BBCA", confirmed },
+      { email: USER.email, tickerSymbol: "ZZAA", confirmed },
       { onSubscriptionActivated },
     );
 
@@ -644,14 +644,14 @@ describe("subscription activation", () => {
     const secret = "activation-secret";
     const token = createRegistrationConfirmToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret,
     });
     const { prisma } = await import("@mediapulse/database");
     vi.mocked(prisma.userTicker.findUnique)
       .mockResolvedValueOnce({
         ...makeUserTicker({ registrationConfirmedAt: null }),
-        ticker: { symbol: "BBCA" },
+        ticker: { symbol: "ZZAA" },
         user: { email: "alice@example.com" },
       } as never)
       .mockResolvedValueOnce(
@@ -702,7 +702,7 @@ describe("processUnsubscribe", () => {
     const { createUnsubscribeToken } = await import("@workspace/utils");
     const token = createUnsubscribeToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const { prisma } = await import("@mediapulse/database");
@@ -715,14 +715,14 @@ describe("processUnsubscribe", () => {
       method: "link",
     });
 
-    expect(result).toEqual({ status: "not_found", displaySymbol: "BBCA" });
+    expect(result).toEqual({ status: "not_found", displaySymbol: "ZZAA" });
   });
 
   it("returns already_unsubscribed for idempotent retries", async () => {
     const { createUnsubscribeToken } = await import("@workspace/utils");
     const token = createUnsubscribeToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const { prisma } = await import("@mediapulse/database");
@@ -731,7 +731,7 @@ describe("processUnsubscribe", () => {
         enabled: false,
       }),
       unsubscribedAt: new Date(),
-      ticker: { symbol: "BBCA" },
+      ticker: { symbol: "ZZAA" },
     } as unknown as Awaited<ReturnType<typeof prisma.userTicker.findUnique>>);
 
     const { processUnsubscribe } = await import("./user-registration.js");
@@ -743,7 +743,7 @@ describe("processUnsubscribe", () => {
 
     expect(result).toEqual({
       status: "already_unsubscribed",
-      displaySymbol: "BBCA",
+      displaySymbol: "ZZAA",
     });
     expect(prisma.userTicker.update).not.toHaveBeenCalled();
   });
@@ -752,7 +752,7 @@ describe("processUnsubscribe", () => {
     const { createUnsubscribeToken } = await import("@workspace/utils");
     const token = createUnsubscribeToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const { prisma } = await import("@mediapulse/database");
@@ -761,7 +761,7 @@ describe("processUnsubscribe", () => {
         enabled: true,
       }),
       unsubscribedAt: null,
-      ticker: { symbol: "BBCA" },
+      ticker: { symbol: "ZZAA" },
     } as unknown as Awaited<ReturnType<typeof prisma.userTicker.findUnique>>);
     vi.mocked(prisma.userTicker.update).mockResolvedValue(
       makeUserTicker({ enabled: false }) as unknown as Awaited<
@@ -776,7 +776,7 @@ describe("processUnsubscribe", () => {
       method: "one_click",
     });
 
-    expect(result).toEqual({ status: "unsubscribed", displaySymbol: "BBCA" });
+    expect(result).toEqual({ status: "unsubscribed", displaySymbol: "ZZAA" });
     expect(prisma.userTicker.update).toHaveBeenCalledWith({
       where: { id: "11111111-1111-4111-a111-111111111111" },
       data: {

@@ -14,8 +14,8 @@ import { listTickersForUserRegistration } from "./user-registration-tickers.js";
 describe("listTickersForUserRegistration", () => {
   it("returns mapped tickers ordered by delegate results", async () => {
     const findMany = vi.fn().mockResolvedValue([
-      { symbol: "BBCA", name: "Bank Central Asia Tbk" },
-      { symbol: "TLKM", name: "Telkom Indonesia Tbk" },
+      { symbol: "ZZAA", name: "Contoh Satu Tbk" },
+      { symbol: "ZZAB", name: "Contoh Dua Tbk" },
     ]);
 
     const result = await listTickersForUserRegistration({
@@ -29,8 +29,8 @@ describe("listTickersForUserRegistration", () => {
       }),
     );
     expect(result.tickers).toEqual([
-      { symbol: "BBCA", name: "Bank Central Asia Tbk" },
-      { symbol: "TLKM", name: "Telkom Indonesia Tbk" },
+      { symbol: "ZZAA", name: "Contoh Satu Tbk" },
+      { symbol: "ZZAB", name: "Contoh Dua Tbk" },
     ]);
   });
 

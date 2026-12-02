@@ -56,7 +56,7 @@ describe("createNewsletterSections", () => {
         sections: [
           {
             sectionKey: "industryPulse",
-            heading: "Telkom Leads",
+            heading: "Contoh Satu Leads",
             summary: "Sector recap.",
             position: 0,
             items: [],
@@ -70,7 +70,7 @@ describe("createNewsletterSections", () => {
               {
                 title: "Rp22T Dividend",
                 points: ["Record payout."],
-                url: "https://reuters.com/d",
+                url: "https://media.example.com/d",
                 dataSourceId: DS_ONE,
                 position: 0,
               },
@@ -94,7 +94,7 @@ describe("createNewsletterSections", () => {
             {
               title: "Rp22T Dividend",
               points: ["Record payout."],
-              url: "https://reuters.com/d",
+              url: "https://media.example.com/d",
               dataSourceId: DS_ONE,
               position: 0,
             },

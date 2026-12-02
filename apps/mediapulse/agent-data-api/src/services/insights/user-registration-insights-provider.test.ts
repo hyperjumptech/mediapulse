@@ -30,18 +30,18 @@ function makeTicker(
 ) {
   return {
     id,
-    tickerId: overrides.tickerId ?? "ticker-aapl",
+    tickerId: overrides.tickerId ?? "ticker-zzaa",
     userId: overrides.userId ?? "user-1",
     enabled: overrides.enabled ?? true,
     createdAt: overrides.createdAt ?? makeDate(windowStart, 3600 * 1000),
     registrationConfirmedAt: overrides.registrationConfirmedAt ?? null,
     unsubscribedAt: overrides.unsubscribedAt ?? null,
     unsubscribeMethod: overrides.unsubscribeMethod ?? null,
-    ticker: { symbol: overrides.symbol ?? "AAPL" },
+    ticker: { symbol: overrides.symbol ?? "ZZAA" },
   };
 }
 
-function makeConfirmedActive(id: string, symbol = "AAPL") {
+function makeConfirmedActive(id: string, symbol = "ZZAA") {
   return makeTicker(id, {
     registrationConfirmedAt: makeDate(windowStart, 3600 * 1000 * 2),
     enabled: true,

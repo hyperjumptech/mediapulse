@@ -65,9 +65,9 @@ function makeDataSource(overrides?: {
 }) {
   return {
     tickerId: overrides?.tickerId ?? "ticker-1",
-    url: overrides?.url ?? "https://reuters.com/article-1",
+    url: overrides?.url ?? "https://media.example.com/article-1",
     createdAt: overrides?.createdAt ?? new Date("2026-06-07T08:00:00.000Z"),
-    ticker: overrides?.ticker ?? { symbol: "AAPL" },
+    ticker: overrides?.ticker ?? { symbol: "ZZAA" },
   };
 }
 

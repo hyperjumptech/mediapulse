@@ -106,8 +106,8 @@ describe("loadAnalysisContext — data-collection daily baseline", () => {
         createdAt: new Date("2026-01-01T00:00:00Z"),
         tickerId: TICKER_ID,
         ticker: {
-          symbol: "AGRO",
-          name: "PT Bank Raya Indonesia Tbk",
+          symbol: "ZZAA",
+          name: "PT Contoh Satu Tbk",
         },
       },
     ];
@@ -144,8 +144,8 @@ describe("loadAnalysisContext — data-collection daily baseline", () => {
         createdAt: new Date("2026-01-01T00:00:00Z"),
         tickerId: TICKER_ID,
         ticker: {
-          symbol: "TLKM",
-          name: "PT Telkom Indonesia (Persero) Tbk",
+          symbol: "ZZAB",
+          name: "PT Contoh Dua (Persero) Tbk",
         },
       },
     ];
@@ -155,13 +155,13 @@ describe("loadAnalysisContext — data-collection daily baseline", () => {
       createInMemoryTickerProfileSource(
         new Map([
           [
-            "TLKM",
+            "ZZAB",
             {
               ...blankProfile,
-              aliases: ["TLKM", "Telkomsel", "IndiHome", "Telkomsel"],
+              aliases: ["ZZAB", "MerekSatu", "MerekDua", "MerekSatu"],
               competitors: [
-                { name: "Indosat", aliases: ["ISAT"] },
-                { name: "XLSMART Telecom Sejahtera", aliases: ["XLSmart"] },
+                { name: "Contoh Tiga", aliases: ["ZZAC"] },
+                { name: "Contoh Empat Sejahtera", aliases: ["MerekTiga"] },
               ],
             },
           ],
@@ -176,11 +176,11 @@ describe("loadAnalysisContext — data-collection daily baseline", () => {
     const ticker = result.dataSources[0]?.ticker;
 
     expect(profileSource).toHaveBeenCalledTimes(1);
-    expect(profileSource).toHaveBeenCalledWith(["TLKM"]);
-    expect(ticker?.aliases).toEqual(["Telkomsel", "IndiHome"]);
+    expect(profileSource).toHaveBeenCalledWith(["ZZAB"]);
+    expect(ticker?.aliases).toEqual(["MerekSatu", "MerekDua"]);
     expect(ticker?.competitors).toEqual([
-      { name: "Indosat", aliases: ["ISAT"] },
-      { name: "XLSMART Telecom Sejahtera", aliases: ["XLSmart"] },
+      { name: "Contoh Tiga", aliases: ["ZZAC"] },
+      { name: "Contoh Empat Sejahtera", aliases: ["MerekTiga"] },
     ]);
   });
 
@@ -195,8 +195,8 @@ describe("loadAnalysisContext — data-collection daily baseline", () => {
         createdAt: new Date("2026-01-01T00:00:00Z"),
         tickerId: TICKER_ID,
         ticker: {
-          symbol: "AGRO",
-          name: "PT Bank Raya Indonesia Tbk",
+          symbol: "ZZAA",
+          name: "PT Contoh Satu Tbk",
         },
       },
     ];
@@ -235,13 +235,13 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       findMany: vi.fn().mockResolvedValue([
         {
           id: TICKER_ID,
-          symbol: "BBCA",
-          name: "Bank Central Asia",
+          symbol: "ZZAD",
+          name: "Contoh Lima",
         },
       ]),
       findUnique: vi
         .fn()
-        .mockResolvedValue({ symbol: "BBCA", name: "Bank Central Asia" }),
+        .mockResolvedValue({ symbol: "ZZAD", name: "Contoh Lima" }),
     };
     // No seeded COMPANY entity -> issuer anchor falls back to symbol/name aliases.
     const entityType = { findFirst: vi.fn().mockResolvedValue(null) };
@@ -277,15 +277,15 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
         createdAt: new Date("2026-01-03T00:00:00Z"),
         tickerId: TICKER_ID,
         ticker: {
-          symbol: "BBCA",
-          name: "Bank Central Asia",
+          symbol: "ZZAD",
+          name: "Contoh Lima",
         },
         tickerSections: [],
       },
       {
         id: CURATED_MATCH,
         url: "https://example.com/c",
-        title: "Bank Central Asia posts record profit",
+        title: "Contoh Lima posts record profit",
         content: "the issuer did well",
         createdAt: new Date("2026-01-02T00:00:00Z"),
         tickerId: null,
@@ -336,10 +336,10 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
     ]);
     for (const pair of result.dataSources) {
       expect(pair.tickerId).toBe(TICKER_ID);
-      expect(pair.ticker.symbol).toBe("BBCA");
+      expect(pair.ticker.symbol).toBe("ZZAD");
     }
     expect(profileSource).toHaveBeenCalledTimes(1);
-    expect(profileSource).toHaveBeenCalledWith(["BBCA"]);
+    expect(profileSource).toHaveBeenCalledWith(["ZZAD"]);
   });
 
   it("holds unanalyzed backlog in the candidate window longer than fresh candidates", async () => {
@@ -370,7 +370,7 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
         id: CURATED_MATCH,
         url: "https://example.com/c",
         title: "Unrelated headline",
-        description: "Bank Central Asia posts record profit",
+        description: "Contoh Lima posts record profit",
         content: null,
         createdAt: new Date("2026-01-02T00:00:00Z"),
         tickerId: null,
@@ -397,7 +397,7 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
 
     expect(result.dataSources.map((pair) => pair.id)).toEqual([CURATED_MATCH]);
     expect(result.dataSources[0]!.description).toBe(
-      "Bank Central Asia posts record profit",
+      "Contoh Lima posts record profit",
     );
     expect(result.dataSources[0]!.content).toBeNull();
   });
@@ -407,7 +407,7 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       {
         id: CURATED_MATCH,
         url: "https://example.com/c",
-        title: "Saham BBCA menguat",
+        title: "Saham ZZAD menguat",
         description: null,
         content: "the issuer did well",
         createdAt: new Date("2026-01-02T00:00:00Z"),
@@ -418,7 +418,7 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       {
         id: CURATED_MISS,
         url: "https://example.com/d",
-        title: "Data bbca bocor di forum",
+        title: "Data zzad bocor di forum",
         description: null,
         content: "nothing about the bank",
         createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -462,7 +462,7 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       },
     ]);
     const profileSource = createInMemoryTickerProfileSource(
-      new Map([["BBCA", { ...blankProfile, industryIndonesian: "Perbankan" }]]),
+      new Map([["ZZAD", { ...blankProfile, industryIndonesian: "Perbankan" }]]),
     );
 
     const result = await loadAnalysisContext(
@@ -478,7 +478,7 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       {
         id: CURATED_MATCH,
         url: "https://example.com/c",
-        title: "Bank Central Asia posts record profit",
+        title: "Contoh Lima posts record profit",
         content: "the issuer did well",
         createdAt: new Date("2026-01-02T00:00:00Z"),
         tickerId: null,
@@ -505,8 +505,8 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       createdAt: new Date("2026-01-03T00:00:00Z"),
       tickerId: TICKER_ID,
       ticker: {
-        symbol: "BBCA",
-        name: "Bank Central Asia",
+        symbol: "ZZAD",
+        name: "Contoh Lima",
       },
       tickerSections: [],
     };
@@ -550,13 +550,13 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       findMany: vi.fn().mockResolvedValue([
         {
           id: TICKER_ID,
-          symbol: "BBCA",
-          name: "Bank Central Asia",
+          symbol: "ZZAD",
+          name: "Contoh Lima",
         },
         {
           id: SECOND_TICKER_ID,
-          symbol: "BBRI",
-          name: "Bank Rakyat Indonesia",
+          symbol: "ZZAE",
+          name: "Contoh Enam",
         },
       ]),
       findUnique: vi.fn(),
@@ -573,7 +573,7 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       {
         id: CURATED_MATCH,
         url: "https://example.com/c",
-        title: "Bank Central Asia and Bank Rakyat Indonesia rally",
+        title: "Contoh Lima and Contoh Enam rally",
         content: "both issuers gained",
         createdAt: new Date("2026-01-02T00:00:00Z"),
         tickerId: null,
@@ -617,8 +617,8 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       createdAt: new Date("2026-01-05T00:00:00Z"),
       tickerId: TICKER_ID,
       ticker: {
-        symbol: "BBCA",
-        name: "Bank Central Asia",
+        symbol: "ZZAD",
+        name: "Contoh Lima",
       },
       tickerSections: [],
     };
@@ -630,8 +630,8 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       createdAt: new Date("2026-01-04T00:00:00Z"),
       tickerId: SECOND_TICKER_ID,
       ticker: {
-        symbol: "SOHO",
-        name: "Soho",
+        symbol: "ZZAF",
+        name: "Contoh Tujuh",
       },
       tickerSections: [],
     };
@@ -661,8 +661,8 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
       createdAt: new Date(day),
       tickerId,
       ticker: {
-        symbol: "BBCA",
-        name: "Bank Central Asia",
+        symbol: "ZZAD",
+        name: "Contoh Lima",
       },
       tickerSections: [],
     });
@@ -701,8 +701,8 @@ describe("loadAnalysisContext — candidate pairs (ticker-agnostic)", () => {
           createdAt: new Date("2026-01-03T00:00:00Z"),
           tickerId: TICKER_ID,
           ticker: {
-            symbol: "BBCA",
-            name: "Bank Central Asia",
+            symbol: "ZZAD",
+            name: "Contoh Lima",
           },
           tickerSections: [],
         },

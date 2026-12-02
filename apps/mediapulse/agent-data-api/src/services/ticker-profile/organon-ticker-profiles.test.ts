@@ -115,23 +115,23 @@ const classificationFacts = (ticker: string): SparqlBinding[] => [
 describe("mapOrganonTickerProfiles", () => {
   it("maps text fields by language and builds aliases from names, brands and subsidiaries", () => {
     const facts = [
-      ...classificationFacts("MAPB"),
-      fact("MAPB", RDFS_LABEL, "Map Boga Adiperkasa"),
-      fact("MAPB", `${MP}legalName`, "PT Map Boga Adiperkasa Tbk"),
-      fact("MAPB", ALTERNATIVE, "MBA"),
-      fact("MAPB", ALTERNATIVE, "Map Boga"),
+      ...classificationFacts("ZZAF"),
+      fact("ZZAF", RDFS_LABEL, "Contoh Satu Makmur"),
+      fact("ZZAF", `${MP}legalName`, "PT Contoh Satu Makmur Tbk"),
+      fact("ZZAF", ALTERNATIVE, "CSM"),
+      fact("ZZAF", ALTERNATIVE, "Contoh Satu"),
     ];
     const parties = [
-      party("MAPB", "operatesBrand", "brand:starbucks", "Starbucks", {
-        partyAlias: "Starbucks Indonesia",
+      party("ZZAF", "operatesBrand", "brand:mereksatu", "MerekSatu", {
+        partyAlias: "MerekSatu Indonesia",
       }),
-      party("MAPB", "operatesBrand", "brand:krispy", "Krispy Kreme"),
-      party("MAPB", "parentOf", "company:sari", "Sari Coffee Indonesia", {
-        partyTicker: "SARI",
+      party("ZZAF", "operatesBrand", "brand:merekdua", "MerekDua"),
+      party("ZZAF", "parentOf", "company:zzag", "Contoh Dua Indonesia", {
+        partyTicker: "ZZAG",
       }),
     ];
 
-    const profile = mapOrganonTickerProfiles(facts, parties).get("MAPB");
+    const profile = mapOrganonTickerProfiles(facts, parties).get("ZZAF");
 
     expect(profile).toEqual({
       companyOverview: "Overview in English.",
@@ -147,24 +147,24 @@ describe("mapOrganonTickerProfiles", () => {
       subIndustryIndonesian: "Jaringan Kedai Kopi",
       subIndustryEnglish: "Coffee Chains",
       aliases: [
-        "MAPB",
-        "Map Boga Adiperkasa",
-        "PT Map Boga Adiperkasa Tbk",
-        "Map Boga",
-        "MBA",
-        "Krispy Kreme",
-        "Starbucks",
-        "Starbucks Indonesia",
-        "Sari Coffee Indonesia",
+        "ZZAF",
+        "Contoh Satu Makmur",
+        "PT Contoh Satu Makmur Tbk",
+        "Contoh Satu",
+        "CSM",
+        "MerekDua",
+        "MerekSatu",
+        "MerekSatu Indonesia",
+        "Contoh Dua Indonesia",
       ],
       names: [
-        "Map Boga Adiperkasa",
-        "PT Map Boga Adiperkasa Tbk",
-        "Map Boga",
-        "MBA",
+        "Contoh Satu Makmur",
+        "PT Contoh Satu Makmur Tbk",
+        "Contoh Satu",
+        "CSM",
       ],
-      brands: ["Krispy Kreme", "Starbucks"],
-      subsidiaries: ["Sari Coffee Indonesia"],
+      brands: ["MerekDua", "MerekSatu"],
+      subsidiaries: ["Contoh Dua Indonesia"],
       ambiguousNames: [],
       competitors: [],
       regulators: [],
@@ -175,52 +175,52 @@ describe("mapOrganonTickerProfiles", () => {
 
   it("collects the ambiguous names of the company and of its brands", () => {
     const facts = [
-      fact("SMAR", RDFS_LABEL, "Sinar Mas Agro Resources and Technology"),
-      fact("SMAR", `${MP}ambiguousName`, "SMART"),
+      fact("ZZAH", RDFS_LABEL, "Contoh Alam Resources and Technology"),
+      fact("ZZAH", `${MP}ambiguousName`, "CART"),
     ];
     const parties = [
-      party("SMAR", "operatesBrand", "brand:mitra", "Mitra", {
-        partyAmbiguousName: "Mitra",
+      party("ZZAH", "operatesBrand", "brand:teman", "Teman", {
+        partyAmbiguousName: "Teman",
       }),
-      party("SMAR", "operatesBrand", "brand:filma", "Filma"),
+      party("ZZAH", "operatesBrand", "brand:merektiga", "MerekTiga"),
     ];
 
-    const profile = mapOrganonTickerProfiles(facts, parties).get("SMAR");
+    const profile = mapOrganonTickerProfiles(facts, parties).get("ZZAH");
 
-    expect(profile?.ambiguousNames).toEqual(["SMART", "Mitra"]);
-    expect(profile?.brands).toEqual(["Filma", "Mitra"]);
+    expect(profile?.ambiguousNames).toEqual(["CART", "Teman"]);
+    expect(profile?.brands).toEqual(["MerekTiga", "Teman"]);
   });
 
   it("lists produced commodities before inputs and the most specific regulations first, leaving out revoked ones", () => {
     const facts = [
-      fact("AADI", RDFS_LABEL, "Adaro Andalan Indonesia"),
-      fact("ITMG", RDFS_LABEL, "Indo Tambangraya Megah"),
+      fact("ZZAA", RDFS_LABEL, "Contoh Tiga Indonesia"),
+      fact("ZZAD", RDFS_LABEL, "Contoh Empat"),
     ];
     const market = [
-      marketRow("AADI", "usesCommodity", `${MP}CommodityDiesel`, "Diesel"),
-      marketRow("AADI", "producesCommodity", `${MP}CommodityCoal`, "Coal", {
+      marketRow("ZZAA", "usesCommodity", `${MP}CommodityDiesel`, "Diesel"),
+      marketRow("ZZAA", "producesCommodity", `${MP}CommodityCoal`, "Coal", {
         itemNameId: "Batu bara",
       }),
-      marketRow("AADI", "boundBy", "rule:dhe", "PP 8/2025 (DHE SDA)", {
+      marketRow("ZZAA", "boundBy", "rule:dhe", "PP 8/2025 (DHE SDA)", {
         description: "Export proceeds retention.",
         status: "RegulationStatusInForce",
-        issuer: "BI",
+        issuer: "BSC",
       }),
-      marketRow("ITMG", "boundBy", "rule:dhe", "PP 8/2025 (DHE SDA)", {
+      marketRow("ZZAD", "boundBy", "rule:dhe", "PP 8/2025 (DHE SDA)", {
         status: "RegulationStatusInForce",
       }),
-      marketRow("AADI", "boundBy", "rule:dmo", "Kepmen ESDM 399.K/2023", {
+      marketRow("ZZAA", "boundBy", "rule:dmo", "Kepmen Kemcon 399.K/2023", {
         description: "Domestic market obligation for coal.",
         status: "RegulationStatusInForce",
-        issuer: "ESDM",
+        issuer: "Kemcon",
       }),
-      marketRow("AADI", "boundBy", "rule:old", "Permen ESDM 10/2023", {
+      marketRow("ZZAA", "boundBy", "rule:old", "Permen Kemcon 10/2023", {
         status: "RegulationStatusRevoked",
-        issuer: "ESDM",
+        issuer: "Kemcon",
       }),
     ];
 
-    const profile = mapOrganonTickerProfiles(facts, [], market).get("AADI");
+    const profile = mapOrganonTickerProfiles(facts, [], market).get("ZZAA");
 
     expect(profile?.commodities).toEqual([
       { name: "Coal", nameIndonesian: "Batu bara", relation: "produces" },
@@ -228,15 +228,15 @@ describe("mapOrganonTickerProfiles", () => {
     ]);
     expect(profile?.regulations).toEqual([
       {
-        name: "Kepmen ESDM 399.K/2023",
+        name: "Kepmen Kemcon 399.K/2023",
         description: "Domestic market obligation for coal.",
-        issuer: "ESDM",
+        issuer: "Kemcon",
         status: "in force",
       },
       {
         name: "PP 8/2025 (DHE SDA)",
         description: "Export proceeds retention.",
-        issuer: "BI",
+        issuer: "BSC",
         status: "in force",
       },
     ]);
@@ -244,94 +244,94 @@ describe("mapOrganonTickerProfiles", () => {
 
   it("uses empty text for a missing value and drops repeated aliases ignoring case", () => {
     const facts = [
-      fact("FORE", RDFS_LABEL, "Fore Kopi Indonesia"),
-      fact("FORE", ALTERNATIVE, "fore kopi indonesia"),
-      fact("FORE", ALTERNATIVE, "Fore Coffee"),
+      fact("ZZAC", RDFS_LABEL, "Contoh Lima Indonesia"),
+      fact("ZZAC", ALTERNATIVE, "contoh lima indonesia"),
+      fact("ZZAC", ALTERNATIVE, "MerekEmpat Coffee"),
     ];
 
-    const profile = mapOrganonTickerProfiles(facts, []).get("FORE");
+    const profile = mapOrganonTickerProfiles(facts, []).get("ZZAC");
 
     expect(profile?.companyOverview).toBe("");
     expect(profile?.companyOverviewIndonesian).toBe("");
     expect(profile?.sectorIndonesian).toBe("");
     expect(profile?.aliases).toEqual([
-      "FORE",
-      "Fore Kopi Indonesia",
-      "Fore Coffee",
+      "ZZAC",
+      "Contoh Lima Indonesia",
+      "MerekEmpat Coffee",
     ]);
   });
 
   it("orders competitors primary first, then by how many issuers list them, and adds their ticker as an alias", () => {
-    const facts = ["FORE", "KOPI", "TEAS"].flatMap(classificationFacts);
+    const facts = ["ZZAC", "ZZAE", "ZZAI"].flatMap(classificationFacts);
     const parties = [
-      party("FORE", "competesWith", "company:mapb", "Map Boga Adiperkasa", {
-        partyTicker: "MAPB",
-        partyAlias: "MBA",
+      party("ZZAC", "competesWith", "company:zzaf", "Contoh Satu Makmur", {
+        partyTicker: "ZZAF",
+        partyAlias: "CSM",
       }),
-      party("FORE", "competesWith", "brand:kenangan", "Kopi Kenangan"),
-      party("FORE", "competesWith", "brand:tomoro", "Tomoro Coffee"),
-      party("FORE", "competesWith", "company:fore", "Fore Kopi Indonesia", {
-        partyTicker: "FORE",
+      party("ZZAC", "competesWith", "brand:mereklima", "Kopi MerekLima"),
+      party("ZZAC", "competesWith", "brand:merekenam", "MerekEnam Coffee"),
+      party("ZZAC", "competesWith", "company:zzac", "Contoh Lima Indonesia", {
+        partyTicker: "ZZAC",
       }),
-      party("FORE", "primaryCompetitor", "brand:tomoro", "Tomoro Coffee"),
-      party("KOPI", "competesWith", "brand:kenangan", "Kopi Kenangan"),
-      party("TEAS", "competesWith", "brand:kenangan", "Kopi Kenangan"),
-      party("TEAS", "competesWith", "company:mapb", "Map Boga Adiperkasa", {
-        partyTicker: "MAPB",
+      party("ZZAC", "primaryCompetitor", "brand:merekenam", "MerekEnam Coffee"),
+      party("ZZAE", "competesWith", "brand:mereklima", "Kopi MerekLima"),
+      party("ZZAI", "competesWith", "brand:mereklima", "Kopi MerekLima"),
+      party("ZZAI", "competesWith", "company:zzaf", "Contoh Satu Makmur", {
+        partyTicker: "ZZAF",
       }),
     ];
 
     const competitors = mapOrganonTickerProfiles(facts, parties).get(
-      "FORE",
+      "ZZAC",
     )?.competitors;
 
     expect(competitors).toEqual([
-      { name: "Tomoro Coffee", aliases: [] },
-      { name: "Kopi Kenangan", aliases: [] },
-      { name: "Map Boga Adiperkasa", aliases: ["MAPB", "MBA"] },
+      { name: "MerekEnam Coffee", aliases: [] },
+      { name: "Kopi MerekLima", aliases: [] },
+      { name: "Contoh Satu Makmur", aliases: ["ZZAF", "CSM"] },
     ]);
   });
 
   it("orders regulators from the most specific to the one that covers every issuer", () => {
-    const facts = ["FORE", "BBCA"].flatMap(classificationFacts);
+    const facts = ["ZZAC", "ZZAB"].flatMap(classificationFacts);
     const parties = [
-      party("FORE", "regulatedBy", "regulator:ojk", "OJK", {
-        partyAlias: "Otoritas Jasa Keuangan",
+      party("ZZAC", "regulatedBy", "regulator:okc", "OKC", {
+        partyAlias: "Otoritas Contoh",
       }),
-      party("FORE", "regulatedBy", "regulator:ojk", "OJK", {
-        partyAlias: "Financial Services Authority",
+      party("ZZAC", "regulatedBy", "regulator:okc", "OKC", {
+        partyAlias: "Example Services Authority",
       }),
-      party("FORE", "regulatedBy", "regulator:bpom", "BPOM"),
-      party("BBCA", "regulatedBy", "regulator:ojk", "OJK"),
+      party("ZZAC", "regulatedBy", "regulator:badan-contoh", "Badan Contoh"),
+      party("ZZAB", "regulatedBy", "regulator:okc", "OKC"),
     ];
 
     const regulators = mapOrganonTickerProfiles(facts, parties).get(
-      "FORE",
+      "ZZAC",
     )?.regulators;
 
     expect(regulators).toEqual([
-      { name: "BPOM", aliases: [] },
+      { name: "Badan Contoh", aliases: [] },
       {
-        name: "OJK",
-        aliases: ["Financial Services Authority", "Otoritas Jasa Keuangan"],
+        name: "OKC",
+        aliases: ["Example Services Authority", "Otoritas Contoh"],
       },
     ]);
   });
 
   it("gives the same profile when Organon returns the rows in another order", () => {
-    const facts = ["FORE", "KOPI"].flatMap(classificationFacts);
+    const facts = ["ZZAC", "ZZAE"].flatMap(classificationFacts);
     const parties = [
-      party("FORE", "competesWith", "brand:a", "Alpha Coffee"),
-      party("FORE", "competesWith", "brand:b", "Beta Coffee"),
-      party("KOPI", "competesWith", "brand:b", "Beta Coffee"),
-      party("FORE", "regulatedBy", "regulator:bpom", "BPOM"),
+      party("ZZAC", "competesWith", "brand:a", "Alpha Coffee"),
+      party("ZZAC", "competesWith", "brand:b", "Beta Coffee"),
+      party("ZZAE", "competesWith", "brand:b", "Beta Coffee"),
+      party("ZZAC", "regulatedBy", "regulator:badan-contoh", "Badan Contoh"),
     ];
 
-    const forward = mapOrganonTickerProfiles(facts, parties).get("FORE");
+    const forward = mapOrganonTickerProfiles(facts, parties).get("ZZAC");
     const reversed = mapOrganonTickerProfiles(
       [...facts].reverse(),
       [...parties].reverse(),
-    ).get("FORE");
+    ).get("ZZAC");
 
     expect(reversed).toEqual(forward);
   });
@@ -347,17 +347,17 @@ describe("loadOrganonTickerProfiles", () => {
   it("runs every query and maps their rows", async () => {
     const runSparql = vi.fn(async (query: string) =>
       query === COMPANY_FACTS_QUERY
-        ? classificationFacts("MAPB")
+        ? classificationFacts("ZZAF")
         : query === LINKED_PARTIES_QUERY
-          ? [party("MAPB", "regulatedBy", "regulator:ojk", "OJK")]
+          ? [party("ZZAF", "regulatedBy", "regulator:okc", "OKC")]
           : [],
     );
 
     const profiles = await loadOrganonTickerProfiles(runSparql);
 
     expect(runSparql).toHaveBeenCalledTimes(3);
-    expect(profiles.get("MAPB")?.regulators).toEqual([
-      { name: "OJK", aliases: [] },
+    expect(profiles.get("ZZAF")?.regulators).toEqual([
+      { name: "OKC", aliases: [] },
     ]);
   });
 
