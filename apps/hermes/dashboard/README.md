@@ -27,7 +27,7 @@ Run `pnpm dlx tsx scripts/create-admin.ts <email> <password>` from the `apps/her
 Example:
 
 ```bash
-pnpm dlx tsx scripts/create-admin.ts kevin@hyperjump.tech password123
+pnpm dlx tsx scripts/create-admin.ts someone@example.com password123
 ```
 
 ## Installing shadcn/ui component
