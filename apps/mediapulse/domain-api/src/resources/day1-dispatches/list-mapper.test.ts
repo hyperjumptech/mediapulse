@@ -22,7 +22,7 @@ const row = {
   welcomeResendEmailId: null,
   createdAt: new Date("2026-09-29T08:00:00.000Z"),
   updatedAt: new Date("2026-09-29T08:00:01.000Z"),
-  ticker: { symbol: "BBCA" },
+  ticker: { symbol: "ZZAC" },
   userTicker: { userId: "user-1", user: { email: "reader@example.com" } },
 } as unknown as Day1DispatchRow;
 
@@ -31,7 +31,7 @@ describe("mapRowToListItem", () => {
     expect(mapRowToListItem(row)).toEqual({
       id: "dispatch-1",
       createdAt: "2026-09-29T08:00:00.000Z",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAC",
       subscriberEmail: "reader@example.com",
       kind: "None",
       status: "Skipped",
@@ -65,7 +65,7 @@ describe("mapRowToDetailItem", () => {
     } as Day1DispatchRow);
 
     expect(detail).toMatchObject({
-      title: "BBCA · reader@example.com",
+      title: "ZZAC · reader@example.com",
       kind: "Full chain",
       status: "Fired",
       reason: null,

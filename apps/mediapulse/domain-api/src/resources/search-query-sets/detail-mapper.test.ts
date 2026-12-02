@@ -17,11 +17,11 @@ describe("mapRowToDetailItem", () => {
       agentVersion: null,
       createdAt: new Date("2026-03-20T11:00:00.000Z"),
       updatedAt: new Date("2026-03-20T12:30:00.000Z"),
-      ticker: { id: "ticker-1", symbol: "AAPL", name: "Apple" },
+      ticker: { id: "ticker-1", symbol: "ZZAA", name: "Sample" },
       searchQueries: [
         {
           id: "q-1",
-          text: "AAPL news",
+          text: "ZZAA news",
           intent: "industryPulse" as const,
           rank: 1,
           tickerId: "ticker-1",
@@ -36,7 +36,7 @@ describe("mapRowToDetailItem", () => {
 
     expect(detail.isActive).toBe(false);
     expect(detail.queries).toHaveLength(1);
-    expect(detail.queriesJson).toContain("AAPL news");
+    expect(detail.queriesJson).toContain("ZZAA news");
     expect(detail.strategySnapshotMarkdown).toContain("queryCount");
   });
 });

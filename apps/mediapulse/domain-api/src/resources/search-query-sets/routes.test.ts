@@ -63,7 +63,7 @@ describe("searchQuerySetsRoutes", () => {
         agentJobId: null,
         createdAt: new Date("2026-03-20T11:00:00.000Z"),
         updatedAt: new Date("2026-03-20T12:00:00.000Z"),
-        ticker: { symbol: "AAPL", name: "Apple" },
+        ticker: { symbol: "ZZAA", name: "Sample" },
         _count: { searchQueries: 2 },
       },
     ] as never);

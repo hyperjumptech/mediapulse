@@ -17,20 +17,22 @@ const buildDocumentBody = (sections: NewsletterDocument["sections"]): string =>
 
 describe("unwrapInlineFormatting", () => {
   it("strips surrounding **bold**", () => {
-    expect(unwrapInlineFormatting("**Apple earnings**")).toBe("Apple earnings");
+    expect(unwrapInlineFormatting("**Sample earnings**")).toBe(
+      "Sample earnings",
+    );
   });
 
   it("strips surrounding *italic*", () => {
-    expect(unwrapInlineFormatting("*Apple earnings*")).toBe("Apple earnings");
+    expect(unwrapInlineFormatting("*Sample earnings*")).toBe("Sample earnings");
   });
 
   it("strips a nested __bold__ inside **wrapper**", () => {
-    expect(unwrapInlineFormatting("**__Apple Q2__**")).toBe("Apple Q2");
+    expect(unwrapInlineFormatting("**__Sample Q2__**")).toBe("Sample Q2");
   });
 
   it("returns input unchanged when nothing wraps it", () => {
-    expect(unwrapInlineFormatting("Apple Q2 earnings")).toBe(
-      "Apple Q2 earnings",
+    expect(unwrapInlineFormatting("Sample Q2 earnings")).toBe(
+      "Sample Q2 earnings",
     );
   });
 });
@@ -50,15 +52,15 @@ describe("parseNewsletterCitations", () => {
     const body = [
       "Morning briefing.",
       "",
-      "Markets rallied — see [**Apple Q2 earnings**](https://example.com/aapl-q2).",
+      "Markets rallied — see [**Sample Q2 earnings**](https://example.com/zzaa-q2).",
     ].join("\n");
 
     const citations = parseNewsletterCitations(body);
 
     expect(citations).toStrictEqual([
       {
-        title: "Apple Q2 earnings",
-        url: "https://example.com/aapl-q2",
+        title: "Sample Q2 earnings",
+        url: "https://example.com/zzaa-q2",
         domain: "example.com",
       },
     ]);
@@ -66,16 +68,16 @@ describe("parseNewsletterCitations", () => {
 
   it("deduplicates by URL while preserving the first occurrence", () => {
     const body = [
-      "Read [Apple](https://example.com/aapl) and again [Apple again](https://example.com/aapl).",
-      "Read the full article: https://example.com/aapl",
+      "Read [Sample](https://example.com/zzaa) and again [Sample again](https://example.com/zzaa).",
+      "Read the full article: https://example.com/zzaa",
     ].join("\n");
 
     const citations = parseNewsletterCitations(body);
 
     expect(citations).toStrictEqual([
       {
-        title: "Apple",
-        url: "https://example.com/aapl",
+        title: "Sample",
+        url: "https://example.com/zzaa",
         domain: "example.com",
       },
     ]);
@@ -103,17 +105,17 @@ describe("parseNewsletterCitations", () => {
 
   it("includes both markdown and Read-the-full-article links in document order", () => {
     const body = [
-      "Markets rallied — see [Apple](https://example.com/aapl).",
+      "Markets rallied — see [Sample](https://example.com/zzaa).",
       "",
-      "Tesla deliveries beat estimates.",
-      "Read the full article: https://example.com/tsla",
+      "Example deliveries beat estimates.",
+      "Read the full article: https://example.com/zzak",
     ].join("\n");
 
     const citations = parseNewsletterCitations(body);
 
     expect(citations.map((c) => c.url)).toStrictEqual([
-      "https://example.com/aapl",
-      "https://example.com/tsla",
+      "https://example.com/zzaa",
+      "https://example.com/zzak",
     ]);
   });
 
@@ -124,17 +126,17 @@ describe("parseNewsletterCitations", () => {
         key: "quick-hits",
         articles: [
           {
-            title: "Apple beat",
-            url: "https://example.com/aapl-q2",
+            title: "Sample beat",
+            url: "https://example.com/zzaa-q2",
             points: [
-              "Read the full article: https://example.com/aapl-q2 for detail.",
+              "Read the full article: https://example.com/zzaa-q2 for detail.",
             ],
           },
           {
-            title: "Tesla beat",
-            url: "https://example.com/tsla-q2",
+            title: "Example beat",
+            url: "https://example.com/zzak-q2",
             points: [
-              "Read the full article: https://example.com/tsla-q2 for detail.",
+              "Read the full article: https://example.com/zzak-q2 for detail.",
             ],
           },
         ],
@@ -144,11 +146,11 @@ describe("parseNewsletterCitations", () => {
     const citations = parseNewsletterCitations(body);
 
     expect(citations.map((citation) => citation.url)).toStrictEqual([
-      "https://example.com/aapl-q2",
-      "https://example.com/tsla-q2",
+      "https://example.com/zzaa-q2",
+      "https://example.com/zzak-q2",
     ]);
-    expect(citations[0]?.title).toBe("Apple beat");
-    expect(citations[1]?.title).toBe("Tesla beat");
+    expect(citations[0]?.title).toBe("Sample beat");
+    expect(citations[1]?.title).toBe("Example beat");
   });
 
   it("cites the article title, not a markdown link inside a point", () => {
@@ -157,11 +159,11 @@ describe("parseNewsletterCitations", () => {
         key: "industry-pulse",
         articles: [
           {
-            title: "Apple posts a record quarter",
+            title: "Sample posts a record quarter",
             source: "Market Wire",
-            url: "https://example.com/aapl-q2",
+            url: "https://example.com/zzaa-q2",
             points: [
-              "See [**Apple Q2 earnings**](https://example.com/aapl-q2)",
+              "See [**Sample Q2 earnings**](https://example.com/zzaa-q2)",
             ],
           },
         ],
@@ -171,9 +173,9 @@ describe("parseNewsletterCitations", () => {
     const citations = parseNewsletterCitations(body);
 
     expect(citations).toHaveLength(1);
-    expect(citations[0]?.url).toBe("https://example.com/aapl-q2");
+    expect(citations[0]?.url).toBe("https://example.com/zzaa-q2");
     expect(citations[0]?.domain).toBe("example.com");
-    expect(citations[0]?.title).toBe("Apple posts a record quarter");
+    expect(citations[0]?.title).toBe("Sample posts a record quarter");
   });
 
   it("cites every article in a document even when no point carries a link", () => {

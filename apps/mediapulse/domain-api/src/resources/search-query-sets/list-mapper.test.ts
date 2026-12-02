@@ -16,13 +16,13 @@ describe("mapRowToListItem", () => {
       agentVersion: null,
       createdAt: new Date("2026-03-20T11:00:00.000Z"),
       updatedAt: new Date("2026-03-20T12:30:00.000Z"),
-      ticker: { symbol: "AAPL", name: "Apple Inc." },
+      ticker: { symbol: "ZZAA", name: "Sample Corp" },
       _count: { searchQueries: 3 },
     };
 
     const item = mapRowToListItem(row);
 
-    expect(item.tickerSymbol).toBe("AAPL");
+    expect(item.tickerSymbol).toBe("ZZAA");
     expect(item.isActive).toBe(true);
     expect(item.queryCount).toBe(3);
     expect(item.agentJobId).toBe("job-1");

@@ -6,7 +6,7 @@ describe("buildUnsubscribeLinks", () => {
   it("points the footer at the confirmation page and the header at the one-click endpoint", () => {
     const links = buildUnsubscribeLinks({
       userTickerId: "ut-1",
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
       language: "id",
       settings: { baseUrl: "https://register.example.com/", secret: "s" },
     });

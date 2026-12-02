@@ -25,16 +25,16 @@ const welcome = (overrides: Partial<Day1Welcome> = {}): Day1Welcome => ({
   language: "id",
   sentAt: null,
   recipient: { email: "reader@example.com" },
-  tickerSymbol: "TLKM",
-  companyName: "Telkom Indonesia",
+  tickerSymbol: "ZZAB",
+  companyName: "Contoh Satu",
   overview: null,
   businessOperation: null,
   classification: ["Infrastruktur", "Telekomunikasi"],
-  competitors: ["Indosat"],
-  regulators: ["Komdigi"],
+  competitors: ["Contoh Dua"],
+  regulators: ["Kemcon"],
   recentStories: [
     {
-      title: "Telkom memperluas jaringan",
+      title: "Contoh Satu memperluas jaringan",
       url: "https://example.com/a",
       points: ["Poin satu"],
     },
@@ -120,13 +120,13 @@ describe("buildDay1WelcomeRenderInput", () => {
 
     expect(input).toEqual({
       variant: "day1-welcome",
-      tickerSymbol: "TLKM",
-      companyName: "Telkom Indonesia",
+      tickerSymbol: "ZZAB",
+      companyName: "Contoh Satu",
       language: "id",
       reviewTimeLabel: "07.00 WIB",
       classification: ["Infrastruktur", "Telekomunikasi"],
-      competitors: ["Indosat"],
-      regulators: ["Komdigi"],
+      competitors: ["Contoh Dua"],
+      regulators: ["Kemcon"],
       recentStories: welcome().recentStories,
       unsubscribeUrl:
         "https://register.example.com/unsubscribe?token=t&lang=id",
@@ -166,7 +166,7 @@ describe("runDay1WelcomeDelivery", () => {
     expect(sendWithRetry.mock.calls[0]?.[1]).toMatchObject({
       from: '"MediaPulse" <ceo@mediapulse.example.com>',
       to: "reader@example.com",
-      subject: "TLKM Pulse: Mengenal Telkom Indonesia",
+      subject: "ZZAB Pulse: Mengenal Contoh Satu",
       html: "<p>welcome</p>",
       text: "welcome",
       headers: {

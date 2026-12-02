@@ -13,7 +13,7 @@ const baseOptions = (
   title: "Subject",
   bodyText: "Body",
   unsubscribeUrl: "https://example.com/unsubscribe?token=t",
-  tickerSymbol: "TLKM",
+  tickerSymbol: "ZZAB",
   template: {
     newsletterVariant: "default",
     reviewTimeLabels: { en: "7:00 AM WIB", id: "07.00 WIB" },
@@ -31,7 +31,7 @@ describe("buildNewsletterRenderInput", () => {
       bodyText: "Body",
       variant: "default",
       unsubscribeUrl: "https://example.com/unsubscribe?token=t",
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
       language: "en",
     });
   });
@@ -62,7 +62,7 @@ describe("buildNewsletterRenderInput", () => {
         title: "Subject",
         bodyText: "Body",
         unsubscribeUrl: "https://example.com/unsubscribe?token=t",
-        tickerSymbol: "TLKM",
+        tickerSymbol: "ZZAB",
         language,
         reviewTimeLabel,
       });

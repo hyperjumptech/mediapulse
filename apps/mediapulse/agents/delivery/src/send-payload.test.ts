@@ -5,7 +5,7 @@ import { buildSendPayload } from "./send-payload.js";
 const baseInput = {
   from: '"MediaPulse" <ceo@mediapulse.example.com>',
   to: "reader@example.com",
-  subject: "TLKM Pulse: Getting to know Telkom Indonesia",
+  subject: "ZZAB Pulse: Getting to know Contoh Satu",
   html: "<p>h</p>",
   text: "t",
   oneClickUnsubscribeUrl:

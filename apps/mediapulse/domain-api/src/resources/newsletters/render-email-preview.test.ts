@@ -28,9 +28,9 @@ describe("renderEmailPreview", () => {
     const html = await renderEmailPreview(
       {
         newsletterId: "nl-1",
-        subject: "Apple weekly digest",
+        subject: "Sample weekly digest",
         bodyText: DOCUMENT_BODY,
-        tickerSymbol: "AAPL",
+        tickerSymbol: "ZZAA",
       },
       { renderHtml },
     );
@@ -38,9 +38,9 @@ describe("renderEmailPreview", () => {
     expect(html).toBe("<html><body>Preview</body></html>");
     expect(renderHtml).toHaveBeenCalledTimes(1);
     expect(renderHtml).toHaveBeenCalledWith({
-      title: "Apple weekly digest",
+      title: "Sample weekly digest",
       bodyText: DOCUMENT_BODY,
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       unsubscribeUrl: "https://example.com/preview/unsubscribe",
       language: "en",
     });
@@ -54,17 +54,17 @@ describe("renderEmailPreview", () => {
     await renderEmailPreview(
       {
         newsletterId: "nl-1",
-        subject: "AAPL Pulse: Apple weekly digest",
+        subject: "ZZAA Pulse: Sample weekly digest",
         bodyText: DOCUMENT_BODY,
-        tickerSymbol: "AAPL",
+        tickerSymbol: "ZZAA",
       },
       { renderHtml },
     );
 
     expect(renderHtml).toHaveBeenCalledWith({
-      title: "Apple weekly digest",
+      title: "Sample weekly digest",
       bodyText: DOCUMENT_BODY,
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       unsubscribeUrl: "https://example.com/preview/unsubscribe",
       language: "en",
     });
@@ -78,9 +78,9 @@ describe("renderEmailPreview", () => {
     await renderEmailPreview(
       {
         newsletterId: "nl-1",
-        subject: "TLKM Pulse: Ringkasan mingguan",
+        subject: "ZZAB Pulse: Ringkasan mingguan",
         bodyText: DOCUMENT_BODY,
-        tickerSymbol: "TLKM",
+        tickerSymbol: "ZZAB",
         language: "id",
       },
       { renderHtml },
@@ -89,7 +89,7 @@ describe("renderEmailPreview", () => {
     expect(renderHtml).toHaveBeenCalledWith({
       title: "Ringkasan mingguan",
       bodyText: DOCUMENT_BODY,
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
       unsubscribeUrl: "https://example.com/preview/unsubscribe",
       language: "id",
     });
@@ -106,7 +106,7 @@ describe("renderEmailPreview", () => {
         newsletterId: "nl-err",
         subject: "Subject",
         bodyText: DOCUMENT_BODY,
-        tickerSymbol: "AAPL",
+        tickerSymbol: "ZZAA",
       },
       { renderHtml, logger: { warn } },
     );
@@ -131,7 +131,7 @@ describe("renderEmailPreview", () => {
         newsletterId: "nl-x",
         subject: "Subject",
         bodyText: DOCUMENT_BODY,
-        tickerSymbol: "AAPL",
+        tickerSymbol: "ZZAA",
       },
       { renderHtml },
     );
@@ -146,10 +146,10 @@ describe("renderEmailPreview", () => {
     const html = await renderEmailPreview(
       {
         newsletterId: "nl-legacy",
-        subject: "AAPL Pulse: Old issue",
+        subject: "ZZAA Pulse: Old issue",
         bodyText:
           "MP_NEWSLETTER\n\nBEGIN industry-pulse\nDISPLAY_HEADING\nOld\nPROSE\nOld body.\nEND\n",
-        tickerSymbol: "AAPL",
+        tickerSymbol: "ZZAA",
       },
       { renderHtml },
     );
@@ -166,7 +166,7 @@ describe("renderEmailPreview", () => {
     const html = await renderEmailPreview(
       {
         newsletterId: "nl-invalid",
-        subject: "TLKM Pulse: Ringkasan",
+        subject: "ZZAB Pulse: Ringkasan",
         bodyText: JSON.stringify({
           version: 1,
           sections: [
@@ -182,7 +182,7 @@ describe("renderEmailPreview", () => {
             },
           ],
         }),
-        tickerSymbol: "TLKM",
+        tickerSymbol: "ZZAB",
         language: "id",
       },
       { renderHtml, logger: { warn } },
@@ -218,9 +218,9 @@ describe("renderEmailPreview", () => {
     const html = await renderEmailPreview(
       {
         newsletterId: "nl-long",
-        subject: "TLKM Pulse: Ringkasan",
+        subject: "ZZAB Pulse: Ringkasan",
         bodyText: overLongBody,
-        tickerSymbol: "TLKM",
+        tickerSymbol: "ZZAB",
         language: "id",
       },
       { renderHtml },
