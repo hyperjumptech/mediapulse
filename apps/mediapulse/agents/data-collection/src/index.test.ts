@@ -7,7 +7,7 @@ const AUTH_HEADERS = { Authorization: "Bearer test-token" };
 
 /** Article-like body that passes the content quality gate. */
 const validArticleContent = [
-  "Bank Central Asia announced strategic expansion plans across regional markets.",
+  "Bank Contoh Satu announced strategic expansion plans across regional markets.",
   "The company reported improved margins, higher loan growth, and stronger risk controls.",
   ...Array.from(
     { length: 90 },
@@ -16,7 +16,7 @@ const validArticleContent = [
   ),
 ].join(" ");
 
-const validArticleTitle = "Bank Central Asia expands regional operations";
+const validArticleTitle = "Bank Contoh Satu expands regional operations";
 
 vi.mock("@workspace/agent-auth-client", () => ({
   verifyTokenViaAuthApi: vi.fn().mockResolvedValue(true),
@@ -80,8 +80,8 @@ vi.mock("@workspace/agent-data-api-client", () => {
           tickers: [
             {
               id: "11111111-1111-4111-a111-111111111111",
-              symbol: "BBCA",
-              terms: ["BBCA", "Bank Central Asia"],
+              symbol: "ZZAA",
+              terms: ["ZZAA", "Bank Contoh Satu"],
             },
           ],
         })),
@@ -110,7 +110,7 @@ const defaultSearchSuccess = [
   {
     success: true,
     data: {
-      url: "http://example.com/news/bbca-laba-kuartal-iii",
+      url: "http://example.com/news/zzaa-laba-kuartal-iii",
       title: validArticleTitle,
       content: "Snippet",
       tickerId: TICKER_ID,
@@ -124,7 +124,7 @@ const defaultSearchSuccess = [
 const defaultFetchSuccess = [
   {
     success: {
-      url: "http://example.com/news/bbca-laba-kuartal-iii",
+      url: "http://example.com/news/zzaa-laba-kuartal-iii",
       title: validArticleTitle,
       content: validArticleContent,
       tickerId: TICKER_ID,
@@ -173,15 +173,15 @@ describe("data-collection agent (HTTP)", () => {
     });
     tickerGetMock.mockResolvedValue({
       id: TICKER_ID,
-      symbol: "BBCA",
-      name: "Bank Central Asia",
-      aliases: ["BCA"],
+      symbol: "ZZAA",
+      name: "Bank Contoh Satu",
+      aliases: ["BCS"],
       sector: "Keuangan",
       industry: "Perbankan",
       subSector: "Bank",
       subIndustry: "Bank",
       businessActivity: "Jasa Perbankan",
-      peers: [{ symbol: "BBRI", name: "Bank Rakyat Indonesia Tbk" }],
+      peers: [{ symbol: "ZZAB", name: "Bank Contoh Dua Tbk" }],
     });
   });
 

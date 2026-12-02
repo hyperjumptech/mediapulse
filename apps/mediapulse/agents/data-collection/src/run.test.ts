@@ -9,7 +9,7 @@ import type { WebSearchResult } from "./utilities/web-search";
 
 const TICKER_ID = "11111111-1111-4111-a111-111111111111";
 
-const validTitle = "Bank Central Asia expands regional operations";
+const validTitle = "Bank Contoh Satu expands regional operations";
 
 const baseConfig = ConfigSchema.parse({
   web_search: [{ provider: "serper", apiKey: "serper-key" }],
@@ -38,10 +38,9 @@ const withTestConfig = (
   });
 
 const searchHit: WebSearchResult = {
-  url: "https://example.com/news/bbca-laba-kuartal-iii",
+  url: "https://example.com/news/zzaa-laba-kuartal-iii",
   title: validTitle,
-  content:
-    "Bank Central Asia membukukan laba bersih yang naik pada kuartal ini",
+  content: "Bank Contoh Satu membukukan laba bersih yang naik pada kuartal ini",
   tickerId: TICKER_ID,
   searchQueryId: "sq-1",
   searchQueryText: "test query",
@@ -169,22 +168,22 @@ describe("runDataCollection", () => {
       tickers: [
         {
           id: TICKER_ID,
-          symbol: "BBCA",
-          terms: ["BBCA", "Bank Central Asia"],
+          symbol: "ZZAA",
+          terms: ["ZZAA", "Bank Contoh Satu"],
         },
       ],
     });
     tickerGetMock.mockResolvedValue({
       id: TICKER_ID,
-      symbol: "BBCA",
-      name: "Bank Central Asia",
-      aliases: ["BCA"],
+      symbol: "ZZAA",
+      name: "Bank Contoh Satu",
+      aliases: ["BCS"],
       sector: "Keuangan",
       industry: "Perbankan",
       subSector: "Bank",
       subIndustry: "Bank",
       businessActivity: "Jasa Perbankan",
-      peers: [{ symbol: "BBRI", name: "Bank Rakyat Indonesia Tbk" }],
+      peers: [{ symbol: "ZZAB", name: "Bank Contoh Dua Tbk" }],
     });
   });
 
@@ -217,10 +216,10 @@ describe("runDataCollection", () => {
     });
     expect(createMock).toHaveBeenCalledWith([
       {
-        url: "https://example.com/news/bbca-laba-kuartal-iii",
+        url: "https://example.com/news/zzaa-laba-kuartal-iii",
         title: validTitle,
         description:
-          "Bank Central Asia membukukan laba bersih yang naik pada kuartal ini",
+          "Bank Contoh Satu membukukan laba bersih yang naik pada kuartal ini",
         tickerId: TICKER_ID,
         searchQueryId: "sq-1",
         dataCollectionRunId: expect.any(String),
@@ -242,7 +241,7 @@ describe("runDataCollection", () => {
 
   it("skips hits whose canonical URL already exists", async () => {
     existingUrlsCreateMock.mockResolvedValueOnce({
-      existingUrls: ["https://example.com/news/bbca-laba-kuartal-iii"],
+      existingUrls: ["https://example.com/news/zzaa-laba-kuartal-iii"],
       hostCounts: {},
     });
 
@@ -400,7 +399,7 @@ describe("runDataCollection", () => {
     vi.mocked(performWebSearch).mockResolvedValue([
       success({
         ...searchHit,
-        url: "https://finance.yahoo.com/quote/BBCA.JK/",
+        url: "https://finance.example.com/quote/ZZAA.JK/",
       }),
     ]);
 

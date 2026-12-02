@@ -25,8 +25,8 @@ vi.mock("@/lib/detect-mail-platform", async (importOriginal) => {
 });
 
 const sampleTickers: Ticker[] = [
-  { KodeEmiten: "AADI", NamaEmiten: "PT Adaro Andalan Indonesia Tbk" },
-  { KodeEmiten: "BBCA", NamaEmiten: "Bank Central Asia Tbk" },
+  { KodeEmiten: "ZZAA", NamaEmiten: "PT Contoh Satu Tbk" },
+  { KodeEmiten: "ZZAB", NamaEmiten: "Bank Contoh Dua Tbk" },
 ];
 
 describe("useRegistrationForm", () => {

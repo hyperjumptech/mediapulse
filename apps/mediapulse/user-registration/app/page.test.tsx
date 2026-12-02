@@ -5,7 +5,7 @@ import type { Ticker } from "@/lib/tickers";
 
 vi.mock("@/lib/load-registration-tickers", () => ({
   loadRegistrationTickers: vi.fn(async () => [
-    { KodeEmiten: "BBCA", NamaEmiten: "Bank Central Asia Tbk" },
+    { KodeEmiten: "ZZAB", NamaEmiten: "Bank Contoh Dua Tbk" },
   ]),
 }));
 

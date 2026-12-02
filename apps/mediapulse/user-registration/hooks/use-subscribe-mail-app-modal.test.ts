@@ -8,8 +8,8 @@ vi.mock("@mediapulse/env/app-user-registration", () => ({
 }));
 
 const firstTicker: Ticker = {
-  KodeEmiten: "ADES",
-  NamaEmiten: "Akasha Wira International Tbk",
+  KodeEmiten: "ZZAD",
+  NamaEmiten: "Contoh Empat International Tbk",
 };
 
 const renderModalHook = () => {
@@ -17,7 +17,7 @@ const renderModalHook = () => {
   const onEmailComplete = vi.fn();
   const rendered = renderHook(() =>
     useSubscribeMailAppModal({
-      name: "Kevin",
+      name: "Andi",
       language: "id",
       selectedTicker: firstTicker,
       onMailAppComplete: vi.fn(),
@@ -35,7 +35,7 @@ describe("useSubscribeMailAppModal", () => {
     const { result, fetchConfirmRequest, onEmailComplete } = renderModalHook();
 
     act(() => {
-      result.current.setConfirmationEmail("Kevin@Example.com ");
+      result.current.setConfirmationEmail("Andi@Example.com ");
     });
 
     await act(async () => {
@@ -43,14 +43,14 @@ describe("useSubscribeMailAppModal", () => {
     });
 
     expect(fetchConfirmRequest).toHaveBeenCalledWith({
-      email: "kevin@example.com",
-      name: "Kevin",
-      tickerSymbol: "ADES",
+      email: "andi@example.com",
+      name: "Andi",
+      tickerSymbol: "ZZAD",
       language: "id",
     });
-    expect(onEmailComplete).toHaveBeenCalledWith("kevin@example.com");
+    expect(onEmailComplete).toHaveBeenCalledWith("andi@example.com");
     expect(result.current.confirmEmailOpen).toBe(false);
-    expect(result.current.confirmationEmail).toBe("Kevin@Example.com ");
+    expect(result.current.confirmationEmail).toBe("Andi@Example.com ");
   });
 
   it("keeps the typed email when the modals are reset for another ticker", () => {
@@ -58,7 +58,7 @@ describe("useSubscribeMailAppModal", () => {
 
     act(() => {
       result.current.handleSelectOther();
-      result.current.setConfirmationEmail("kevin@example.com");
+      result.current.setConfirmationEmail("andi@example.com");
     });
 
     act(() => {
@@ -67,6 +67,6 @@ describe("useSubscribeMailAppModal", () => {
 
     expect(result.current.confirmEmailOpen).toBe(false);
     expect(result.current.mailChoiceOpen).toBe(false);
-    expect(result.current.confirmationEmail).toBe("kevin@example.com");
+    expect(result.current.confirmationEmail).toBe("andi@example.com");
   });
 });

@@ -18,20 +18,20 @@ describe("readUnsubscribeToken", () => {
   it("returns the ticker symbol for a valid token", () => {
     const token = createUnsubscribeToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAB",
       secret: SECRET,
     });
 
     expect(readUnsubscribeToken(token, SECRET)).toEqual({
       valid: true,
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAB",
     });
   });
 
   it("returns expired for a token past its lifetime", () => {
     const token = createUnsubscribeToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAB",
       secret: SECRET,
       expiresInMs: -1000,
     });
@@ -45,7 +45,7 @@ describe("readUnsubscribeToken", () => {
   it("returns invalid for a tampered token", () => {
     const token = createUnsubscribeToken({
       userTickerId: "11111111-1111-4111-a111-111111111111",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAB",
       secret: SECRET,
     });
 

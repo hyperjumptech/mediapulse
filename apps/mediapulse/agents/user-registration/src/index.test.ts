@@ -79,10 +79,10 @@ const VALID_CONFIG = {
 
 const makeMessage = (overrides: Record<string, unknown> = {}) => ({
   id: "msg-1",
-  subject: "Newsletter Subscription - AAPL",
+  subject: "Newsletter Subscription - ZZAA",
   receivedDateTime: "2024-01-01T10:00:00Z",
   isRead: false,
-  body: { content: "Ticker: AAPL", contentType: "text" },
+  body: { content: "Ticker: ZZAA", contentType: "text" },
   from: { emailAddress: { address: "user@example.com", name: "User" } },
   ...overrides,
 });

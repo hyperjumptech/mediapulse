@@ -11,18 +11,18 @@ import {
 
 const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}/;
 
-const subject = { symbol: "BUVA", name: "Bukit Uluwatu Villa" };
+const subject = { symbol: "ZZAA", name: "Contoh Satu Villa" };
 
 describe("narrativeRunStart", () => {
   it("title contains the symbol", () => {
     const [title] = narrativeRunStart(subject);
-    expect(title).toContain("BUVA");
+    expect(title).toContain("ZZAA");
   });
 
   it("description contains the symbol and name", () => {
     const [, description] = narrativeRunStart(subject);
-    expect(description).toContain("BUVA");
-    expect(description).toContain("Bukit Uluwatu Villa");
+    expect(description).toContain("ZZAA");
+    expect(description).toContain("Contoh Satu Villa");
   });
 
   it("does not contain a UUID pattern", () => {
@@ -43,7 +43,7 @@ describe("narrativeSearching", () => {
   it("uses plural form when queryCount is 5", () => {
     const [, description] = narrativeSearching(subject, 5);
     expect(description).toContain("5 search queries");
-    expect(description).toContain("BUVA");
+    expect(description).toContain("ZZAA");
   });
 
   it("does not contain a UUID pattern", () => {
@@ -57,7 +57,7 @@ describe("narrativeFetching", () => {
   it("titles the screening phase without implying a fetch", () => {
     const [title, description] = narrativeFetching(subject);
     expect(title).toBe("Screening results");
-    expect(description).toContain("BUVA");
+    expect(description).toContain("ZZAA");
     expect(description.toLowerCase()).not.toContain("download");
   });
 
@@ -83,7 +83,7 @@ describe("narrativeRunComplete", () => {
       roundsExecuted: 1,
       targetSavedSources: 5,
     });
-    expect(description).toContain("BUVA");
+    expect(description).toContain("ZZAA");
     expect(description).toContain("5 new sources");
     expect(description).toContain("3 were stale");
   });
