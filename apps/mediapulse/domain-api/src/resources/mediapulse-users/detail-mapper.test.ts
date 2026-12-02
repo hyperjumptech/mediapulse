@@ -39,7 +39,7 @@ const buildSubscription = (
   unsubscribeMethod: null,
   createdAt: new Date("2026-06-17T10:30:00.000Z"),
   updatedAt: new Date("2026-06-17T10:30:00.000Z"),
-  ticker: { symbol: "BBRI", name: "Bank Rakyat Indonesia" },
+  ticker: { symbol: "ZZAD", name: "Bank Contoh Dua" },
   ...overrides,
 });
 
@@ -81,8 +81,8 @@ describe("mapSubscriptionToDetailRow", () => {
     );
 
     expect(row).toEqual({
-      tickerSymbol: "BBRI",
-      tickerName: "Bank Rakyat Indonesia",
+      tickerSymbol: "ZZAD",
+      tickerName: "Bank Contoh Dua",
       language: "Indonesian",
       enabled: "No",
       registrationConfirmedAt: confirmedAt.toISOString(),
@@ -120,7 +120,7 @@ describe("mapRowToDetailItem", () => {
           buildSubscription({
             id: "ut-2",
             language: "id",
-            ticker: { symbol: "BBCA", name: "Bank Central Asia" },
+            ticker: { symbol: "ZZAC", name: "Bank Contoh Satu" },
           }),
         ],
       }),
@@ -135,11 +135,11 @@ describe("mapRowToDetailItem", () => {
       updatedAt: updatedAt.toISOString(),
       subscriptions: [
         expect.objectContaining({
-          tickerSymbol: "BBRI",
+          tickerSymbol: "ZZAD",
           language: "English",
         }),
         expect.objectContaining({
-          tickerSymbol: "BBCA",
+          tickerSymbol: "ZZAC",
           language: "Indonesian",
         }),
       ],

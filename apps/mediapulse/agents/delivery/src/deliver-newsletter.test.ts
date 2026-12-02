@@ -46,9 +46,9 @@ vi.mock("@workspace/email-templates", async () => {
 
 const newsletter: DeliveryNewsletter = {
   id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  subject: "AAPL Pulse: Subject",
+  subject: "ZZAA Pulse: Subject",
   content: "Body",
-  symbol: "AAPL",
+  symbol: "ZZAA",
   translations: [],
 };
 
@@ -116,7 +116,7 @@ describe("deliverNewsletterToSubscribers", () => {
       unsubscribeUrl: expect.stringContaining(
         "https://example.com/unsubscribe",
       ),
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       language: "en",
     });
     expect(acquire).toHaveBeenCalledOnce();
@@ -189,7 +189,7 @@ describe("deliverNewsletterToSubscribers", () => {
     expect(renderEmail).toHaveBeenCalledTimes(2);
     expect(renderEmail.mock.calls[0]?.[0]).toMatchObject({
       variant: "default",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
     });
     expect(renderEmail.mock.calls[0]?.[0]).not.toHaveProperty(
       "reviewTimeLabel",
@@ -198,7 +198,7 @@ describe("deliverNewsletterToSubscribers", () => {
       variant: "day1-first-issue",
       title: "Subject",
       bodyText: newsletter.content,
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
       language: "en",
       reviewTimeLabel: "7:00 AM WIB",
     });
@@ -273,7 +273,7 @@ describe("deliverNewsletterToSubscribers", () => {
       translations: [
         {
           language: "id",
-          subject: "AAPL Pulse: Subjek",
+          subject: "ZZAA Pulse: Subjek",
           content: indonesianBody,
         },
       ],
@@ -299,7 +299,7 @@ describe("deliverNewsletterToSubscribers", () => {
     });
 
     expect(sendWithRetry.mock.calls[0]?.[1]).toMatchObject({
-      subject: "AAPL Pulse: Subjek",
+      subject: "ZZAA Pulse: Subjek",
     });
   });
 
@@ -312,7 +312,7 @@ describe("deliverNewsletterToSubscribers", () => {
       translations: [
         {
           language: "id",
-          subject: "AAPL Pulse: Subjek",
+          subject: "ZZAA Pulse: Subjek",
           content: JSON.stringify({
             version: 1,
             sections: [
@@ -365,7 +365,7 @@ describe("deliverNewsletterToSubscribers", () => {
       translations: [
         {
           language: "id",
-          subject: "AAPL Pulse: Subjek",
+          subject: "ZZAA Pulse: Subjek",
           content: JSON.stringify({
             version: 1,
             sections: [

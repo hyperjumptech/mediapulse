@@ -46,7 +46,7 @@ const detailRow = {
       unsubscribeMethod: null,
       createdAt: new Date("2026-06-17T10:30:00.000Z"),
       updatedAt: new Date("2026-06-17T10:30:00.000Z"),
-      ticker: { symbol: "BBRI", name: "Bank Rakyat Indonesia" },
+      ticker: { symbol: "ZZAD", name: "Bank Contoh Dua" },
     },
   ],
 };
@@ -203,7 +203,7 @@ describe("mediapulseUsersRoutes", () => {
     expect(body.id).toBe("user-1");
     expect(body.email).toBe("a@example.com");
     expect(body.subscriptions).toHaveLength(1);
-    expect(body.subscriptions[0]?.tickerSymbol).toBe("BBRI");
+    expect(body.subscriptions[0]?.tickerSymbol).toBe("ZZAD");
     expect(body.subscriptions[0]?.language).toBe("English");
     expect(prisma.mediapulseUser.findUnique).toHaveBeenCalledWith(
       expect.objectContaining({

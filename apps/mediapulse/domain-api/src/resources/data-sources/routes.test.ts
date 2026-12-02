@@ -38,8 +38,8 @@ describe("dataSourcesRoutes", () => {
     vi.mocked(prisma.ticker.findMany).mockResolvedValue([
       {
         id: "11111111-1111-4111-a111-111111111111",
-        symbol: "AAPL",
-        name: "Apple",
+        symbol: "ZZAA",
+        name: "Sample",
       },
     ] as never);
 
@@ -63,7 +63,7 @@ describe("dataSourcesRoutes", () => {
     expect(body.filterOptions?.tickerOptions).toEqual([
       {
         value: "11111111-1111-4111-a111-111111111111",
-        label: "AAPL — Apple",
+        label: "ZZAA — Sample",
       },
     ]);
     expect(body.filterOptions?.collectionSourceOptions).toEqual([

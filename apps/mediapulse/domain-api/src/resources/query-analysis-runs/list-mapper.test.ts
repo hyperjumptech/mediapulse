@@ -14,7 +14,7 @@ const makeRow = (queries: unknown): QueryAnalysisRunListRow => ({
   executionId: "exec-1",
   queries: queries as QueryAnalysisRunListRow["queries"],
   createdAt: new Date("2026-07-08T10:00:00.000Z"),
-  ticker: { symbol: "FORE" },
+  ticker: { symbol: "ZZAH" },
 });
 
 describe("query-analysis-runs list-mapper", () => {
@@ -39,7 +39,7 @@ describe("query-analysis-runs list-mapper", () => {
 
     // Assert
     expect(item).toMatchObject({
-      tickerSymbol: "FORE",
+      tickerSymbol: "ZZAH",
       generated: 3,
       included: 2,
       rejected: 1,

@@ -5,7 +5,7 @@ import { mapRowToListItem, type NewsletterListRow } from "./list-mapper";
 describe("newsletters list-mapper", () => {
   const baseRow = {
     id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-    subject: "Apple weekly digest",
+    subject: "Sample weekly digest",
     content: "# body",
     tickerId: "11111111-1111-4111-a111-111111111111",
     createdAt: new Date("2026-05-01T00:00:00.000Z"),
@@ -19,7 +19,7 @@ describe("newsletters list-mapper", () => {
     completionTokens: null,
     totalTokens: null,
     searchQuerySetId: null,
-    ticker: { symbol: "AAPL", name: "Apple Inc." },
+    ticker: { symbol: "ZZAA", name: "Sample Corp" },
   } satisfies NewsletterListRow;
 
   it("maps a row with a real delivery aggregate", () => {
@@ -30,10 +30,10 @@ describe("newsletters list-mapper", () => {
     });
     expect(item).toEqual({
       id: baseRow.id,
-      subject: "Apple weekly digest",
+      subject: "Sample weekly digest",
       tickerId: baseRow.tickerId,
-      tickerSymbol: "AAPL",
-      tickerName: "Apple Inc.",
+      tickerSymbol: "ZZAA",
+      tickerName: "Sample Corp",
       createdAt: "2026-05-01T00:00:00.000Z",
       deliveryDelivered: 4,
       deliveryEnabledAtSendTime: 5,

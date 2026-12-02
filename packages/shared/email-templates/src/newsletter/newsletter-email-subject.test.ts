@@ -9,22 +9,22 @@ describe("formatNewsletterEmailSubject", () => {
   it("prefixes a plain title with the uppercased ticker symbol", () => {
     // Act
     const subject = formatNewsletterEmailSubject(
-      "ihsg",
-      "Market cap up Rp 717 trillion as IHSG hits 6,008",
+      "zzaj",
+      "Market cap up Rp 717 trillion as ZZAJ hits 6,008",
     );
 
     // Assert
     expect(subject).toBe(
-      "IHSG Pulse: Market cap up Rp 717 trillion as IHSG hits 6,008",
+      "ZZAJ Pulse: Market cap up Rp 717 trillion as ZZAJ hits 6,008",
     );
   });
 
   it("returns the title unchanged when already formatted", () => {
     // Setup
-    const formatted = "BBCA Pulse: Banking rally lifts sector sentiment";
+    const formatted = "ZZAC Pulse: Banking rally lifts sector sentiment";
 
     // Act
-    const subject = formatNewsletterEmailSubject("BBCA", formatted);
+    const subject = formatNewsletterEmailSubject("ZZAC", formatted);
 
     // Assert
     expect(subject).toBe(formatted);
@@ -33,12 +33,12 @@ describe("formatNewsletterEmailSubject", () => {
   it("normalizes legacy bracket subjects to the unbracketed format", () => {
     // Act
     const subject = formatNewsletterEmailSubject(
-      "BBCA",
-      "[BBCA] Pulse: Banking rally lifts sector sentiment",
+      "ZZAC",
+      "[ZZAC] Pulse: Banking rally lifts sector sentiment",
     );
 
     // Assert
-    expect(subject).toBe("BBCA Pulse: Banking rally lifts sector sentiment");
+    expect(subject).toBe("ZZAC Pulse: Banking rally lifts sector sentiment");
   });
 
   it("returns the trimmed title when ticker symbol is empty", () => {
@@ -51,10 +51,10 @@ describe("formatNewsletterEmailSubject", () => {
 
   it("uses a default title when title is empty but symbol is present", () => {
     // Act
-    const subject = formatNewsletterEmailSubject("BBCA", "   ");
+    const subject = formatNewsletterEmailSubject("ZZAC", "   ");
 
     // Assert
-    expect(subject).toBe("BBCA Pulse: Today's issue");
+    expect(subject).toBe("ZZAC Pulse: Today's issue");
   });
 });
 
@@ -62,39 +62,39 @@ describe("parseNewsletterEmailSubject", () => {
   it("extracts ticker symbol and plain title from a formatted subject", () => {
     // Act
     const parsed = parseNewsletterEmailSubject(
-      "IHSG Pulse: Market cap up Rp 717 trillion as IHSG hits 6,008",
+      "ZZAJ Pulse: Market cap up Rp 717 trillion as ZZAJ hits 6,008",
     );
 
     // Assert
     expect(parsed).toEqual({
-      tickerSymbol: "IHSG",
-      title: "Market cap up Rp 717 trillion as IHSG hits 6,008",
+      tickerSymbol: "ZZAJ",
+      title: "Market cap up Rp 717 trillion as ZZAJ hits 6,008",
     });
   });
 
   it("parses legacy bracket subjects for backward compatibility", () => {
     // Act
     const parsed = parseNewsletterEmailSubject(
-      "[IHSG] Pulse: Market cap up Rp 717 trillion as IHSG hits 6,008",
+      "[ZZAJ] Pulse: Market cap up Rp 717 trillion as ZZAJ hits 6,008",
     );
 
     // Assert
     expect(parsed).toEqual({
-      tickerSymbol: "IHSG",
-      title: "Market cap up Rp 717 trillion as IHSG hits 6,008",
+      tickerSymbol: "ZZAJ",
+      title: "Market cap up Rp 717 trillion as ZZAJ hits 6,008",
     });
   });
 
   it("returns legacy subjects unchanged with null ticker symbol", () => {
     // Act
     const parsed = parseNewsletterEmailSubject(
-      "Market cap up Rp 717 trillion as IHSG hits 6,008",
+      "Market cap up Rp 717 trillion as ZZAJ hits 6,008",
     );
 
     // Assert
     expect(parsed).toEqual({
       tickerSymbol: null,
-      title: "Market cap up Rp 717 trillion as IHSG hits 6,008",
+      title: "Market cap up Rp 717 trillion as ZZAJ hits 6,008",
     });
   });
 
@@ -103,10 +103,10 @@ describe("parseNewsletterEmailSubject", () => {
     const title = "Energy stocks rally on policy shift";
 
     // Act
-    const formatted = formatNewsletterEmailSubject("enrg", title);
+    const formatted = formatNewsletterEmailSubject("zzai", title);
     const parsed = parseNewsletterEmailSubject(formatted);
 
     // Assert
-    expect(parsed).toEqual({ tickerSymbol: "ENRG", title });
+    expect(parsed).toEqual({ tickerSymbol: "ZZAI", title });
   });
 });

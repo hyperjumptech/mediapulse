@@ -22,12 +22,12 @@ const DOCUMENT_BODY = JSON.stringify({
 describe("buildTranslationPreview", () => {
   it("renders the stored translation in the requested language", async () => {
     const findUnique = vi.fn().mockResolvedValue({
-      subject: "TLKM Pulse: Ringkasan mingguan",
+      subject: "ZZAB Pulse: Ringkasan mingguan",
       content: DOCUMENT_BODY,
     });
     const renderHtml = vi.fn().mockResolvedValue({ html: "<p>Pratinjau</p>" });
 
-    const html = await buildTranslationPreview("nl-1", "TLKM", "id", {
+    const html = await buildTranslationPreview("nl-1", "ZZAB", "id", {
       newsletterTranslation: { findUnique },
       renderHtml,
     });
@@ -44,7 +44,7 @@ describe("buildTranslationPreview", () => {
       expect.objectContaining({
         title: "Ringkasan mingguan",
         bodyText: DOCUMENT_BODY,
-        tickerSymbol: "TLKM",
+        tickerSymbol: "ZZAB",
         language: "id",
       }),
     );
@@ -54,7 +54,7 @@ describe("buildTranslationPreview", () => {
     const findUnique = vi.fn().mockResolvedValue(null);
     const renderHtml = vi.fn();
 
-    const html = await buildTranslationPreview("nl-2", "AAPL", "id", {
+    const html = await buildTranslationPreview("nl-2", "ZZAA", "id", {
       newsletterTranslation: { findUnique },
       renderHtml,
     });
@@ -65,13 +65,13 @@ describe("buildTranslationPreview", () => {
 
   it("returns a safe placeholder when the translation fails to render", async () => {
     const findUnique = vi.fn().mockResolvedValue({
-      subject: "TLKM Pulse: Ringkasan mingguan",
+      subject: "ZZAB Pulse: Ringkasan mingguan",
       content: DOCUMENT_BODY,
     });
     const renderHtml = vi.fn().mockRejectedValue(new Error("Template broke"));
     const warn = vi.fn();
 
-    const html = await buildTranslationPreview("nl-3", "TLKM", "id", {
+    const html = await buildTranslationPreview("nl-3", "ZZAB", "id", {
       newsletterTranslation: { findUnique },
       renderHtml,
       logger: { warn },

@@ -33,7 +33,7 @@ const row = {
   error: null,
   createdAt: new Date("2026-09-29T08:00:00.000Z"),
   updatedAt: new Date("2026-09-29T08:00:01.000Z"),
-  ticker: { symbol: "BBCA" },
+  ticker: { symbol: "ZZAC" },
   userTicker: { userId: "user-1", user: { email: "reader@example.com" } },
 };
 
@@ -59,7 +59,7 @@ describe("day1DispatchesRoutes", () => {
     expect(response.status).toBe(200);
     expect(body.total).toBe(1);
     expect(body.items[0]).toMatchObject({
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAC",
       subscriberEmail: "reader@example.com",
       kind: "Full chain",
       status: "Fired",
@@ -88,7 +88,7 @@ describe("day1DispatchesRoutes", () => {
 
   it("offers only tickers that have dispatches as filter options", async () => {
     vi.mocked(prisma.ticker.findMany).mockResolvedValue([
-      { id: "ticker-1", symbol: "BBCA", name: "Bank Central Asia" },
+      { id: "ticker-1", symbol: "ZZAC", name: "Bank Contoh Satu" },
     ] as never);
 
     const response = await day1DispatchesRoutes.request(
@@ -100,7 +100,7 @@ describe("day1DispatchesRoutes", () => {
 
     expect(response.status).toBe(200);
     expect(body.filterOptions.tickerOptions).toEqual([
-      { value: "ticker-1", label: "BBCA — Bank Central Asia" },
+      { value: "ticker-1", label: "ZZAC — Bank Contoh Satu" },
     ]);
     expect(prisma.ticker.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -121,7 +121,7 @@ describe("day1DispatchesRoutes", () => {
 
     expect(response.status).toBe(200);
     expect(body).toMatchObject({
-      title: "BBCA · reader@example.com",
+      title: "ZZAC · reader@example.com",
       hermesExecutionId: "exec-1",
       userId: "user-1",
     });
@@ -144,7 +144,7 @@ describe("buildDay1DispatchListWhere", () => {
     const to = new Date("2026-09-30T23:59:59.999Z");
 
     const where = buildDay1DispatchListWhere({
-      q: "bbca",
+      q: "zzac",
       status: undefined,
       kind: undefined,
       tickerId: undefined,
@@ -154,10 +154,10 @@ describe("buildDay1DispatchListWhere", () => {
 
     expect(where).toEqual({
       OR: [
-        { ticker: { symbol: { contains: "bbca", mode: "insensitive" } } },
+        { ticker: { symbol: { contains: "zzac", mode: "insensitive" } } },
         {
           userTicker: {
-            user: { email: { contains: "bbca", mode: "insensitive" } },
+            user: { email: { contains: "zzac", mode: "insensitive" } },
           },
         },
       ],

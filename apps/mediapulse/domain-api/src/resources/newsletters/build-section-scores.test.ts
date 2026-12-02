@@ -17,14 +17,14 @@ const breakdown = {
       section: "competitiveLandscape",
       text: "Include if a peer is named.",
       matched: false,
-      note: "No specific competitor of DSSA is mentioned.",
+      note: "No specific competitor of ZZAG is mentioned.",
     },
     {
       id: "cl-issuer-relevant",
       section: "competitiveLandscape",
       text: "Include if issuer-relevant.",
       matched: true,
-      note: "Coal governance affects DSSA's market.",
+      note: "Coal governance affects ZZAG's market.",
     },
     {
       id: "ip-macro-move",

@@ -6,15 +6,15 @@ describe("RegistrationPendingConfirmationEmail", () => {
     const confirmUrl = "https://subscribe.example.com/api/confirm?token=abc";
     const { html, text } = await renderNewsletterEmail({
       variant: "registration-pending-confirmation",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAC",
       name: "Alice",
       confirmUrl,
     });
 
-    expect(html).toContain("BBCA");
+    expect(html).toContain("ZZAC");
     expect(html).toContain("Confirm your subscription");
     expect(html).toContain(confirmUrl);
-    expect(text).toContain("BBCA");
+    expect(text).toContain("ZZAC");
     expect(text).toContain(confirmUrl);
   });
 });

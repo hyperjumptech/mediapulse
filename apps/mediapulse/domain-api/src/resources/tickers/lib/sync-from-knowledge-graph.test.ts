@@ -21,14 +21,14 @@ const confirmToken = "SYNC_TEST";
 const fakeDb = {} as TickerSyncDb;
 
 const listedCompanies: ListedCompany[] = [
-  { symbol: "BBCA", name: "PT Bank Central Asia Tbk" },
-  { symbol: "GOTO", name: "PT GoTo Gojek Tokopedia Tbk" },
+  { symbol: "ZZAC", name: "PT Bank Contoh Satu Tbk" },
+  { symbol: "ZZAE", name: "PT Contoh Dua Tbk" },
 ];
 
 const syncResult: TickerSyncResult = {
   added: 1,
   alreadyPresent: 1,
-  removed: ["TOYS"],
+  removed: ["ZZAF"],
   keptUnlisted: ["OLDX"],
 };
 

@@ -46,10 +46,10 @@ describe("renderNewsletterEmail", () => {
       title: "T",
       bodyText: "B",
       unsubscribeUrl: "https://app.example.com/api/unsubscribe?token=abc",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
     });
     // React Email inserts comment nodes between JSX expressions
-    expect(html).toMatch(/Unsubscribe from.*MediaPulse: AAPL.*updates/i);
+    expect(html).toMatch(/Unsubscribe from.*MediaPulse: ZZAA.*updates/i);
     expect(html).toContain("https://app.example.com/api/unsubscribe?token=abc");
   });
 
@@ -146,7 +146,7 @@ describe("renderNewsletterEmail", () => {
     const { html, text } = await renderNewsletterEmail({
       title: "Morning Briefing",
       bodyText: "Body content",
-      tickerSymbol: "AAPL",
+      tickerSymbol: "ZZAA",
     });
 
     expect(html).not.toMatch(/this digest covers/i);
@@ -157,14 +157,14 @@ describe("renderNewsletterEmail", () => {
     const { html, text } = await renderNewsletterEmail({
       title: "Morning Briefing",
       bodyText: "Body content",
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
     });
 
     expect(html).toContain(
-      "You are receiving this because you subscribed to TLKM updates.",
+      "You are receiving this because you subscribed to ZZAB updates.",
     );
     expect(text).toContain(
-      "You are receiving this because you subscribed to TLKM updates.",
+      "You are receiving this because you subscribed to ZZAB updates.",
     );
   });
 
@@ -172,14 +172,14 @@ describe("renderNewsletterEmail", () => {
     const { html, text } = await renderNewsletterEmail({
       title: "Morning Briefing",
       bodyText: "Body content",
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
     });
 
     expect(html).toContain(
-      "We send an issue only when TLKM has news worth reading, so some days there is no email.",
+      "We send an issue only when ZZAB has news worth reading, so some days there is no email.",
     );
     expect(text).toContain(
-      "We send an issue only when TLKM has news worth reading, so some days there is no email.",
+      "We send an issue only when ZZAB has news worth reading, so some days there is no email.",
     );
   });
 
@@ -251,7 +251,7 @@ describe("renderNewsletterEmail", () => {
         articles: [
           {
             title: "The sector is shifting",
-            source: "Warta Ekonomi",
+            source: "Berita Contoh",
             url: "https://lead.example/article",
             points: ["The sector is shifting rapidly."],
           },
@@ -269,7 +269,7 @@ describe("renderNewsletterEmail", () => {
     const stripped = html.replace(/<!-- -->/g, "");
 
     const sourceAnchor =
-      /<a[^>]*href="https:\/\/lead\.example\/article"[^>]*>\s*Warta Ekonomi\s*<\/a>/;
+      /<a[^>]*href="https:\/\/lead\.example\/article"[^>]*>\s*Berita Contoh\s*<\/a>/;
     const underlinedSourceAnchor =
       /<a[^>]*href="https:\/\/lead\.example\/article"[^>]*text-decoration(?:-line)?:\s*underline/;
     const thinUnderlineSourceAnchor =
@@ -489,9 +489,9 @@ describe("renderNewsletterEmail", () => {
 
     // Act
     const { html, text } = await renderNewsletterEmail({
-      title: "TLKM industry briefing",
+      title: "ZZAB industry briefing",
       bodyText: industryBody,
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
     });
 
     // Assert
@@ -502,7 +502,7 @@ describe("renderNewsletterEmail", () => {
     );
     expect(stripped).toContain(SECTION_COPY.en["industry-pulse"].label);
     expect(stripped).toContain(SECTION_COPY.en["competitive-landscape"].label);
-    expect(stripped).not.toMatch(/<h1[^>]*>[^<]*TLKM industry briefing/i);
+    expect(stripped).not.toMatch(/<h1[^>]*>[^<]*ZZAB industry briefing/i);
     expect(stripped).toContain(
       SECTION_COPY.en["deals-and-movements"].description,
     );
@@ -519,7 +519,7 @@ describe("renderNewsletterEmail", () => {
     expect(html).not.toMatch(/Read, Watch, Listen/i);
     expect(html).not.toMatch(/this digest covers/i);
     expect(html).toContain(
-      "You are receiving this because you subscribed to TLKM updates.",
+      "You are receiving this because you subscribed to ZZAB updates.",
     );
 
     expect(text).toContain(
@@ -528,7 +528,7 @@ describe("renderNewsletterEmail", () => {
     expect(text).not.toMatch(/Quote of the Week/i);
     expect(text).not.toMatch(/Read, Watch, Listen/i);
     expect(text).toContain(
-      "You are receiving this because you subscribed to TLKM updates.",
+      "You are receiving this because you subscribed to ZZAB updates.",
     );
   });
 
@@ -649,9 +649,9 @@ describe("renderNewsletterEmail", () => {
 
     // Act
     const { html } = await renderNewsletterEmail({
-      title: "TLKM industry briefing",
+      title: "ZZAB industry briefing",
       bodyText: partialBody,
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
     });
 
     // Assert
@@ -742,9 +742,9 @@ describe("renderNewsletterEmail", () => {
 
     // Act
     const { html } = await renderNewsletterEmail({
-      title: "TLKM industry briefing",
+      title: "ZZAB industry briefing",
       bodyText: industryBody,
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
       unsubscribeUrl: "https://example.com/unsubscribe",
     });
 
@@ -786,16 +786,16 @@ describe("renderNewsletterEmail", () => {
 
     // Act
     const { html } = await renderNewsletterEmail({
-      title: "TLKM industry briefing",
+      title: "ZZAB industry briefing",
       bodyText: invalidBody,
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
     });
 
     // Assert
     expect(html).not.toContain(
       SECTION_COPY.en["competitive-landscape"].description,
     );
-    expect(html).toMatch(/<h1[^>]*>[^<]*TLKM industry briefing/i);
+    expect(html).toMatch(/<h1[^>]*>[^<]*ZZAB industry briefing/i);
   });
 
   it("uses the Indonesian read-more label for industry documents when language is id", async () => {
@@ -820,9 +820,9 @@ describe("renderNewsletterEmail", () => {
 
     // Act
     const { html } = await renderNewsletterEmail({
-      title: "Buletin TLKM",
+      title: "Buletin ZZAB",
       bodyText: industryBody,
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
       language: "id",
     });
 
@@ -837,9 +837,9 @@ describe("renderNewsletterEmail", () => {
 
   it("renders the footer chrome in Indonesian when language is id", async () => {
     const { html, text } = await renderNewsletterEmail({
-      title: "Buletin TLKM",
+      title: "Buletin ZZAB",
       bodyText: "Isi buletin",
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
       unsubscribeUrl: "https://app.example.com/api/unsubscribe?token=abc",
       language: "id",
     });
@@ -848,11 +848,11 @@ describe("renderNewsletterEmail", () => {
       "Punya masukan? Balas email ini dan kami akan menggunakannya untuk meningkatkan buletin.",
     );
     expect(html).toContain(
-      "Anda menerima email ini karena Anda berlangganan pembaruan TLKM.",
+      "Anda menerima email ini karena Anda berlangganan pembaruan ZZAB.",
     );
-    expect(html).toMatch(/Berhenti berlangganan pembaruan.*MediaPulse: TLKM/i);
+    expect(html).toMatch(/Berhenti berlangganan pembaruan.*MediaPulse: ZZAB/i);
     expect(text).toContain(
-      "Anda menerima email ini karena Anda berlangganan pembaruan TLKM.",
+      "Anda menerima email ini karena Anda berlangganan pembaruan ZZAB.",
     );
     // English chrome must not leak into an Indonesian render.
     expect(html).not.toMatch(/reply to this email/i);
@@ -862,15 +862,15 @@ describe("renderNewsletterEmail", () => {
     const { html, text } = await renderNewsletterEmail({
       title: "Buletin",
       bodyText: "Isi buletin",
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
       language: "id",
     });
 
     expect(html).toContain(
-      "Kami mengirim edisi hanya saat ada berita TLKM yang layak dibaca, jadi ada hari tanpa email.",
+      "Kami mengirim edisi hanya saat ada berita ZZAB yang layak dibaca, jadi ada hari tanpa email.",
     );
     expect(text).toContain(
-      "Kami mengirim edisi hanya saat ada berita TLKM yang layak dibaca, jadi ada hari tanpa email.",
+      "Kami mengirim edisi hanya saat ada berita ZZAB yang layak dibaca, jadi ada hari tanpa email.",
     );
   });
 
@@ -892,7 +892,7 @@ describe("renderNewsletterEmail", () => {
     const { html } = await renderNewsletterEmail({
       title: "Morning Briefing",
       bodyText: "Body content",
-      tickerSymbol: "TLKM",
+      tickerSymbol: "ZZAB",
     });
 
     expect(html).toMatch(/reply to this email/i);

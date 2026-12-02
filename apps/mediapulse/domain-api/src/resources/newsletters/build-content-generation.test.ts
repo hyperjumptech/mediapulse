@@ -24,7 +24,7 @@ describe("buildContentGeneration", () => {
     const sectionFindMany = vi.fn().mockResolvedValue([
       {
         sectionKey: "industryPulse",
-        heading: "Telkom Leads Digital Growth",
+        heading: "Contoh Satu Leads Digital Growth",
         summary: "Sector momentum recap.",
         items: [],
       },
@@ -34,12 +34,12 @@ describe("buildContentGeneration", () => {
         summary: null,
         items: [
           {
-            title: "Telkom declares Rp22T dividend",
+            title: "Contoh Satu declares Rp22T dividend",
             points: [
               "The board approved a record payout.",
               "Yield nears 5.8 percent.",
             ],
-            url: "https://reuters.com/d",
+            url: "https://news.example.co.id/d",
           },
         ],
       },
@@ -60,7 +60,7 @@ describe("buildContentGeneration", () => {
 
     expect(result.rows).toStrictEqual([
       {
-        label: "Industry Pulse - Telkom Leads Digital Growth",
+        label: "Industry Pulse - Contoh Satu Leads Digital Growth",
         url: null,
         isSection: true,
         isPoint: false,
@@ -78,8 +78,8 @@ describe("buildContentGeneration", () => {
         isPoint: false,
       },
       {
-        label: "Telkom declares Rp22T dividend",
-        url: "https://reuters.com/d",
+        label: "Contoh Satu declares Rp22T dividend",
+        url: "https://news.example.co.id/d",
         isSection: false,
         isPoint: false,
       },
@@ -154,9 +154,9 @@ describe("composeSectionHeaderLabel", () => {
     expect(
       composeSectionHeaderLabel(
         "Industry Pulse",
-        "Telkom Leads Digital Growth",
+        "Contoh Satu Leads Digital Growth",
       ),
-    ).toBe("Industry Pulse - Telkom Leads Digital Growth");
+    ).toBe("Industry Pulse - Contoh Satu Leads Digital Growth");
   });
 
   it("drops a heading that only restates the section name", () => {
