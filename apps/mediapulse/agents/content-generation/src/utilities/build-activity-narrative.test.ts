@@ -12,48 +12,48 @@ import {
   type TickerSubject,
 } from "./build-activity-narrative.js";
 
-const subject: TickerSubject = { symbol: "BBCA", name: "Bank Central Asia" };
+const subject: TickerSubject = { symbol: "ZZAA", name: "PT Contoh Satu Tbk" };
 
 describe("build-activity-narrative", () => {
   it("describes the run start with the ticker subject", () => {
     expect(narrativeRunStart(subject)).toEqual([
-      "Generating newsletter for BBCA",
-      "Checking whether BBCA (Bank Central Asia) already has a newsletter today.",
+      "Generating newsletter for ZZAA",
+      "Checking whether ZZAA (PT Contoh Satu Tbk) already has a newsletter today.",
     ]);
   });
 
   it("describes the loaded analyzed articles", () => {
     expect(narrativeSourcesLoaded(subject, 42)).toEqual([
       "Reading the analyzed articles",
-      "Loaded 42 analyzed articles for BBCA.",
+      "Loaded 42 analyzed articles for ZZAA.",
     ]);
   });
 
   it("describes an empty analyzed-article backlog", () => {
     expect(narrativeSourcesLoaded(subject, 0)).toEqual([
       "Reading the analyzed articles",
-      "No analyzed articles are waiting for BBCA.",
+      "No analyzed articles are waiting for ZZAA.",
     ]);
   });
 
   it("describes the fetch triage phase", () => {
     expect(narrativeTriage(subject, 30)).toEqual([
       "Choosing what to read in full",
-      "Deciding which of 30 articles for BBCA need their full text.",
+      "Deciding which of 30 articles for ZZAA need their full text.",
     ]);
   });
 
   it("describes the fetch phase", () => {
     expect(narrativeFetching(subject, 1)).toEqual([
       "Fetching article text",
-      "Downloading the full text of 1 article for BBCA.",
+      "Downloading the full text of 1 article for ZZAA.",
     ]);
   });
 
   it("describes the generating phase with article count", () => {
     expect(narrativeGenerating(subject, 12)).toEqual([
       "Writing the newsletter",
-      "Drafting from 12 analyzed articles across sections for BBCA.",
+      "Drafting from 12 analyzed articles across sections for ZZAA.",
     ]);
   });
 
@@ -64,7 +64,7 @@ describe("build-activity-narrative", () => {
   it("describes the persist phase", () => {
     expect(narrativeSaving(subject)).toEqual([
       "Saving the newsletter",
-      "Storing the finished newsletter for BBCA.",
+      "Storing the finished newsletter for ZZAA.",
     ]);
   });
 
@@ -91,7 +91,7 @@ describe("build-activity-narrative", () => {
       }),
     ).toEqual([
       "Newsletter complete",
-      "Wrote 14 items across 5 sections for BBCA.",
+      "Wrote 14 items across 5 sections for ZZAA.",
     ]);
   });
 
@@ -105,7 +105,7 @@ describe("build-activity-narrative", () => {
       }),
     ).toEqual([
       "Newsletter complete",
-      "Wrote 1 item across 1 section for BBCA; added Indonesian translation.",
+      "Wrote 1 item across 1 section for ZZAA; added Indonesian translation.",
     ]);
   });
 
@@ -120,7 +120,7 @@ describe("build-activity-narrative", () => {
         repeatsDropped: 3,
       })[1],
     ).toBe(
-      "Wrote 14 items across 5 sections for BBCA; read 9 articles in full, dropped 3 stories already covered in an earlier issue and added Indonesian translation.",
+      "Wrote 14 items across 5 sections for ZZAA; read 9 articles in full, dropped 3 stories already covered in an earlier issue and added Indonesian translation.",
     );
   });
 
@@ -134,7 +134,7 @@ describe("build-activity-narrative", () => {
         sectionsRemoved: 1,
       })[1],
     ).toBe(
-      "Wrote 8 items across 3 sections for BBCA. 1 section had too little material and was left out.",
+      "Wrote 8 items across 3 sections for ZZAA. 1 section had too little material and was left out.",
     );
   });
 
@@ -149,7 +149,7 @@ describe("build-activity-narrative", () => {
         repeatsDropped: 0,
         sectionsRemoved: 0,
       })[1],
-    ).toBe("Wrote 8 items across 3 sections for BBCA.");
+    ).toBe("Wrote 8 items across 3 sections for ZZAA.");
   });
 
   it("summarizes a skipped run", () => {
@@ -160,7 +160,7 @@ describe("build-activity-narrative", () => {
         sectionsFilled: 0,
         translationLanguages: [],
       }),
-    ).toEqual(["Skipped", "A newsletter for BBCA already exists today."]);
+    ).toEqual(["Skipped", "A newsletter for ZZAA already exists today."]);
   });
 
   it("separates an empty backlog from a failure", () => {
@@ -173,7 +173,7 @@ describe("build-activity-narrative", () => {
       }),
     ).toEqual([
       "Nothing to write",
-      "BBCA has no analyzed articles to write from yet.",
+      "ZZAA has no analyzed articles to write from yet.",
     ]);
   });
 

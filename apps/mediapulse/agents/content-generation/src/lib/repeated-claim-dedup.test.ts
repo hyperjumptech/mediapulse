@@ -29,7 +29,7 @@ describe("dropRepeatedClaims", () => {
   it("keeps a point that adds a figure the earlier point never carried", () => {
     const result = dropRepeatedClaims([
       "Data center demand grew 10.9% across the sector in the first half",
-      "DCII posted revenue of Rp1.77 trillion and net profit of Rp732.5 billion, growing 10.9% and 9.7%",
+      "ZZAB posted revenue of Rp1.77 trillion and net profit of Rp732.5 billion, growing 10.9% and 9.7%",
     ]);
 
     expect(result.dropped).toHaveLength(0);
@@ -37,33 +37,33 @@ describe("dropRepeatedClaims", () => {
 
   it("does not treat a shared reporting year as a repeated figure", () => {
     const result = dropRepeatedClaims([
-      "DCII posted revenue of Rp1.77 trillion and net profit of Rp732.5 billion in H1/2026",
+      "ZZAB posted revenue of Rp1.77 trillion and net profit of Rp732.5 billion in H1/2026",
       "Revenue grew 10.9% and net profit rose 9.7% year-on-year for H1/2026",
     ]);
 
     expect(result.dropped).toHaveLength(0);
   });
 
-  it("drops TLKM's half-year revenue after its first telling", () => {
+  it("drops ZZAC's half-year revenue after its first telling", () => {
     const result = dropRepeatedClaims([
-      "Telkom Indonesia posts Rp75.9 trillion revenue, up 3.9% year-on-year in H1 2026",
-      "B2B Infrastructure revenue grows 19%, Telkomsel's digital business data jumps 11%",
-      "Telkom's consolidated revenue rose 3.9% to Rp 75.9 trillion in H1 2026",
+      "Contoh Satu posts Rp75.9 trillion revenue, up 3.9% year-on-year in H1 2026",
+      "B2B Infrastructure revenue grows 19%, MerekSatu's digital business data jumps 11%",
+      "Contoh Satu's consolidated revenue rose 3.9% to Rp 75.9 trillion in H1 2026",
     ]);
 
     expect(result.points).toEqual([
-      "Telkom Indonesia posts Rp75.9 trillion revenue, up 3.9% year-on-year in H1 2026",
-      "B2B Infrastructure revenue grows 19%, Telkomsel's digital business data jumps 11%",
+      "Contoh Satu posts Rp75.9 trillion revenue, up 3.9% year-on-year in H1 2026",
+      "B2B Infrastructure revenue grows 19%, MerekSatu's digital business data jumps 11%",
     ]);
     expect(result.dropped).toHaveLength(1);
   });
 
-  it("drops Grab's EBITDA and buyback when each is stated twice", () => {
+  it("drops MerekDua's EBITDA and buyback when each is stated twice", () => {
     const result = dropRepeatedClaims([
       "Adjusted EBITDA rises 54% YoY to $168 million, 18th profitable quarter",
-      "Grab announced $750 million share buyback and plans Foodpanda Taiwan acquisition",
-      "Grab Holdings' Q2 2026 adjusted EBITDA rose 54% to $168 million",
-      "Grab Holdings will repurchase up to $750 million of its outstanding shares",
+      "MerekDua announced $750 million share buyback and plans MerekTiga Taiwan acquisition",
+      "MerekDua Holdings' Q2 2026 adjusted EBITDA rose 54% to $168 million",
+      "MerekDua Holdings will repurchase up to $750 million of its outstanding shares",
     ]);
 
     expect(result.dropped).toHaveLength(2);
@@ -73,7 +73,7 @@ describe("dropRepeatedClaims", () => {
   it("keeps two different facts that happen to share a number", () => {
     const result = dropRepeatedClaims([
       "Ferronickel sales surged 32% to 7,605 tons in H1 2026.",
-      "Bank Danamon net profit grew 32% on stronger lending margins.",
+      "Bank Contoh net profit grew 32% on stronger lending margins.",
     ]);
 
     expect(result.dropped).toEqual([]);
@@ -81,9 +81,9 @@ describe("dropRepeatedClaims", () => {
 
   it("keeps distinct figures from the same company", () => {
     const result = dropRepeatedClaims([
-      "ACES net profit rose 33.3% to Rp390.3 billion in H1 2026.",
-      "ACES operating profit increased 32.3% to Rp509.8 billion.",
-      "ACES net sales grew 6.3% to Rp4.5 trillion.",
+      "ZZAA net profit rose 33.3% to Rp390.3 billion in H1 2026.",
+      "ZZAA operating profit increased 32.3% to Rp509.8 billion.",
+      "ZZAA net sales grew 6.3% to Rp4.5 trillion.",
     ]);
 
     expect(result.dropped).toEqual([]);

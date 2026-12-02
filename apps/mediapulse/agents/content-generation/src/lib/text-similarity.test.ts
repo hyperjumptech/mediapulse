@@ -60,20 +60,20 @@ describe("shingleIntersectionCount", () => {
 describe("distinctiveAnchorTokens", () => {
   it("keeps long words and multi-digit figures, dropping short tokens", () => {
     const anchors = distinctiveAnchorTokens([
-      "telkomsel",
+      "mereksatu",
       "700",
       "5",
       "bid",
       "auction",
     ]);
 
-    expect([...anchors].sort()).toEqual(["700", "auction", "telkomsel"]);
+    expect([...anchors].sort()).toEqual(["700", "auction", "mereksatu"]);
   });
 });
 
 describe("scoreTextAgainstText", () => {
   it("scores a probe fully contained in a longer reference near 1", () => {
-    const probe = "Kominfo concluded the 700 spectrum auction this week";
+    const probe = "Kemcon concluded the 700 spectrum auction this week";
     const reference = `Regulator update. ${probe}. Analysts expect handset demand to follow across the archipelago during the second half.`;
 
     expect(scoreTextAgainstText(probe, reference)).toBeGreaterThan(0.8);
@@ -89,9 +89,9 @@ describe("scoreTextAgainstText", () => {
   });
 
   it("grounds on shared entity anchors when no word n-grams match", () => {
-    const probe = "Telkomsel, Indosat and Axiata won 700 spectrum blocks";
+    const probe = "MerekSatu, MerekDua and MerekTiga won 700 spectrum blocks";
     const reference =
-      "Telkomsel, Indosat, dan Axiata memenangkan blok 700 dalam lelang frekuensi";
+      "MerekSatu, MerekDua, dan MerekTiga memenangkan blok 700 dalam lelang frekuensi";
     const probeShingles = buildWordShingles(tokenize(probe));
     const referenceShingles = buildWordShingles(tokenize(reference));
 

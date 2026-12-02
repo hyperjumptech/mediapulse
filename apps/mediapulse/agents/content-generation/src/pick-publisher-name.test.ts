@@ -5,63 +5,63 @@ import { pickPublisherName } from "./pick-publisher-name.js";
 describe("pickPublisherName", () => {
   it("keeps a manual name over the site name the fetch read", () => {
     const name = pickPublisherName({
-      storedName: "KONTAN",
+      storedName: "BERITA CONTOH",
       storedNameSource: "manual",
-      fetchedSiteName: "PT. Kontan Grahanusa Mediatama",
+      fetchedSiteName: "PT. Berita Contoh Mediatama",
     });
 
-    expect(name).toBe("KONTAN");
+    expect(name).toBe("BERITA CONTOH");
   });
 
   it("uses the fetched site name over a name derived from the URL", () => {
     const name = pickPublisherName({
-      storedName: "Thejakartapost",
+      storedName: "Examplepost",
       storedNameSource: "derived",
-      fetchedSiteName: "The Jakarta Post",
+      fetchedSiteName: "The Example Post",
     });
 
-    expect(name).toBe("The Jakarta Post");
+    expect(name).toBe("The Example Post");
   });
 
   it("uses the fetched site name over a model or earlier site name, as the reference table will", () => {
     const overModel = pickPublisherName({
-      storedName: "Bisnis",
+      storedName: "Example",
       storedNameSource: "llm",
-      fetchedSiteName: "Bisnis.com",
+      fetchedSiteName: "Example.com",
     });
     const overSiteName = pickPublisherName({
-      storedName: "Bisnis.com",
+      storedName: "Example.com",
       storedNameSource: "site_metadata",
-      fetchedSiteName: "Bisnis Indonesia",
+      fetchedSiteName: "Example Indonesia",
     });
 
-    expect(overModel).toBe("Bisnis.com");
-    expect(overSiteName).toBe("Bisnis Indonesia");
+    expect(overModel).toBe("Example.com");
+    expect(overSiteName).toBe("Example Indonesia");
   });
 
   it("uses the fetched site name when the domain has no reference row", () => {
     const name = pickPublisherName({
-      storedName: "Batampos",
+      storedName: "Poscontoh",
       storedNameSource: null,
-      fetchedSiteName: "Batam Pos",
+      fetchedSiteName: "Pos Contoh",
     });
 
-    expect(name).toBe("Batam Pos");
+    expect(name).toBe("Pos Contoh");
   });
 
   it("falls back to whichever name exists", () => {
     const storedOnly = pickPublisherName({
-      storedName: "Batam Pos",
+      storedName: "Pos Contoh",
       storedNameSource: "manual",
       fetchedSiteName: undefined,
     });
     const fetchedOnly = pickPublisherName({
       storedName: undefined,
       storedNameSource: undefined,
-      fetchedSiteName: "Batam Pos",
+      fetchedSiteName: "Pos Contoh",
     });
 
-    expect(storedOnly).toBe("Batam Pos");
-    expect(fetchedOnly).toBe("Batam Pos");
+    expect(storedOnly).toBe("Pos Contoh");
+    expect(fetchedOnly).toBe("Pos Contoh");
   });
 });

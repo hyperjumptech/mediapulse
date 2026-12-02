@@ -13,21 +13,21 @@ describe("headingFigures", () => {
   });
 
   it("ignores a four-digit year", () => {
-    expect([...headingFigures("Alfamart 2026 Franchise Scheme")]).toStrictEqual(
+    expect([...headingFigures("MerekDua 2026 Franchise Scheme")]).toStrictEqual(
       [],
     );
   });
 
   it.each([
-    ["XLSMART Operates 1,000 5G BTS", ["1000"]],
+    ["MEREKSATU Operates 1,000 5G BTS", ["1000"]],
     ["Profit Rises in H1 2026", []],
-    ["BI's Gift for 81st RI Anniversary", []],
+    ["BSC's Gift for 81st RI Anniversary", []],
   ])("ignores a figure welded to a letter in %s", (title, expected) => {
     expect([...headingFigures(title)]).toStrictEqual(expected);
   });
 
   it.each([
-    "Erajaya Buyback Starting September 4, 2026",
+    "Contoh Tiga Buyback Starting September 4, 2026",
     "Buyback Runs From 4 September 2026",
   ])("ignores a calendar date in %s", (title) => {
     expect([...headingFigures(title)]).toStrictEqual([]);
@@ -37,7 +37,7 @@ describe("headingFigures", () => {
 describe("titleFiguresMissingFromPoints", () => {
   it("reports a heading figure no point carries", () => {
     const missing = titleFiguresMissingFromPoints(
-      "Vale Prepares to Operate 3 HPAL Nickel Smelters",
+      "Contoh Empat Prepares to Operate 3 HPAL Nickel Smelters",
       [
         "The move supports nickel downstreaming and the supply chain for electric vehicle batteries.",
       ],
@@ -59,8 +59,8 @@ describe("titleFiguresMissingFromPoints", () => {
 
   it("accepts a point stating the figure at finer precision", () => {
     const missing = titleFiguresMissingFromPoints(
-      "EXCL Rises +2% Amid Extraordinary GMS Announcement",
-      ["EXCL shares rose 2.58% to 2,780 in early session."],
+      "ZZAA Rises +2% Amid Extraordinary GMS Announcement",
+      ["ZZAA shares rose 2.58% to 2,780 in early session."],
     );
 
     expect(missing).toStrictEqual([]);
@@ -68,9 +68,9 @@ describe("titleFiguresMissingFromPoints", () => {
 
   it("accepts a heading that rounded its figure up", () => {
     const missing = titleFiguresMissingFromPoints(
-      "ANTAM's Financial Burden Soars 757% in First Half of 2026",
+      "Contoh Lima's Financial Burden Soars 757% in First Half of 2026",
       [
-        "ANTAM's financial burden rose 756.7% YoY to Rp346.65 billion in H1 2026.",
+        "Contoh Lima's financial burden rose 756.7% YoY to Rp346.65 billion in H1 2026.",
       ],
     );
 
@@ -79,8 +79,8 @@ describe("titleFiguresMissingFromPoints", () => {
 
   it("accepts a point writing a multiplier as a word", () => {
     const missing = titleFiguresMissingFromPoints(
-      "Grab Targets 3-Fold EV Fleet Increase",
-      ["Grab plans to triple its electric vehicle fleet in Indonesia."],
+      "MerekTiga Targets 3-Fold EV Fleet Increase",
+      ["MerekTiga plans to triple its electric vehicle fleet in Indonesia."],
     );
 
     expect(missing).toStrictEqual([]);
@@ -88,7 +88,7 @@ describe("titleFiguresMissingFromPoints", () => {
 
   it("passes a heading carrying no figure", () => {
     const missing = titleFiguresMissingFromPoints(
-      "Telkom and CrowdStrike Establish Cooperation",
+      "Contoh Enam and Sample Corp Establish Cooperation",
       ["The cooperation focuses on AI-based cybersecurity solutions."],
     );
 

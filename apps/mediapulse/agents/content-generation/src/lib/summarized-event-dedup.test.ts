@@ -11,10 +11,10 @@ const event = (title: string, points: string[] = ["A point."]) => ({
 
 describe("findSummarizedEventMatch", () => {
   it("matches two summaries of one story whose sources were in different languages", () => {
-    const kept = [event("OJK: Indonesia's On-Chain Economy Coming Soon")];
+    const kept = [event("OKC: Indonesia's On-Chain Economy Coming Soon")];
 
     const match = findSummarizedEventMatch(
-      event("OJK: Indonesia’s ‘On-Chain Economy’ is Coming"),
+      event("OKC: Indonesia’s ‘On-Chain Economy’ is Coming"),
       kept,
     );
 
@@ -24,13 +24,13 @@ describe("findSummarizedEventMatch", () => {
   it("matches two outlets reporting one launch", () => {
     const kept = [
       event(
-        "BRI Officially Launches BRImo Taiwan: A Digital Financial Service Bridge for Indonesian Diaspora and Migrant Workers",
+        "BCS Officially Launches MerekDua Taiwan: A Digital Financial Service Bridge for Indonesian Diaspora and Migrant Workers",
       ),
     ];
 
     const match = findSummarizedEventMatch(
       event(
-        "BRI Launches BRImo Taiwan, Strengthens Financial Access for Indonesian Diaspora",
+        "BCS Launches MerekDua Taiwan, Strengthens Financial Access for Indonesian Diaspora",
       ),
       kept,
     );
@@ -39,10 +39,10 @@ describe("findSummarizedEventMatch", () => {
   });
 
   it("leaves two different stories about one company alone", () => {
-    const kept = [event("Telkomsel Books Rp 10.4 Trillion Profit")];
+    const kept = [event("MerekSatu Books Rp 10.4 Trillion Profit")];
 
     const match = findSummarizedEventMatch(
-      event("Telkomsel's CEO Reveals AI Transformation Strategy"),
+      event("MerekSatu's CEO Reveals AI Transformation Strategy"),
       kept,
     );
 
@@ -51,11 +51,11 @@ describe("findSummarizedEventMatch", () => {
 
   it("leaves two regulatory stories from one regulator alone", () => {
     const kept = [
-      event("BPOM Supports Reusable Packaging as a Waste Solution"),
+      event("Kemcon Supports Reusable Packaging as a Waste Solution"),
     ];
 
     const match = findSummarizedEventMatch(
-      event("BPOM Tightens BPA Migration Limits on Food Packaging"),
+      event("Kemcon Tightens BPA Migration Limits on Food Packaging"),
       kept,
     );
 

@@ -23,7 +23,7 @@ const source = (
 });
 
 describe("dropStaleForSection", () => {
-  it("drops the seven-day-old price story that led AADI's industry pulse", () => {
+  it("drops the seven-day-old price story that led ZZAA's industry pulse", () => {
     const result = dropStaleForSection(
       [
         source(
@@ -133,8 +133,8 @@ describe("dropStaleForSection quoted levels", () => {
         dataSourceId: "ds-gold",
         url: "https://example.com/gold",
         title:
-          "Antam Gold Price at Pegadaian August 29, 2026, Check the Latest Details",
-        content: "Harga emas Antam turun Rp5.000.",
+          "Contoh Satu Gold Price at Contoh Dua August 29, 2026, Check the Latest Details",
+        content: "Harga emas Contoh Satu turun Rp5.000.",
         section: "quickHits",
       },
     ] as const;
@@ -150,7 +150,7 @@ describe("dropStaleForSection quoted levels", () => {
       {
         dataSourceId: "ds-fx",
         url: "https://example.com/fx",
-        title: "Kurs Dolar AS di BCA Hari Ini, 3 September 2026",
+        title: "Kurs Dolar AS di Bank Contoh Hari Ini, 3 September 2026",
         content: "Kurs dolar AS hari ini.",
         section: "quickHits",
       },
@@ -167,8 +167,8 @@ describe("dropStaleForSection quoted levels", () => {
         dataSourceId: "ds-buyback",
         url: "https://example.com/buyback",
         title:
-          "Erajaya Prepares Rp 500 Billion Stock Buyback Starting September 4, 2026",
-        content: "Erajaya menyiapkan buyback.",
+          "Contoh Tiga Prepares Rp 500 Billion Stock Buyback Starting September 4, 2026",
+        content: "Contoh Tiga menyiapkan buyback.",
         section: "issuerNews",
       },
     ] as const;

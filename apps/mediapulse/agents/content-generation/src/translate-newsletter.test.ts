@@ -24,7 +24,7 @@ const sourceContent = JSON.stringify({
           title: "Revenue climbs",
           url: "https://example.com/a",
           author: "Jane Doe",
-          source: "Reuters",
+          source: "Example Media",
           points: ["Revenue rose 12.5% to $4.2B in Q1 2026.", "Margin held."],
         },
       ],
@@ -283,7 +283,7 @@ describe("translateNewsletter", () => {
     ]);
     expect(leadArticle?.url).toBe("https://example.com/a");
     expect(leadArticle?.author).toBe("Jane Doe");
-    expect(leadArticle?.source).toBe("Reuters");
+    expect(leadArticle?.source).toBe("Example Media");
     expect(promptedStrings).not.toContain("https://example.com/a");
     expect(promptedStrings).not.toContain("Jane Doe");
   });
@@ -452,7 +452,7 @@ describe("translateNewsletter", () => {
 
   it("keeps a point that overshoots the character budget rather than failing the run", async () => {
     const overLong =
-      "Telkom Akses membangun 366 ribu port baru dan menggelar 20.223 kilometer kabel serat optik pada semester I 2026.";
+      "Contoh Akses membangun 366 ribu port baru dan menggelar 20.223 kilometer kabel serat optik pada semester I 2026.";
     const generateObjectFn = vi.fn().mockResolvedValue({
       object: {
         subject: "Subjek",

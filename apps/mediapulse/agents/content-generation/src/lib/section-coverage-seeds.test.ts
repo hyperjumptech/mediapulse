@@ -37,12 +37,12 @@ describe("selectSectionCoverageSeeds", () => {
       }),
       source({
         dataSourceId: "dividend",
-        title: "BCA Tebar Dividen Interim, Nilainya Segini",
+        title: "BCS Tebar Dividen Interim, Nilainya Segini",
         section: "issuerPerformance",
         sectionScore: 0.75,
         content: null,
         description:
-          "BCA membagikan dividen interim Rp3,07 triliun, setara Rp25 per saham.",
+          "BCS membagikan dividen interim Rp3,07 triliun, setara Rp25 per saham.",
       }),
     ];
 

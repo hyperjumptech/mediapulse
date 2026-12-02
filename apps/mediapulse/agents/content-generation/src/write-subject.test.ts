@@ -16,26 +16,26 @@ import {
 
 describe("truncateOnWordBoundary", () => {
   it("returns text that already fits", () => {
-    expect(truncateOnWordBoundary("GoTo swings to H1 2026 profit", 48)).toBe(
-      "GoTo swings to H1 2026 profit",
-    );
+    expect(
+      truncateOnWordBoundary("Contoh Satu swings to H1 2026 profit", 48),
+    ).toBe("Contoh Satu swings to H1 2026 profit");
   });
 
   it("cuts on a word boundary rather than mid-word", () => {
-    const title = "Bank Neo Commerce profits rise amid liquidity, MSME push";
+    const title = "Bank Contoh Mitra profits rise amid liquidity, MSME push";
 
     expect(truncateOnWordBoundary(title, MAX_SUBJECT_LENGTH)).toBe(
-      "Bank Neo Commerce profits rise amid liquidity",
+      "Bank Contoh Mitra profits rise amid liquidity",
     );
   });
 
   it("strips punctuation left dangling by the cut", () => {
     expect(
       truncateOnWordBoundary(
-        "Kalbe Farma Sales Reach Rp 19.47 Trillion in H1-2026 Results",
+        "Contoh Dua Sales Reach Rp 19.47 Trillion in H1-2026 Results",
         MAX_SUBJECT_LENGTH,
       ),
-    ).toBe("Kalbe Farma Sales Reach Rp 19.47 Trillion in");
+    ).toBe("Contoh Dua Sales Reach Rp 19.47 Trillion in");
   });
 
   it("never splits a multi-byte character", () => {
@@ -59,20 +59,20 @@ describe("buildSubjectFallback", () => {
   it("uses the lead headline when it is clean", () => {
     expect(
       buildSubjectFallback([
-        "GoTo swings to H1 2026 profit",
-        "Grab holds share in Indonesia",
+        "Contoh Satu swings to H1 2026 profit",
+        "MerekSatu holds share in Indonesia",
       ]),
-    ).toBe("GoTo swings to H1 2026 profit");
+    ).toBe("Contoh Satu swings to H1 2026 profit");
   });
 
   it("skips a headline carrying non-Latin script", () => {
     const titles = [
-      "TBS Energi Utama Wins ESG 2026 Award on Coal to绿色 Infrastructure",
-      "Indika Energy Revenue Grows 19.9%",
+      "Contoh Tiga Wins ESG 2026 Award on Coal to绿色 Infrastructure",
+      "Contoh Empat Revenue Grows 19.9%",
     ];
 
     expect(buildSubjectFallback(titles)).toBe(
-      "Indika Energy Revenue Grows 19.9%",
+      "Contoh Empat Revenue Grows 19.9%",
     );
   });
 
@@ -89,19 +89,19 @@ describe("buildSubjectFallback", () => {
   it("skips a stock-market headline", () => {
     expect(
       buildSubjectFallback([
-        "Stock Recommendations for 20 November 2026: ICBP, INET, ASII, TLKM",
-        "XLSmart expands fiber network across Java",
+        "Stock Recommendations for 20 November 2026: ZZAI, ZZAJ, ZZAC, ZZAQ",
+        "MerekDua expands fiber network across Java",
       ]),
-    ).toBe("XLSmart expands fiber network across Java");
+    ).toBe("MerekDua expands fiber network across Java");
   });
 
   it("never exceeds the subject budget", () => {
     const result = buildSubjectFallback([
-      "Ministry of Energy and Mineral Resources Accommodates 2026 RKAB Revision in a Measured Way",
+      "Kementerian Contoh Energi dan Sumber Daya Accommodates 2026 RKAB Revision in a Measured Way",
     ]);
 
     expect(result.length).toBeLessThanOrEqual(MAX_SUBJECT_LENGTH);
-    expect(result).toBe("Ministry of Energy and Mineral Resources");
+    expect(result).toBe("Kementerian Contoh Energi dan Sumber Daya");
   });
 });
 
@@ -110,29 +110,32 @@ describe("buildSubjectPrompt — issuer context and sections", () => {
     const prompt = buildSubjectPrompt(
       [
         {
-          title: "MAPI opens Ace Hardware store",
+          title: "ZZAL opens MerekTiga store",
           section: "dealsAndMovements",
         },
       ],
-      { symbol: "BABY", name: "PT Multitrend Indo Tbk." },
+      { symbol: "ZZAD", name: "PT Contoh Lima Tbk." },
     );
 
-    expect(prompt).toContain(
-      "This issue is for BABY (PT Multitrend Indo Tbk.)",
-    );
+    expect(prompt).toContain("This issue is for ZZAD (PT Contoh Lima Tbk.)");
   });
 
   it("labels each headline with the section it landed in", () => {
     const prompt = buildSubjectPrompt(
       [
-        { title: "ANTM H1 production rises", section: "issuerPerformance" },
-        { title: "Vale Q2 profit up 39%", section: "competitiveLandscape" },
+        { title: "ZZAB H1 production rises", section: "issuerPerformance" },
+        {
+          title: "Contoh Enam Q2 profit up 39%",
+          section: "competitiveLandscape",
+        },
       ],
-      { symbol: "ANTM" },
+      { symbol: "ZZAB" },
     );
 
-    expect(prompt).toContain("- [issuerPerformance] ANTM H1 production rises");
-    expect(prompt).toContain("- [competitiveLandscape] Vale Q2 profit up 39%");
+    expect(prompt).toContain("- [issuerPerformance] ZZAB H1 production rises");
+    expect(prompt).toContain(
+      "- [competitiveLandscape] Contoh Enam Q2 profit up 39%",
+    );
   });
 
   it("omits the issuer line when no issuer identity is known", () => {
@@ -144,10 +147,10 @@ describe("buildSubjectPrompt — issuer context and sections", () => {
 
   it("still accepts bare title strings", () => {
     const prompt = buildSubjectPrompt(["Coal price falls 1.25%"], {
-      symbol: "AADI",
+      symbol: "ZZAA",
     });
 
-    expect(prompt).toContain("This issue is for AADI.");
+    expect(prompt).toContain("This issue is for ZZAA.");
     expect(prompt).toContain("- Coal price falls 1.25%");
   });
 });
@@ -172,11 +175,11 @@ describe("trimSubjectToBudget", () => {
 
   it("never returns a subject over the budget", () => {
     const overlong =
-      "Pacific Universal Controls Gains Majority of MAPI Shares After Tender";
+      "Example Universal Controls Gains Majority of ZZAL Shares After Tender";
     const result = trimSubjectToBudget(overlong);
 
     expect(result.length).toBeLessThanOrEqual(MAX_SUBJECT_LENGTH);
-    expect(result).toBe("Pacific Universal Controls Gains Majority");
+    expect(result).toBe("Example Universal Controls Gains Majority");
   });
 });
 
@@ -184,9 +187,9 @@ describe("subjectRejection", () => {
   it("rejects a subject carrying non-Latin script", () => {
     expect(
       subjectRejection(
-        "Telkom's H1 Revenue Rp75.9T with 6.2% Profit增长",
-        ["Telkom Records Revenue of Rp75.9 Trillion in H1 2026"],
-        { symbol: "TLKM" },
+        "Sampel's H1 Revenue Rp75.9T with 6.2% Profit增长",
+        ["Sampel Records Revenue of Rp75.9 Trillion in H1 2026"],
+        { symbol: "ZZAQ" },
       ),
     ).toBe("non-latin-script");
   });
@@ -194,11 +197,11 @@ describe("subjectRejection", () => {
   it("rejects a subject naming the issuer when no shipped headline does", () => {
     expect(
       subjectRejection(
-        "SOHO Profit Up 111.3% as KAEF Boosts Health Effort",
+        "ZZAP Profit Up 111.3% as ZZAK Boosts Health Effort",
         [
-          "Operating Profit Increased 111.3%, KAEF Accelerates National Health Priority Agenda",
+          "Operating Profit Increased 111.3%, ZZAK Accelerates National Health Priority Agenda",
         ],
-        { symbol: "SOHO" },
+        { symbol: "ZZAP" },
       ),
     ).toBe("issuer-not-in-issue");
   });
@@ -206,11 +209,9 @@ describe("subjectRejection", () => {
   it("accepts a subject naming the issuer when a headline names it too", () => {
     expect(
       subjectRejection(
-        "Robert Budi Hartono Becomes Sole BBCA Controller",
-        [
-          "Robert Budi Hartono Officially Becomes Sole Controller of BCA (BBCA)",
-        ],
-        { symbol: "BBCA" },
+        "Andi Contoh Becomes Sole ZZAE Controller",
+        ["Andi Contoh Officially Becomes Sole Controller of BCS (ZZAE)"],
+        { symbol: "ZZAE" },
       ),
     ).toBeNull();
   });
@@ -218,11 +219,11 @@ describe("subjectRejection", () => {
   it("rejects a subject about foreign selling across the index", () => {
     expect(
       subjectRejection(
-        "Foreign investors net sell Rp 947 M, EXCL supports IHSG",
+        "Foreign investors net sell Rp 947 M, ZZAF supports Indeks Contoh",
         [
-          "Foreign Investors Net Sell Rp 947 M at Weekend, MBMA, EXCL and MYOR Support IHSG",
+          "Foreign Investors Net Sell Rp 947 M at Weekend, ZZAM, ZZAF and ZZAO Support Indeks Contoh",
         ],
-        { symbol: "EXCL" },
+        { symbol: "ZZAF" },
       ),
     ).toBe("stock-market");
   });
@@ -230,9 +231,9 @@ describe("subjectRejection", () => {
   it("accepts a subject about a competitor that never names the issuer", () => {
     expect(
       subjectRejection(
-        "Grab raises 2026 forecast on rides growth",
-        ["Grab Raises 2026 Forecast as Rides, Driver Numbers Grow"],
-        { symbol: "GOTO" },
+        "MerekSatu raises 2026 forecast on rides growth",
+        ["MerekSatu Raises 2026 Forecast as Rides, Driver Numbers Grow"],
+        { symbol: "ZZAG" },
       ),
     ).toBeNull();
   });
@@ -241,61 +242,63 @@ describe("subjectRejection", () => {
 describe("resolveSubject", () => {
   it("trims an over-long subject to the budget on a word boundary", () => {
     const result = resolveSubject(
-      "Antam Gold Sales Hit 18 Tons as Export Rules Reverse",
-      ["Antam Gold Sales Reach 18 Tons in First Half of 2026"],
-      { symbol: "ANTM" },
+      "Contoh Gold Sales Hit 18 Tons as Export Rules Reverse",
+      ["Contoh Gold Sales Reach 18 Tons in First Half of 2026"],
+      { symbol: "ZZAB" },
     );
 
     expect(result.rejection).toBeNull();
-    expect(result.subject).toBe("Antam Gold Sales Hit 18 Tons as Export Rules");
+    expect(result.subject).toBe(
+      "Contoh Gold Sales Hit 18 Tons as Export Rules",
+    );
     expect(result.subject.length).toBeLessThanOrEqual(MAX_SUBJECT_LENGTH);
   });
 
   it("falls back to a shipped headline when the subject misattributes a competitor's result", () => {
     const titles = [
-      "Operating Profit Increased 111.3%, KAEF Accelerates National Health Priority Agenda",
+      "Operating Profit Increased 111.3%, ZZAK Accelerates National Health Priority Agenda",
     ];
     const result = resolveSubject(
-      "SOHO Profit Up 111.3% as KAEF Boosts Health Effort",
+      "ZZAP Profit Up 111.3% as ZZAK Boosts Health Effort",
       titles,
-      { symbol: "SOHO" },
+      { symbol: "ZZAP" },
     );
 
     expect(result.rejection).toBe("issuer-not-in-issue");
     expect(result.subject).toBe("Operating Profit Increased 111.3%");
-    expect(result.subject).not.toContain("SOHO");
+    expect(result.subject).not.toContain("ZZAP");
   });
 
   it("falls back when the subject carries non-Latin script", () => {
     const result = resolveSubject(
-      "Telkom's H1 Revenue Rp75.9T with 6.2% Profit增长",
-      ["Telkom Records Revenue of Rp75.9 Trillion in H1 2026"],
-      { symbol: "TLKM" },
+      "Sampel's H1 Revenue Rp75.9T with 6.2% Profit增长",
+      ["Sampel Records Revenue of Rp75.9 Trillion in H1 2026"],
+      { symbol: "ZZAQ" },
     );
 
     expect(result.rejection).toBe("non-latin-script");
     expect(result.subject).toBe(
-      "Telkom Records Revenue of Rp75.9 Trillion in H1",
+      "Sampel Records Revenue of Rp75.9 Trillion in H1",
     );
   });
 
   it("falls back past a stock-market headline to the issuer's own news", () => {
     const result = resolveSubject(
-      "Foreign investors net sell Rp 947 M, EXCL supports IHSG",
+      "Foreign investors net sell Rp 947 M, ZZAF supports Indeks Contoh",
       [
-        "Foreign Investors Net Sell Rp 947 M at Weekend, MBMA, EXCL and MYOR Support IHSG",
-        "XLSmart expands fiber network across Java",
+        "Foreign Investors Net Sell Rp 947 M at Weekend, ZZAM, ZZAF and ZZAO Support Indeks Contoh",
+        "MerekDua expands fiber network across Java",
       ],
-      { symbol: "EXCL" },
+      { symbol: "ZZAF" },
     );
 
     expect(result.rejection).toBe("stock-market");
-    expect(result.subject).toBe("XLSmart expands fiber network across Java");
+    expect(result.subject).toBe("MerekDua expands fiber network across Java");
   });
 
   it("returns the generic subject when the issue has no usable headline", () => {
     const result = resolveSubject("安全生产月", ["四半期決算"], {
-      symbol: "TLKM",
+      symbol: "ZZAQ",
     });
 
     expect(result.rejection).toBe("non-latin-script");
@@ -330,21 +333,21 @@ describe("trimSubjectToBudget cuts left by the 2026-08-31 batch", () => {
   it("drops a subordinating conjunction the budget cut a clause from", () => {
     expect(
       trimSubjectToBudget(
-        "Bank Mandiri Shares Keep Falling Despite Clarification",
+        "Bank Contoh Shares Keep Falling Despite Clarification",
       ),
-    ).toBe("Bank Mandiri Shares Keep Falling");
+    ).toBe("Bank Contoh Shares Keep Falling");
   });
 
   it("drops a lone participle left hanging after a comma", () => {
-    expect(trimSubjectToBudget("Linknet expands fiber network, boosting")).toBe(
-      "Linknet expands fiber network",
-    );
+    expect(
+      trimSubjectToBudget("MerekEmpat expands fiber network, boosting"),
+    ).toBe("MerekEmpat expands fiber network");
   });
 
   it("drops the clause the budget cut after a comma", () => {
     expect(
       trimSubjectToBudget(
-        "Operating Profit Increased 111.3%, KAEF Accelerates National Health",
+        "Operating Profit Increased 111.3%, ZZAK Accelerates National Health",
       ),
     ).toBe("Operating Profit Increased 111.3%");
   });
@@ -362,8 +365,8 @@ describe("trimSubjectToBudget cuts left by the 2026-08-31 batch", () => {
   });
 
   it("leaves a subject that already fits untouched", () => {
-    expect(trimSubjectToBudget("Antam posts Rp 6.91T profit in H1 2026")).toBe(
-      "Antam posts Rp 6.91T profit in H1 2026",
+    expect(trimSubjectToBudget("Contoh posts Rp 6.91T profit in H1 2026")).toBe(
+      "Contoh posts Rp 6.91T profit in H1 2026",
     );
   });
 });
@@ -383,10 +386,10 @@ describe("buildSubjectPrompt competitor-only issues", () => {
   it("tells the writer to frame the subject as competitive intelligence when no headline names the issuer", () => {
     const prompt = buildSubjectPrompt(
       [
-        { title: "Telkom's Normalized Profit Grows 6.2 Percent in H1 2026" },
-        { title: "Iforte Extends IBST Stock Tender Offer at Rp 5,400" },
+        { title: "Sampel's Normalized Profit Grows 6.2 Percent in H1 2026" },
+        { title: "Contoh Delapan Extends ZZAH Stock Tender Offer at Rp 5,400" },
       ],
-      { symbol: "MORA", name: "Mora Telematika Indonesia" },
+      { symbol: "ZZAN", name: "Contoh Tujuh" },
     );
 
     expect(prompt).toContain(COMPETITOR_ONLY_ISSUE_DIRECTIVE);
@@ -395,10 +398,10 @@ describe("buildSubjectPrompt competitor-only issues", () => {
   it("does not add the directive when a headline names the issuer", () => {
     const prompt = buildSubjectPrompt(
       [
-        { title: "MORA Adds Investment Credit Facility up to Rp 4 Trillion" },
-        { title: "Telkom's Normalized Profit Grows 6.2 Percent" },
+        { title: "ZZAN Adds Investment Credit Facility up to Rp 4 Trillion" },
+        { title: "Sampel's Normalized Profit Grows 6.2 Percent" },
       ],
-      { symbol: "MORA", name: "Mora Telematika Indonesia" },
+      { symbol: "ZZAN", name: "Contoh Tujuh" },
     );
 
     expect(prompt).not.toContain(COMPETITOR_ONLY_ISSUE_DIRECTIVE);
@@ -407,10 +410,13 @@ describe("buildSubjectPrompt competitor-only issues", () => {
   it("does not treat a competitor brand containing the symbol as issuer coverage", () => {
     const prompt = buildSubjectPrompt(
       [
-        { title: "MoraRepublic and Huawei Indonesia Establish a Partnership" },
-        { title: "MoraRepublic Supports Connectivity for a Jakarta Match" },
+        {
+          title:
+            "ZzanRepublic and Sample Corp Indonesia Establish a Partnership",
+        },
+        { title: "ZzanRepublic Supports Connectivity for a Jakarta Match" },
       ],
-      { symbol: "WIFI", name: "Solusi Sinergi Digital" },
+      { symbol: "ZZAR", name: "Contoh Sembilan" },
     );
 
     expect(prompt).toContain(COMPETITOR_ONLY_ISSUE_DIRECTIVE);
@@ -427,7 +433,7 @@ describe("trimSubjectToBudget never leaves half a clause after a comma", () => {
   it("does not leave a ticker reading as the object of the first clause", () => {
     expect(
       trimSubjectToBudget(
-        "Foreign investors net sell Rp 947 M, EXCL supports IHSG",
+        "Foreign investors net sell Rp 947 M, ZZAF supports Indeks Contoh",
       ),
     ).toBe("Foreign investors net sell Rp 947 M");
   });
@@ -435,22 +441,22 @@ describe("trimSubjectToBudget never leaves half a clause after a comma", () => {
   it("keeps the word cut when too little would stand before the comma", () => {
     expect(
       trimSubjectToBudget(
-        "Telkom, XL merge fiber units in Rp 10 trillion deal",
+        "Sampel, MD merge fiber units in Rp 10 trillion deal",
       ),
-    ).toBe("Telkom, XL merge fiber units in Rp 10 trillion");
+    ).toBe("Sampel, MD merge fiber units in Rp 10 trillion");
   });
 
   it("ignores a thousands separator when looking for a clause comma", () => {
     expect(
       trimSubjectToBudget(
-        "Antam ships 1,250 tons of nickel ore to smelters in Sulawesi",
+        "Contoh ships 1,250 tons of nickel ore to smelters in Sulawesi",
       ),
-    ).toBe("Antam ships 1,250 tons of nickel ore");
+    ).toBe("Contoh ships 1,250 tons of nickel ore");
   });
 
   it("leaves a two-part subject that fits the budget whole", () => {
     expect(
-      trimSubjectToBudget("Indosat profit rises 12%, ARPU holds steady"),
-    ).toBe("Indosat profit rises 12%, ARPU holds steady");
+      trimSubjectToBudget("MerekLima profit rises 12%, ARPU holds steady"),
+    ).toBe("MerekLima profit rises 12%, ARPU holds steady");
   });
 });

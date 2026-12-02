@@ -19,7 +19,7 @@ describe("startsWithUnanchoredFigure", () => {
   it("flags a figure-led point that lost the noun it measures", () => {
     expect(
       startsWithUnanchoredFigure(
-        "11.9% quarterly to 664,000 tons, per Devi Harjoto's report dated August 12, 2026.",
+        "11.9% quarterly to 664,000 tons, per Andi Contoh's report dated August 12, 2026.",
       ),
     ).toBe(true);
   });
@@ -33,12 +33,12 @@ describe("startsWithUnanchoredFigure", () => {
   it("accepts a percentage anchored by the noun it measures", () => {
     expect(
       startsWithUnanchoredFigure(
-        "85% of 735 Telkomsel BTS sites in NTT have been restored after the earthquake",
+        "85% of 735 MerekSatu BTS sites in NTT have been restored after the earthquake",
       ),
     ).toBe(false);
     expect(
       startsWithUnanchoredFigure(
-        "90% of BCA Digital app users are under 40, aligning with the Gen Z focus.",
+        "90% of BCS Digital app users are under 40, aligning with the Gen Z focus.",
       ),
     ).toBe(false);
   });
@@ -46,7 +46,7 @@ describe("startsWithUnanchoredFigure", () => {
   it("accepts a count-led point naming its subject", () => {
     expect(
       startsWithUnanchoredFigure(
-        "8,100 GrabMerchant partners participated in the campaign supporting drivers",
+        "8,100 MerekDua merchant partners participated in the campaign supporting drivers",
       ),
     ).toBe(false);
     expect(
@@ -111,7 +111,7 @@ describe("looksTruncated", () => {
       looksTruncated("Partnership strengthens national pharma via tech and"),
     ).toBe(true);
     expect(
-      looksTruncated("TCBI will launch products combining SBP and TSN"),
+      looksTruncated("ZZAE will launch products combining SBP and TSN"),
     ).toBe(false);
   });
 
@@ -152,7 +152,7 @@ describe("startsMidSentence", () => {
   });
 
   it("keeps a point opening on a capital or a digit", () => {
-    expect(startsMidSentence("Telkom Akses built 366,000 new ports.")).toBe(
+    expect(startsMidSentence("Contoh Satu built 366,000 new ports.")).toBe(
       false,
     );
     expect(startsMidSentence("366,000 new ports were built in H1 2026.")).toBe(
@@ -161,7 +161,7 @@ describe("startsMidSentence", () => {
   });
 
   it("keeps a brand carrying an interior capital", () => {
-    expect(startsMidSentence("eFishery raised a new funding round.")).toBe(
+    expect(startsMidSentence("eContoh raised a new funding round.")).toBe(
       false,
     );
     expect(startsMidSentence("iPhone shipments rose 4% in Q2.")).toBe(false);
@@ -181,7 +181,7 @@ describe("describesFetchFailure", () => {
     ).toBe(true);
     expect(
       describesFetchFailure(
-        "Website sekbernews.id shows error code 520 and cannot display page content",
+        "Website berita.example.id shows error code 520 and cannot display page content",
       ),
     ).toBe(true);
     expect(
@@ -191,7 +191,7 @@ describe("describesFetchFailure", () => {
     ).toBe(true);
     expect(
       describesFetchFailure(
-        "No detailed information on Telkom Indonesia's data center expansion available",
+        "No detailed information on Contoh Dua's data center expansion available",
       ),
     ).toBe(true);
     expect(
@@ -241,11 +241,11 @@ describe("describesFetchFailure", () => {
 describe("sanitizeSummaryPoints", () => {
   it("trims a point cut off at the budget back to its last complete clause", () => {
     const result = sanitizeSummaryPoints([
-      "DCII posted revenue of Rp1.77 trillion and net profit of Rp732.5 billion in H1 2026, up 10.9% and 9.",
+      "ZZAA posted revenue of Rp1.77 trillion and net profit of Rp732.5 billion in H1 2026, up 10.9% and 9.",
     ]);
 
     expect(result.points).toEqual([
-      "DCII posted revenue of Rp1.77 trillion and net profit of Rp732.5 billion in H1 2026.",
+      "ZZAA posted revenue of Rp1.77 trillion and net profit of Rp732.5 billion in H1 2026.",
     ]);
     expect(result.dropped).toHaveLength(0);
   });
@@ -270,17 +270,17 @@ describe("sanitizeSummaryPoints", () => {
 
   it("drops a figure-led point that lost its subject and keeps the rest", () => {
     const result = sanitizeSummaryPoints([
-      "ANTM Q2-2026 gold sales volume rose 15.4% quarterly to 309,200 troy ounces.",
-      "11.9% quarterly to 664,000 tons, per Devi Harjoto's report dated August 12, 2026.",
+      "ZZAB Q2-2026 gold sales volume rose 15.4% quarterly to 309,200 troy ounces.",
+      "11.9% quarterly to 664,000 tons, per Andi Contoh's report dated August 12, 2026.",
     ]);
 
     expect(result.points).toEqual([
-      "ANTM Q2-2026 gold sales volume rose 15.4% quarterly to 309,200 troy ounces.",
+      "ZZAB Q2-2026 gold sales volume rose 15.4% quarterly to 309,200 troy ounces.",
     ]);
     expect(result.dropped).toEqual([
       {
         point:
-          "11.9% quarterly to 664,000 tons, per Devi Harjoto's report dated August 12, 2026.",
+          "11.9% quarterly to 664,000 tons, per Andi Contoh's report dated August 12, 2026.",
         reason: "figure_without_subject",
       },
     ]);
@@ -308,13 +308,11 @@ describe("sanitizeSummaryPoints", () => {
       "Third-party funds rose 14.36% to Rp47.9 trillion by 202",
     );
     const result = sanitizeSummaryPoints([
-      "CIMB Niaga won Best SME Bank Indonesia 2026.",
+      "Contoh Tiga won Best SME Bank 2026.",
       truncated,
     ]);
 
-    expect(result.points).toEqual([
-      "CIMB Niaga won Best SME Bank Indonesia 2026.",
-    ]);
+    expect(result.points).toEqual(["Contoh Tiga won Best SME Bank 2026."]);
     expect(result.dropped).toEqual([{ point: truncated, reason: "truncated" }]);
   });
 
@@ -330,9 +328,9 @@ describe("sanitizeSummaryPoints", () => {
 
   it("empties an article built entirely from an error page", () => {
     const result = sanitizeSummaryPoints([
-      "Website sekbernews.id shows error code 520 and cannot display page content",
+      "Website berita.example.id shows error code 520 and cannot display page content",
       "Unknown connection issue between Cloudflare and origin web server occurred",
-      "No detailed information on Telkom Indonesia's data center expansion available",
+      "No detailed information on Contoh Dua's data center expansion available",
     ]);
 
     expect(result.points).toEqual([]);
@@ -348,7 +346,7 @@ describe("lacksSubstance", () => {
   it("flags a point reporting what the article did not detail", () => {
     expect(
       lacksSubstance(
-        "Purpose of new credit and relation to BSI repayment not detailed.",
+        "Purpose of new credit and relation to BSS repayment not detailed.",
       ),
     ).toBe(true);
     expect(lacksSubstance("Terms of the agreement were not specified.")).toBe(
@@ -375,9 +373,7 @@ describe("lacksSubstance", () => {
 
   it("keeps a company declining to disclose a figure, which is ordinary deal reporting", () => {
     expect(
-      lacksSubstance(
-        "Mitra Adiperkasa did not disclose the transaction value.",
-      ),
+      lacksSubstance("Contoh Empat did not disclose the transaction value."),
     ).toBe(false);
     expect(lacksSubstance("No financial details were disclosed.")).toBe(false);
   });
@@ -404,19 +400,19 @@ describe("lacksSubstance", () => {
 describe("sanitizeSummaryPoints — no-substance points", () => {
   it("drops the absent-information point and keeps the facts beside it", () => {
     const result = sanitizeSummaryPoints([
-      "DKHH secures Rp74 billion investment credit facility from Bank Mandiri.",
-      "DKHH repays Rp40.22 billion financing early at PT Bank Syariah Indonesia.",
-      "Purpose of new credit and relation to BSI repayment not detailed.",
+      "ZZAC secures Rp74 billion investment credit facility from Bank Contoh.",
+      "ZZAC repays Rp40.22 billion financing early at PT Bank Syariah Sampel.",
+      "Purpose of new credit and relation to BSS repayment not detailed.",
     ]);
 
     expect(result.points).toEqual([
-      "DKHH secures Rp74 billion investment credit facility from Bank Mandiri.",
-      "DKHH repays Rp40.22 billion financing early at PT Bank Syariah Indonesia.",
+      "ZZAC secures Rp74 billion investment credit facility from Bank Contoh.",
+      "ZZAC repays Rp40.22 billion financing early at PT Bank Syariah Sampel.",
     ]);
     expect(result.dropped).toEqual([
       {
         point:
-          "Purpose of new credit and relation to BSI repayment not detailed.",
+          "Purpose of new credit and relation to BSS repayment not detailed.",
         reason: "no_substance",
       },
     ]);
@@ -446,14 +442,14 @@ describe("trimToBudget", () => {
 
   it("cuts an over-long point back to its last complete clause", () => {
     const point =
-      "Bank Mandiri posted a net profit of Rp30.41 trillion in the first half of 2026, and management guided to further growth across its corporate lending book.";
+      "Bank Contoh posted a net profit of Rp30.41 trillion in the first half of 2026, and management guided to further growth across its corporate lending book.";
 
     expect(point.length).toBeGreaterThan(MAX_POINT_LENGTH);
 
     const trimmed = trimToBudget(point);
 
     expect(trimmed).toBe(
-      "Bank Mandiri posted a net profit of Rp30.41 trillion in the first half of 2026.",
+      "Bank Contoh posted a net profit of Rp30.41 trillion in the first half of 2026.",
     );
   });
 
@@ -469,7 +465,7 @@ describe("trimToBudget", () => {
 describe("sanitizeSummaryPoints — budget enforcement", () => {
   it("never emits a point longer than the budget", () => {
     const result = sanitizeSummaryPoints([
-      "Bank Mandiri posted a net profit of Rp30.41 trillion in the first half of 2026, and management guided to further growth across its corporate lending book.",
+      "Bank Contoh posted a net profit of Rp30.41 trillion in the first half of 2026, and management guided to further growth across its corporate lending book.",
     ]);
 
     expect(result.points).toHaveLength(1);
@@ -490,9 +486,9 @@ describe("sanitizeSummaryPoints — budget enforcement", () => {
 
 describe("looksTruncated on abbreviations and trailing fragments", () => {
   it.each([
-    "Prof Ida Nurlinda said the Industrial Zone Bill should not re-regulate land issues already covered by Law No.",
-    "Minister Meutya Hafid officially bans all cellular operators from forfeiting customers' remaining internet quota per Circular No.",
-    "BPOM supports domestic innovation through special regulatory pathways per BPOM regulations No. 8 and No.",
+    "Prof Citra Contoh said the Industrial Zone Bill should not re-regulate land issues already covered by Law No.",
+    "Minister Budi Sampel officially bans all cellular operators from forfeiting customers' remaining internet quota per Circular No.",
+    "Kemcon supports domestic innovation through special regulatory pathways per Kemcon regulations No. 8 and No.",
   ])("treats a point stopping on an abbreviation as truncated: %s", (point) => {
     expect(looksTruncated(point)).toBe(true);
   });
@@ -506,8 +502,8 @@ describe("looksTruncated on abbreviations and trailing fragments", () => {
 
   it.each([
     "Indonesia targets 69.5 GW additional power capacity by 2034.",
-    "TLKM's NeutraDC targets 300-500 MW total data center capacity by 2030.",
-    "Grab expects the deal to add at least $60 million in adjusted core profit by 2028",
+    "ZZAD's MerekTiga targets 300-500 MW total data center capacity by 2030.",
+    "MerekDua expects the deal to add at least $60 million in adjusted core profit by 2028",
     "Indonesia's data center capacity to increase from 580 MW to 3.5 GW by 2030",
   ])("leaves a sentence ending on a target year alone: %s", (point) => {
     expect(looksTruncated(point)).toBe(false);
@@ -518,17 +514,17 @@ describe("looksTruncated on abbreviations and trailing fragments", () => {
   });
 
   it.each([
-    "The Ministry of Energy set the reference coal price at US$126.87 per ton for early September 2026.",
-    "Bank Mandiri booked net profit of Rp30.4 trillion in H1 2026, up 24.4% year on year.",
-    "Telkomsel net profit rose 8.3% year on year, to Rp10.4 trillion.",
-    "Bank Indonesia raised its macroprudential liquidity incentive to 6%.",
+    "Kementerian Contoh set the reference coal price at US$126.87 per ton for early September 2026.",
+    "Bank Contoh booked net profit of Rp30.4 trillion in H1 2026, up 24.4% year on year.",
+    "MerekSatu net profit rose 8.3% year on year, to Rp10.4 trillion.",
+    "Bank Sentral Contoh raised its macroprudential liquidity incentive to 6%.",
   ])("leaves a complete sentence alone: %s", (point) => {
     expect(looksTruncated(point)).toBe(false);
   });
 
   it("drops a point whose only clause boundary would still end on an abbreviation", () => {
     const point =
-      "BPOM supports domestic innovation through special regulatory pathways per BPOM regulations No. 8 and No.";
+      "Kemcon supports domestic innovation through special regulatory pathways per Kemcon regulations No. 8 and No.";
 
     const result = sanitizeSummaryPoints([point]);
 

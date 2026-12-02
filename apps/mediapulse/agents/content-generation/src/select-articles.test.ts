@@ -28,7 +28,7 @@ describe("selectArticles", () => {
         sectionScore: 0.75,
         publisherAuthority: 5,
         content:
-          "BCA membagikan dividen interim Rp3,07 triliun, Rp25 per saham.",
+          "BCS membagikan dividen interim Rp3,07 triliun, Rp25 per saham.",
       }),
     ];
 
@@ -260,13 +260,13 @@ describe("selectArticles", () => {
     const sources = [
       source({
         title: "Kept",
-        url: "https://market.bisnis.com/read/20260811/192/1995348/itmg",
+        url: "https://news.example.co.id/read/20260811/192/1995348/zzaa",
         section: "competitiveLandscape",
         sectionScore: 0.6,
       }),
       source({
         title: "Syndication Mirror",
-        url: "https://achmadnurhidayat.id/saham-bri-melonjak-pembelian-asing",
+        url: "https://contoh.sch.id/saham-bcs-melonjak-pembelian-asing",
         section: "competitiveLandscape",
         sectionScore: 0.9,
       }),
@@ -288,7 +288,7 @@ describe("selectArticles", () => {
       }),
       source({
         title: "Publisher Article",
-        url: "https://keuangan.kontan.co.id/news/pembiayaan-emas-bca-syariah-melonjak",
+        url: "https://news.example.co.id/news/pembiayaan-emas-bcs-syariah-melonjak",
         section: "issuerPerformance",
         sectionScore: 0.6,
       }),
@@ -306,7 +306,7 @@ describe("selectArticles", () => {
     const sources = [
       source({
         title: "Contributed Performance",
-        url: "https://www.readers.id/laba-bersih-itmg-naik-semester-i-2026",
+        url: "https://www.readers.id/laba-bersih-zzaa-naik-semester-i-2026",
         section: "issuerPerformance",
         sectionScore: 0.8,
       }),
@@ -318,7 +318,7 @@ describe("selectArticles", () => {
       }),
       source({
         title: "Contributed Quick Hit",
-        url: "https://www.readers.id/aces-perkuat-stok-naikkan-harga-2026",
+        url: "https://www.readers.id/zzab-perkuat-stok-naikkan-harga-2026",
         section: "quickHits",
         sectionScore: 0.4,
       }),
@@ -330,7 +330,7 @@ describe("selectArticles", () => {
       }),
       source({
         title: "Publisher Article",
-        url: "https://investasi.kontan.co.id/news/laba-bersih-itmg-naik",
+        url: "https://news.example.co.id/news/laba-bersih-zzaa-naik",
         section: "issuerPerformance",
         sectionScore: 0.5,
       }),
