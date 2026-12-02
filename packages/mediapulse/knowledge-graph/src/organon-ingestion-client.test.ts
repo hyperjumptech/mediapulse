@@ -822,6 +822,37 @@ describe("market relations and listed companies", () => {
     expect(companies).toEqual(new Map([["MAPB", `${ID}mapb-1`]]));
   });
 
+  it("looks tickers up in stated triples only, without inference", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => sparqlResponse([]));
+    const client = createClient(fetchImpl);
+
+    await client.listedCompanyIrisByTicker(["MAPB"]);
+
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const [url] = fetchImpl.mock.calls[0] ?? [];
+    expect(url).toBe("https://organon.example/api/v1/sparql");
+  });
+
+  it("keeps the stated listed company when a company linked to it with sameAs would sort first", async () => {
+    const sameAsPartner = `${ID}map-boga`;
+    const fetchImpl = vi.fn<typeof fetch>(async (input) =>
+      sparqlResponse(
+        String(input).includes("inferred=true")
+          ? [
+              { ticker: literal("MAPB"), company: uri(MAPB) },
+              { ticker: literal("MAPB"), company: uri(sameAsPartner) },
+            ]
+          : [{ ticker: literal("MAPB"), company: uri(MAPB) }],
+      ),
+    );
+    const client = createClient(fetchImpl);
+
+    const companies = await client.listedCompanyIrisByTicker(["MAPB"]);
+
+    expect(sameAsPartner < MAPB).toBe(true);
+    expect(companies).toEqual(new Map([["MAPB", MAPB]]));
+  });
+
   it("puts each symbol in the VALUES list as a quoted string", () => {
     expect(listedCompaniesByTickerQuery(["MAPB", "MAPI"])).toContain(
       'VALUES ?ticker { "MAPB" "MAPI" }',

@@ -571,6 +571,13 @@ export const createOrganonIngestionClient = ({
     timeoutMs,
     fetchImpl,
   });
+  const runStatedSparql = createOrganonSparqlClient({
+    baseUrl,
+    apiKey,
+    timeoutMs,
+    fetchImpl,
+    includeInferred: false,
+  });
   const runHistorySparql = createOrganonSparqlClient({
     baseUrl,
     apiKey,
@@ -767,7 +774,7 @@ export const createOrganonIngestionClient = ({
       const unique = [...new Set(symbols)].filter(isTickerSymbol);
       const companyBySymbol = new Map<string, string>();
       for (let start = 0; start < unique.length; start += MAX_IRIS_PER_QUERY) {
-        const bindings = await runSparql(
+        const bindings = await runStatedSparql(
           listedCompaniesByTickerQuery(
             unique.slice(start, start + MAX_IRIS_PER_QUERY),
           ),
