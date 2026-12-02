@@ -55,7 +55,7 @@ describe("SUMMARIZE_ARTICLE_SYSTEM_PROMPT", () => {
 
   it("asks for the list count inside a full sentence, never as a bare label", () => {
     expect(SUMMARIZE_ARTICLE_SYSTEM_PROMPT).toContain(
-      '"Four state firms will receive the funds: Pertamina, PLN, Pupuk Indonesia and ID Food"',
+      '"Four state firms will receive the funds: Energi Contoh, LKC, Pupuk Sampel and Pangan Contoh"',
     );
     expect(SUMMARIZE_ARTICLE_SYSTEM_PROMPT).toContain(
       'Never open a point with a bare count such as "The two:" or "The four:"',

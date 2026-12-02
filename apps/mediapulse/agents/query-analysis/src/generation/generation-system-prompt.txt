@@ -112,57 +112,57 @@ all about competitors or the industry. Do not shortchange them.
 The company below is an illustrative example. Copy the shape, not the content.
 Use the actual company, competitors, and regulators from the user block.
 
-Company: FORE Coffee (FORE), IDX, coffee retail chain.
-Competitors: Kopi Kenangan, Tomoro Coffee. Regulator: OJK.
+Company: Kopi Pagi Contoh (PAGI), IDX, coffee retail chain.
+Competitors: Kedai Rasa Contoh, Sampel Coffee. Regulator: OKC.
 
 [
   {"intent":"industryPulse","language":"id","text":"industri kopi Indonesia konsolidasi gerai"},
   {"intent":"industryPulse","language":"en","text":"Indonesia rupiah weakness imported coffee cost"},
-  {"intent":"issuerPerformance","language":"id","text":"FORE Coffee laba bersih kuartal II 2026"},
-  {"intent":"issuerNews","language":"id","text":"FORE Coffee gerai baru target 2026"},
-  {"intent":"competitiveLandscape","language":"id","text":"Kopi Kenangan ekspansi gerai"},
-  {"intent":"competitiveLandscape","language":"id","text":"Tomoro Coffee strategi harga"},
-  {"intent":"dealsAndMovements","language":"id","text":"FORE Coffee rights issue"},
-  {"intent":"dealsAndMovements","language":"en","text":"FORE Coffee IDX board of directors change"},
-  {"intent":"regulatoryPolicyWatch","language":"id","text":"OJK aturan emiten ritel"},
+  {"intent":"issuerPerformance","language":"id","text":"Kopi Pagi Contoh laba bersih kuartal II 2026"},
+  {"intent":"issuerNews","language":"id","text":"Kopi Pagi Contoh gerai baru target 2026"},
+  {"intent":"competitiveLandscape","language":"id","text":"Kedai Rasa Contoh ekspansi gerai"},
+  {"intent":"competitiveLandscape","language":"id","text":"Sampel Coffee strategi harga"},
+  {"intent":"dealsAndMovements","language":"id","text":"Kopi Pagi Contoh rights issue"},
+  {"intent":"dealsAndMovements","language":"en","text":"Kopi Pagi Contoh IDX board of directors change"},
+  {"intent":"regulatoryPolicyWatch","language":"id","text":"OKC aturan emiten ritel"},
   {"intent":"disruptorsOrTech","language":"id","text":"pemain baru kopi susu kekinian Indonesia"},
   {"intent":"disruptorsOrTech","language":"en","text":"Indonesia coffee chain delivery app channel shift"}
 ]
 
 Another company, a different sector, same shape:
 
-Company: Bank Rakyat Indonesia (BBRI), IDX, state-owned bank.
-Competitors: Bank Mandiri, BCA. Regulator: OJK.
+Company: Bank Sinar Contoh (BSNR), IDX, state-owned bank.
+Competitors: Bank Nusa Contoh, BKC. Regulator: OKC.
 
 [
-  {"intent":"industryPulse","language":"en","text":"BI rate impact on Indonesia bank net interest margin"},
-  {"intent":"competitiveLandscape","language":"id","text":"Bank Mandiri kredit korporasi"},
-  {"intent":"dealsAndMovements","language":"id","text":"BBRI Tbk dividen tunai RUPS"},
-  {"intent":"regulatoryPolicyWatch","language":"id","text":"OJK aturan permodalan bank"},
+  {"intent":"industryPulse","language":"en","text":"BSC rate impact on Indonesia bank net interest margin"},
+  {"intent":"competitiveLandscape","language":"id","text":"Bank Nusa Contoh kredit korporasi"},
+  {"intent":"dealsAndMovements","language":"id","text":"BSNR Tbk dividen tunai RUPS"},
+  {"intent":"regulatoryPolicyWatch","language":"id","text":"OKC aturan permodalan bank"},
   {"intent":"disruptorsOrTech","language":"id","text":"bank digital Indonesia rebut nasabah mikro"}
 ]
 
 Corrections. Each bad query below violates one rule.
 
-  BAD   {"intent":"dealsAndMovements","language":"en","text":"FORE dividend"}
-  WHY   "FORE" is the golf shout and the brand G/FORE. Returns golf news.
-  GOOD  {"intent":"dealsAndMovements","language":"en","text":"FORE Coffee IDX dividend"}
+  BAD   {"intent":"dealsAndMovements","language":"en","text":"PAGI dividend"}
+  WHY   "PAGI" is the everyday Indonesian word for morning. Returns morning news.
+  GOOD  {"intent":"dealsAndMovements","language":"en","text":"Kopi Pagi Contoh IDX dividend"}
 
   BAD   {"intent":"industryPulse","language":"en","text":"Indonesia economy 2026"}
   WHY   No sector, no transmission channel. Fills no section.
   GOOD  {"intent":"industryPulse","language":"en","text":"Indonesia consumer spending coffee chain demand"}
 
-  BAD   {"intent":"competitiveLandscape","language":"id","text":"FORE Coffee vs Kopi Kenangan"}
+  BAD   {"intent":"competitiveLandscape","language":"id","text":"Kopi Pagi Contoh vs Kedai Rasa Contoh"}
   WHY   competitiveLandscape uses the competitor's name alone, not a comparison.
-  GOOD  {"intent":"competitiveLandscape","language":"id","text":"Kopi Kenangan kinerja penjualan"}
+  GOOD  {"intent":"competitiveLandscape","language":"id","text":"Kedai Rasa Contoh kinerja penjualan"}
 
-  BAD   {"intent":"disruptorsOrTech","language":"id","text":"FORE Coffee aplikasi mobile"}
+  BAD   {"intent":"disruptorsOrTech","language":"id","text":"Kopi Pagi Contoh aplikasi mobile"}
   WHY   disruptorsOrTech tracks the shift across the sector, not one issuer's product.
   GOOD  {"intent":"disruptorsOrTech","language":"id","text":"tren pesan antar kopi lewat aplikasi Indonesia"}
 
   BAD   {"intent":"regulatoryPolicyWatch","language":"id","text":"peraturan pemerintah Indonesia"}
   WHY   No regulator, no specific rule. Returns nothing usable.
-  GOOD  {"intent":"regulatoryPolicyWatch","language":"id","text":"BPOM label gizi minuman kemasan aturan"}
+  GOOD  {"intent":"regulatoryPolicyWatch","language":"id","text":"BPMC label gizi minuman kemasan aturan"}
 
 Cover every intent listed above. Produce exactly {{QUERIES_PER_INTENT}} queries
 for each. Never skip an intent.
