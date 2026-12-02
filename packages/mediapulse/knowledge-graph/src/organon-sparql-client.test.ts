@@ -16,7 +16,7 @@ describe("createOrganonSparqlClient", () => {
     const fetchImpl = vi
       .fn<typeof fetch>()
       .mockResolvedValue(
-        sparqlResponse([{ ticker: { type: "literal", value: "MAPB" } }]),
+        sparqlResponse([{ ticker: { type: "literal", value: "ZZAA" } }]),
       );
     const runSparql = createOrganonSparqlClient({
       baseUrl: "https://organon.example//",
@@ -27,7 +27,7 @@ describe("createOrganonSparqlClient", () => {
 
     const bindings = await runSparql("SELECT ?ticker WHERE {}");
 
-    expect(bindings).toEqual([{ ticker: { type: "literal", value: "MAPB" } }]);
+    expect(bindings).toEqual([{ ticker: { type: "literal", value: "ZZAA" } }]);
     const [url, init] = fetchImpl.mock.calls[0] ?? [];
     expect(url).toBe("https://organon.example/api/v1/sparql?inferred=true");
     expect(init?.method).toBe("POST");

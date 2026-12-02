@@ -13,7 +13,7 @@ import {
 /** Builds article-like body text with at least 80 unique words. */
 const cleanArticleBody = (): string =>
   [
-    "Bank Central Asia announced strategic expansion plans across regional markets.",
+    "Bank Contoh Satu announced strategic expansion plans across regional markets.",
     "The company reported improved margins, higher loan growth, and stronger risk controls.",
     ...Array.from(
       { length: 90 },
@@ -68,7 +68,7 @@ describe("runQualityGate", () => {
   it("allows clean article content", () => {
     // Act
     const decision = runQualityGate(
-      "Bank Central Asia expands regional operations",
+      "Bank Contoh Satu expands regional operations",
       cleanArticleBody(),
       "https://example.com/article",
     );
@@ -235,7 +235,7 @@ describe("classifyNonArticleContent alias", () => {
   it("re-exports runQualityGate behavior", () => {
     // Act
     const decision = classifyNonArticleContent(
-      "Bank Central Asia expands regional operations",
+      "Bank Contoh Satu expands regional operations",
       cleanArticleBody(),
     );
 

@@ -14,7 +14,7 @@ describe("postNewsletterFeedbackRecordBodySchema", () => {
     const parsed = postNewsletterFeedbackRecordBodySchema.parse({
       graphMessageId: "graph-1",
       senderEmail: "reader@example.com",
-      subject: "Re: Your AAPL newsletter",
+      subject: "Re: Your ZZAA newsletter",
       rawBody: "Loved this, keep it coming!",
       receivedAt: "2026-01-01T10:00:00.000Z",
       inReplyToMessageId: "<nl.news-1.ut-1@mediapulse>",

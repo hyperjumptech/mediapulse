@@ -18,7 +18,7 @@ describe("newsletterExclusionOf", () => {
     // Assert
     expect(
       newsletterExclusionOf(
-        "https://www.readers.id/read/telkom-perluas-jaringan-fiber-di-ntt",
+        "https://www.readers.id/read/contoh-satu-perluas-jaringan-fiber-di-ntt",
       ),
     ).toBe("user_generated");
   });
@@ -27,7 +27,7 @@ describe("newsletterExclusionOf", () => {
     // Assert
     expect(
       newsletterExclusionOf(
-        "https://money.kompas.com/read/2026/10/29/142831426/laba-antm-tembus-rp-966-triliun-apa-katalis-sahamnya",
+        "https://money.example.com/read/2026/10/29/142831426/laba-zzaa-tembus-rp-966-triliun-apa-katalis-sahamnya",
       ),
     ).toBeUndefined();
   });
@@ -37,12 +37,12 @@ describe("withoutNewsletterExclusions", () => {
   it("drops excluded sources and keeps the rest in order", () => {
     // Arrange
     const sources = [
-      { id: "a", url: "https://www.swa.co.id/read/telkom-laba-naik" },
+      { id: "a", url: "https://media.example.com/read/contoh-satu-laba-naik" },
       { id: "b", url: GOOGLE_NEWS_LINK },
       { id: "c", url: "https://www.readers.id/read/opini-tarif-ojol" },
       {
         id: "d",
-        url: "https://www.ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Terbitkan-Aturan-Penjaminan-Polis.aspx",
+        url: "https://www.example.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OKC-Terbitkan-Aturan-Penjaminan-Polis.aspx",
       },
     ];
 

@@ -216,18 +216,18 @@ describe("fetchSourceBodies", () => {
     const requested: RequestedFetchSource[] = [
       {
         dataSourceId: "ds-1",
-        url: "https://kontan.co.id/undated",
+        url: "https://news.example.co.id/undated",
         title: "One",
       },
     ];
     const oneDayAgoInWholeSeconds =
       Math.floor((Date.now() - 86_400_000) / 1000) * 1000;
     const recentPublishedAt = new Date(oneDayAgoInWholeSeconds).toISOString();
-    const body = `<meta property="article:published_time" content="${recentPublishedAt}" /> Alfamart siap gelontorkan`;
+    const body = `<meta property="article:published_time" content="${recentPublishedAt}" /> MerekDua siap gelontorkan`;
     const performWebFetchFn = vi
       .fn()
       .mockResolvedValue([
-        successOutcome("https://kontan.co.id/undated", body, "tavily"),
+        successOutcome("https://news.example.co.id/undated", body, "tavily"),
       ]);
     const persistFetchedContent = vi
       .fn()
@@ -261,8 +261,8 @@ describe("fetchSourceBodies", () => {
     const requested: RequestedFetchSource[] = [
       {
         dataSourceId: "ds-1",
-        url: "https://investor.id/kado-bi-mdr-qris-0",
-        title: "Kado BI untuk HUT ke-81 RI, Luncurkan MDR QRIS 0%",
+        url: "https://berita.example.id/kado-bsc-mdr-qris-0",
+        title: "Kado BSC untuk HUT ke-81 RI, Luncurkan MDR QRIS 0%",
       },
     ];
     const body =
@@ -271,7 +271,7 @@ describe("fetchSourceBodies", () => {
       .fn()
       .mockResolvedValue([
         successOutcome(
-          "https://investor.id/kado-bi-mdr-qris-0",
+          "https://berita.example.id/kado-bsc-mdr-qris-0",
           body,
           "serper",
         ),
@@ -306,7 +306,7 @@ describe("fetchSourceBodies", () => {
     const requested: RequestedFetchSource[] = [
       {
         dataSourceId: "ds-1",
-        url: "https://kontan.co.id/undated",
+        url: "https://news.example.co.id/undated",
         title: "One",
       },
     ];
@@ -314,7 +314,7 @@ describe("fetchSourceBodies", () => {
       .fn()
       .mockResolvedValue([
         successOutcome(
-          "https://kontan.co.id/undated",
+          "https://news.example.co.id/undated",
           "No date anywhere",
           "tavily",
         ),
@@ -587,7 +587,7 @@ describe("fetchSourceBodies", () => {
     const requested: RequestedFetchSource[] = [
       {
         dataSourceId: "ds-slow",
-        url: "https://www.ojk.go.id/siaran-pers/slow",
+        url: "https://www.example.go.id/siaran-pers/slow",
         title: "Slow",
         sectionScore: 0.9,
       },
@@ -602,7 +602,7 @@ describe("fetchSourceBodies", () => {
       success: null,
       failures: [
         {
-          url: "https://www.ojk.go.id/siaran-pers/slow",
+          url: "https://www.example.go.id/siaran-pers/slow",
           queryId: "",
           tickerId: "ticker-1",
           provider: "serper",
@@ -616,7 +616,7 @@ describe("fetchSourceBodies", () => {
       .fn()
       .mockResolvedValueOnce([timeoutOutcome, failureOutcome("https://x/gone")])
       .mockResolvedValueOnce([
-        successOutcome("https://www.ojk.go.id/siaran-pers/slow", "body"),
+        successOutcome("https://www.example.go.id/siaran-pers/slow", "body"),
       ]);
     const persistFetchedContent = vi
       .fn()
@@ -639,7 +639,7 @@ describe("fetchSourceBodies", () => {
       .calls[1]![0] as WebSearchResult[];
     expect(performWebFetchFn).toHaveBeenCalledTimes(2);
     expect(retriedInputs.map((input) => input.url)).toEqual([
-      "https://www.ojk.go.id/siaran-pers/slow",
+      "https://www.example.go.id/siaran-pers/slow",
     ]);
     expect(result.counters.retried).toBe(1);
     expect(result.counters.fetchSucceeded).toBe(1);
@@ -680,7 +680,7 @@ describe("fetchSourceBodies", () => {
   it("fetches a TIMES Indonesia article through its AMP page and records failures against the original URL", async () => {
     // Arrange
     const original =
-      "https://timesindonesia.co.id/ekonomi/512345/ojk-dorong-sektor-jasa-keuangan";
+      "https://timesindonesia.co.id/ekonomi/512345/okc-dorong-sektor-jasa-keuangan";
     const performWebFetchFn = vi
       .fn()
       .mockResolvedValue([failureOutcome(`${original}/amp`)]);
@@ -692,7 +692,7 @@ describe("fetchSourceBodies", () => {
         {
           dataSourceId: "ds-times",
           url: original,
-          title: "OJK Dorong Sektor Jasa Keuangan",
+          title: "OKC Dorong Sektor Jasa Keuangan",
           sectionScore: 0.9,
         },
       ],
@@ -783,10 +783,10 @@ describe("fetchSourceBodies site names", () => {
 
   it("drops a section site name and keeps the brand from a headline site name", async () => {
     const siteNameByUrl = new Map([
-      ["https://metropolis.batampos.co.id/a", "Metropolis"],
+      ["https://metropolis.example.co.id/a", "Metropolis"],
       [
-        "https://sindikatpost.com/b",
-        "10 UMKM Pangan Tembus Jaringan Ritel AEON Indonesia - Sindikat Post",
+        "https://beritacontoh.com/b",
+        "10 UMKM Pangan Tembus Jaringan Ritel MerekSatu Indonesia - Berita Contoh",
       ],
     ]);
     const requested: RequestedFetchSource[] = [...siteNameByUrl.keys()].map(
@@ -822,6 +822,6 @@ describe("fetchSourceBodies site names", () => {
     );
 
     expect(result.fetchedContentById.get("ds-0")?.source).toBeUndefined();
-    expect(result.fetchedContentById.get("ds-1")?.source).toBe("Sindikat Post");
+    expect(result.fetchedContentById.get("ds-1")?.source).toBe("Berita Contoh");
   });
 });

@@ -12,16 +12,16 @@ import {
 
 describe("normalizeTitleKey", () => {
   it("lowercases, strips punctuation, and collapses whitespace", () => {
-    expect(normalizeTitleKey("  BBCA's   Profit,  Up 12%! ")).toBe(
-      "bbca s profit up 12",
+    expect(normalizeTitleKey("  ZZAA's   Profit,  Up 12%! ")).toBe(
+      "zzaa s profit up 12",
     );
   });
 
   it("strips a trailing publisher suffix", () => {
-    expect(normalizeTitleKey("Bank profits rise - Reuters")).toBe(
+    expect(normalizeTitleKey("Bank profits rise - Example Wire")).toBe(
       "bank profits rise",
     );
-    expect(normalizeTitleKey("Bank profits rise | Bloomberg")).toBe(
+    expect(normalizeTitleKey("Bank profits rise | Berita Contoh")).toBe(
       "bank profits rise",
     );
   });
@@ -56,7 +56,7 @@ describe("isJunkTitle", () => {
     expect(isJunkTitle("Regulator finds error in quarterly filings")).toBe(
       false,
     );
-    expect(isJunkTitle("BBCA reports record quarterly profit")).toBe(false);
+    expect(isJunkTitle("ZZAA reports record quarterly profit")).toBe(false);
   });
 });
 
@@ -82,19 +82,19 @@ describe("createTitleDeduper", () => {
   it("reports a repeated title as duplicate on the second sighting", () => {
     const deduper = createTitleDeduper();
 
-    expect(deduper.isDuplicate("BBCA reports record profit")).toBe(false);
-    expect(deduper.isDuplicate("BBCA reports record profit")).toBe(true);
+    expect(deduper.isDuplicate("ZZAA reports record profit")).toBe(false);
+    expect(deduper.isDuplicate("ZZAA reports record profit")).toBe(true);
   });
 
   it("treats syndicated copies with different publisher suffixes as duplicates", () => {
     const deduper = createTitleDeduper();
 
-    expect(deduper.isDuplicate("BBCA reports record profit - Reuters")).toBe(
-      false,
-    );
-    expect(deduper.isDuplicate("BBCA reports record profit | Bloomberg")).toBe(
-      true,
-    );
+    expect(
+      deduper.isDuplicate("ZZAA reports record profit - Example Wire"),
+    ).toBe(false);
+    expect(
+      deduper.isDuplicate("ZZAA reports record profit | Berita Contoh"),
+    ).toBe(true);
   });
 
   it("never treats untitled candidates as duplicates", () => {
@@ -107,7 +107,7 @@ describe("createTitleDeduper", () => {
   it("keeps distinct titles distinct", () => {
     const deduper = createTitleDeduper();
 
-    expect(deduper.isDuplicate("BBCA profit rises")).toBe(false);
-    expect(deduper.isDuplicate("BBRI profit rises")).toBe(false);
+    expect(deduper.isDuplicate("ZZAA profit rises")).toBe(false);
+    expect(deduper.isDuplicate("ZZAB profit rises")).toBe(false);
   });
 });

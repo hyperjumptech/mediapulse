@@ -28,9 +28,9 @@ describe("loadListedCompanies", () => {
   it("sends the listed companies query", async () => {
     const { runSparql, queries } = runSparqlReturning([
       row({
-        ticker: "GOTO",
-        label: "GoTo",
-        legalName: "PT GoTo Gojek Tokopedia Tbk",
+        ticker: "ZZAB",
+        label: "Contoh Dua",
+        legalName: "PT Contoh Dua Tbk",
       }),
     ]);
 
@@ -42,20 +42,20 @@ describe("loadListedCompanies", () => {
   it("names each company by its legal name and falls back to its label", async () => {
     const { runSparql } = runSparqlReturning([
       row({
-        ticker: " goto ",
-        label: "GoTo",
-        legalName: "  PT GoTo Gojek Tokopedia Tbk ",
+        ticker: " zzab ",
+        label: "Contoh Dua",
+        legalName: "  PT Contoh Dua Tbk ",
       }),
-      row({ ticker: "BBCA", label: "  Bank Central Asia  " }),
-      row({ ticker: "MAPB", label: "MAP Boga", legalName: "   " }),
+      row({ ticker: "ZZAA", label: "  Contoh Satu  " }),
+      row({ ticker: "ZZAC", label: "Contoh Tiga", legalName: "   " }),
     ]);
 
     const companies = await loadListedCompanies(runSparql);
 
     expect(companies).toEqual([
-      { symbol: "BBCA", name: "Bank Central Asia" },
-      { symbol: "GOTO", name: "PT GoTo Gojek Tokopedia Tbk" },
-      { symbol: "MAPB", name: "MAP Boga" },
+      { symbol: "ZZAA", name: "Contoh Satu" },
+      { symbol: "ZZAB", name: "PT Contoh Dua Tbk" },
+      { symbol: "ZZAC", name: "Contoh Tiga" },
     ]);
   });
 
@@ -64,36 +64,36 @@ describe("loadListedCompanies", () => {
       row({ ticker: "  ", label: "No Symbol Tbk" }),
       row({ ticker: "NONAME", label: "  " }),
       row({ label: "Missing Ticker Tbk" }),
-      row({ ticker: "AALI", label: "Astra Agro Lestari" }),
+      row({ ticker: "ZZAD", label: "Contoh Empat" }),
     ]);
 
     const companies = await loadListedCompanies(runSparql);
 
-    expect(companies).toEqual([{ symbol: "AALI", name: "Astra Agro Lestari" }]);
+    expect(companies).toEqual([{ symbol: "ZZAD", name: "Contoh Empat" }]);
   });
 
   it("keeps one entry per symbol and prefers a legal name over a label", async () => {
     const { runSparql } = runSparqlReturning([
-      row({ ticker: "MAPB", label: "MAP Boga" }),
+      row({ ticker: "ZZAC", label: "Contoh Tiga" }),
       row({
-        ticker: "mapb",
-        label: "Boga",
-        legalName: "PT Map Boga Adiperkasa Tbk",
+        ticker: "zzac",
+        label: "Tiga",
+        legalName: "PT Contoh Tiga Sampel Tbk",
       }),
-      row({ ticker: "MAPB", label: "Map Boga Adiperkasa" }),
+      row({ ticker: "ZZAC", label: "Contoh Tiga Sampel" }),
     ]);
 
     const companies = await loadListedCompanies(runSparql);
 
     expect(companies).toEqual([
-      { symbol: "MAPB", name: "PT Map Boga Adiperkasa Tbk" },
+      { symbol: "ZZAC", name: "PT Contoh Tiga Sampel Tbk" },
     ]);
   });
 
   it("picks the same name whatever order the rows arrive in", async () => {
     const rows = [
-      row({ ticker: "TLKM", label: "Telkom Indonesia" }),
-      row({ ticker: "TLKM", label: "Telekomunikasi Indonesia" }),
+      row({ ticker: "ZZAE", label: "Contoh Lima Indonesia" }),
+      row({ ticker: "ZZAE", label: "Contoh Abadi Lima Indonesia" }),
     ];
     const forward = runSparqlReturning(rows);
     const reversed = runSparqlReturning([...rows].reverse());
@@ -102,7 +102,7 @@ describe("loadListedCompanies", () => {
     const reversedCompanies = await loadListedCompanies(reversed.runSparql);
 
     expect(forwardCompanies).toEqual([
-      { symbol: "TLKM", name: "Telekomunikasi Indonesia" },
+      { symbol: "ZZAE", name: "Contoh Abadi Lima Indonesia" },
     ]);
     expect(reversedCompanies).toEqual(forwardCompanies);
   });

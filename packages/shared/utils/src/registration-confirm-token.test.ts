@@ -11,7 +11,7 @@ describe("createRegistrationConfirmToken", () => {
   it("produces a two-part token separated by a dot", () => {
     const token = createRegistrationConfirmToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const parts = token.split(".");
@@ -24,7 +24,7 @@ describe("createRegistrationConfirmToken", () => {
 describe("verifyRegistrationConfirmToken", () => {
   it("round-trips: verify returns decoded fields after create", () => {
     const userTickerId = "550e8400-e29b-41d4-a716-446655440000";
-    const tickerSymbol = "BBCA";
+    const tickerSymbol = "ZZAA";
     const token = createRegistrationConfirmToken({
       userTickerId,
       tickerSymbol,
@@ -42,7 +42,7 @@ describe("verifyRegistrationConfirmToken", () => {
   it("rejects a tampered payload", () => {
     const token = createRegistrationConfirmToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const [payload, sig] = token.split(".");
@@ -57,7 +57,7 @@ describe("verifyRegistrationConfirmToken", () => {
   it("rejects a tampered signature", () => {
     const token = createRegistrationConfirmToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const [payload, sig] = token.split(".");
@@ -72,7 +72,7 @@ describe("verifyRegistrationConfirmToken", () => {
   it("rejects an expired token", () => {
     const token = createRegistrationConfirmToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
       expiresInMs: -1,
     });
@@ -86,7 +86,7 @@ describe("verifyRegistrationConfirmToken", () => {
   it("rejects a token signed with a different secret", () => {
     const token = createRegistrationConfirmToken({
       userTickerId: "550e8400-e29b-41d4-a716-446655440000",
-      tickerSymbol: "BBCA",
+      tickerSymbol: "ZZAA",
       secret: SECRET,
     });
     const result = verifyRegistrationConfirmToken(token, OTHER_SECRET);
