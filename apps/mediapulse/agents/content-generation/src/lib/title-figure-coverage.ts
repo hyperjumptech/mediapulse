@@ -162,22 +162,6 @@ const statesFigure = (stated: string, heading: string): boolean => {
   return String(truncated + 1) === heading;
 };
 
-/**
- * Lists a heading's figures when no point states any of them.
- *
- * One covered figure is enough. A dense heading naming several numbers is honoured by an item that
- * evidences one of them, and demanding all of them would drop sound articles: "BI Records Primary
- * Money Growth of 17.1% to Rp 2,254.5 Trillion" over a point stating the 17.1% is a fair item. What
- * is never fair is a heading built on a number the item never mentions at all, as in "Vale Prepares
- * to Operate 3 HPAL Nickel Smelters" over a single point about downstreaming.
- *
- * A figure counts as stated when a point gives it at equal or finer precision, so a heading rounding
- * "+2%" is answered by a point saying "2.58%", and "757%" by "756.7%".
- *
- * @param title - The article's translated heading.
- * @param points - The sanitized, grounded summary points.
- * @returns The heading's figures when none is evidenced, otherwise empty.
- */
 export const titleFiguresMissingFromPoints = (
   title: string,
   points: readonly string[],

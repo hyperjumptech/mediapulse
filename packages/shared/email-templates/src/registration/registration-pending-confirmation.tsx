@@ -64,7 +64,7 @@ export const RegistrationPendingConfirmationEmail = ({
 };
 
 RegistrationPendingConfirmationEmail.PreviewProps = {
-  tickerSymbol: "BBCA",
+  tickerSymbol: "ZZAA",
   name: "Alice",
   confirmUrl: "https://subscribe.example.com/api/confirm?token=abc",
 } satisfies RegistrationPendingConfirmationEmailProps;

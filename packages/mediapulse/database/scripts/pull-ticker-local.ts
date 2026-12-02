@@ -1,16 +1,3 @@
-/**
- * Copy one issuer's articles from a remote Mediapulse database into the local one.
- *
- * Local testing needs a real corpus of articles, and a fresh local database has
- * issuers (imported on the Tickers page) but no articles. This reads a remote database directly and
- * writes through the local Prisma client, so the remote is never migrated and never written.
- *
- * Idempotent: every row keeps its source primary key, so a re-run refreshes rather than duplicates.
- *
- * Run from the monorepo root:
- * `pnpm --filter @mediapulse/database run pull-ticker-local -- --symbol FORE --source-url "postgresql://..." --apply`
- */
-
 import { config } from "dotenv";
 import fs from "fs";
 import path from "path";
@@ -383,7 +370,7 @@ const main = async (): Promise<void> => {
 
   if (symbol === undefined || sourceUrl === undefined) {
     console.error(
-      'Usage: pull-ticker-local --symbol FORE --source-url "postgresql://..." [--source-schema mediapulse] [--limit 100] [--apply]',
+      'Usage: pull-ticker-local --symbol ZZAA --source-url "postgresql://..." [--source-schema mediapulse] [--limit 100] [--apply]',
     );
     process.exit(1);
   }

@@ -1,12 +1,3 @@
-/**
- * Framings that describe a thing's purpose or direction instead of reporting what happened.
- *
- * Each is fine inside a fuller item, where a sibling point carries the fact. Alone, it leaves the
- * reader an item that asserts nothing checkable: on 2026-09-04 an ANTM Deals item about three HPAL
- * smelters shipped over "The move supports nickel downstreaming and the supply chain for electric
- * vehicle batteries", and a DCII Industry Pulse item over "Growing data center investments in
- * industrial areas increase demand for land, electricity, and water".
- */
 const PURPOSE_FRAMING =
   /\b(?:supports?|support(?:ed|ing)\s+by|aims?\s+to|aimed\s+at|focus(?:es|ed)\s+on|seeks?\s+to|helps?\s+to|is\s+expected\s+to|will\s+help|serves?\s+to|underscor(?:es|ing)|highlight(?:s|ing)|emphasi[sz](?:es|ing)|reflect(?:s|ing)|is\s+transforming|drives?\s+up|driving\s+up|increase[sd]?\s+demand|refocus(?:es|ing))\b/iu;
 

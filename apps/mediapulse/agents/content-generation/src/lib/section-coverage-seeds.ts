@@ -21,15 +21,6 @@ export type SectionCoverageSeed = {
 const hasBody = (content: unknown): boolean =>
   typeof content === "string" && content.trim() !== "";
 
-/**
- * Whether a candidate's description already asserts a figure, so fetching its body turns that
- * figure from unusable into citable.
- *
- * Breaks ties on `sectionScore`, which the classifier hands out in coarse steps: BBCA's
- * issuerPerformance had fourteen bodiless candidates tied at 0.75 on 2026-08-21 and the seed went
- * to the first of them, an unrelated Sharia-financing article, while the interim-dividend story
- * that led the newsletter went unfetched.
- */
 const citesFigure = (source: SectionCoverageSeedSource): boolean =>
   citedFigures(source.description ?? "").length > 0;
 

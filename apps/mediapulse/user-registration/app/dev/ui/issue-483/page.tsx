@@ -6,12 +6,9 @@ import { HyperjumpProductAttribution } from "@/components/hyperjump-product-attr
 import { RegistrationForm } from "@/components/registration-form";
 import type { Ticker } from "@/lib/tickers";
 
-/**
- * Sample IDX-style tickers for the dev-only registration preview (no agent-data-api).
- */
 const DEV_REGISTRATION_TICKERS: Ticker[] = [
-  { KodeEmiten: "BBCA", NamaEmiten: "Bank Central Asia Tbk" },
-  { KodeEmiten: "TLKM", NamaEmiten: "Telkom Indonesia Tbk" },
+  { KodeEmiten: "ZZAA", NamaEmiten: "PT Contoh Satu Tbk" },
+  { KodeEmiten: "ZZAB", NamaEmiten: "PT Contoh Dua Tbk" },
 ];
 
 /**

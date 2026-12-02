@@ -30,15 +30,9 @@ export const filterTickers = (tickers: Ticker[], query: string): Ticker[] => {
   );
 };
 
-/**
- * Formats a ticker as a human-readable display string.
- * @param ticker - The selected ticker.
- * @returns Display string like "BBCA - Bank Central Asia Tbk".
- */
 export const formatTicker = (ticker: Ticker): string =>
   `${ticker.KodeEmiten} - ${ticker.NamaEmiten}`;
 
-/** Spaced pipe segments keep mailto bodies readable when clients (e.g. Gmail app) flatten newlines. */
 export const MAILTO_BODY_SECTION_SEPARATOR = "  |  ";
 
 /** Newsletter delivery language a subscriber can choose (`en` = English, `id` = Indonesian). */

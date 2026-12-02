@@ -1,10 +1,3 @@
-/**
- * Phrases marking a figure as a country-wide or market-wide total rather than one party's number.
- *
- * The distinction carries the whole check. "Option transactions reached US$1.39 million" is a
- * component and perfectly plausible; "Bank Indonesia recorded foreign exchange market transactions
- * of US$87.11 million" is a national total and is not.
- */
 const NATIONAL_AGGREGATE =
   /\b(?:bank\s+indonesia\s+(?:recorded|records|noted)|nationwide|national(?:ly)?\s+(?:total|volume|transactions?|turnover)|industry-wide|market\s+transactions?|national\s+banking|indonesia'?s?\s+(?:total|entire)\s+\w+|across\s+the\s+(?:banking|national)\s+\w+)\b/iu;
 
@@ -29,22 +22,6 @@ const MIN_NATIONAL_IDR_BILLIONS = 10_000;
 const toNumber = (raw: string): number =>
   Number(raw.replaceAll(/[.,](?=\d{3}\b)/gu, "").replace(",", "."));
 
-/**
- * Reports whether a point states an Indonesian national aggregate too small to be real.
- *
- * This exists because grounding cannot catch a publisher's own unit error. On 2026-09-04 a NOBU
- * lead said Bank Indonesia recorded "US$87.11 million" of foreign exchange market transactions over
- * seven months, which is about US$620,000 a day for the entire banking system. Kontan printed
- * `juta`, so the summary was faithful to its source and the figure was still wrong by three orders
- * of magnitude.
- *
- * - Important: all three signals are required, an aggregate phrasing, a multi-month period, and a
- *   figure under the floor. A component figure, a single institution's figure, and a one-day figure
- *   are all left alone.
- *
- * @param point - One generated summary point.
- * @returns True when the point states an implausibly small national aggregate.
- */
 export const statesImplausibleAggregate = (point: string): boolean => {
   if (!NATIONAL_AGGREGATE.test(point) || !MULTI_MONTH_PERIOD.test(point)) {
     return false;

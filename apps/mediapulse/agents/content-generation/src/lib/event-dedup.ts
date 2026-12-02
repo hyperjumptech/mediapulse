@@ -23,14 +23,6 @@ export type EventDedupResult = {
   sources: SourceForGeneration[];
   removedCount: number;
   drops: EventDedupDrop[];
-  /**
-   * Sources removed as duplicates, in the order they were visited.
-   *
-   * - Important: another outlet's report of the same event is the ideal stand-in when the copy kept
-   *   here fails to summarize. Discarding these left AADI with no Competitive Landscape section on
-   *   2026-08-20: six articles were accepted, dedup kept two, both failed to summarize, and the four
-   *   alternates covering the same event had already been thrown away.
-   */
   duplicates: SourceForGeneration[];
 };
 
@@ -81,18 +73,6 @@ const sectionKeyOf = (source: SourceForGeneration): string =>
 const anchorsFor = (source: SourceForGeneration): Set<string> =>
   distinctiveAnchorTokens(tokenize(buildSourceComparisonText(source)));
 
-/**
- * Headline anchors reduced to Indonesian stems, so two publishers' wordings of one event line up.
- *
- * Indonesian affixation makes one verb look like several tokens. On 2026-09-04 an EXCL issue carried
- * the same Komdigi circular twice because `dilarang`/`larang`, `hanguskan`/`hangus`, and
- * `menkomdigi`/`komdigi` counted as six distinct anchors: the headlines shared 2 against a threshold
- * of 3. Stemmed, they share 5.
- *
- * - Important: applied to headlines only. A headline is short, so one affix difference swings the
- *   ratio; a lead paragraph carries enough anchors already, and stemming there merged two separate
- *   BRI stories that shared nothing but "kredit", "tumbuh" and "triliun".
- */
 const titleAnchorsFor = (source: SourceForGeneration): Set<string> => {
   const anchors = new Set<string>();
   for (const anchor of distinctiveAnchorTokens(tokenize(source.title))) {

@@ -63,7 +63,7 @@ export const RegistrationConfirmationEmail = ({
 };
 
 RegistrationConfirmationEmail.PreviewProps = {
-  tickerSymbol: "AAPL",
+  tickerSymbol: "ZZAA",
   reviewTimeLabel: "9:00 AM WIB",
 } satisfies RegistrationConfirmationEmailProps;
 

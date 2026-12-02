@@ -68,16 +68,6 @@ const toSectionKey = (
   return SECTION_KEY_BY_ID[section];
 };
 
-/**
- * Whether a source carries article text rather than only its collection-time description.
- *
- * Among candidates of equal fit this decides which ships. A description-only source has every
- * figure stripped at grounding, because a description has carried a figure its article
- * contradicted before, so a bodiless article reports the story without its numbers. On 2026-08-21
- * BBCA's issuerPerformance held seventeen candidates tied at 0.75, nearly all the same interim
- * dividend, three of them with bodies. A bodiless one shipped, and the newsletter announced a
- * dividend without its amount, its per-share value, or its payment date.
- */
 const hasBody = (source: SourceForGeneration): boolean =>
   typeof source.content === "string" && source.content.trim() !== "";
 

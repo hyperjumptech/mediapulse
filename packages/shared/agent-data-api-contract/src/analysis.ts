@@ -151,10 +151,6 @@ export const analysisTickerContextSchema = z.object({
   industry: z.string().nullable(),
   subIndustry: z.string().nullable(),
   businessActivity: z.string().nullable(),
-  /**
-   * The issuer's own trading names, brands, and subsidiaries. Without these a classifier reads a
-   * subsidiary's name (Telkomsel for TLKM) as a third party and mistakes the issuer for its own peer.
-   */
   aliases: z.array(z.string()).default([]),
   /** Known peers from the issuer's profile, so peer rules match a list instead of a guess. */
   competitors: z.array(analysisTickerPartySchema).default([]),

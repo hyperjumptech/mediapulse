@@ -10,7 +10,7 @@ import { UnsubscribeConfirm } from "@/components/unsubscribe-confirm";
 import { getUnsubscribeCopy } from "@/lib/unsubscribe-copy";
 import type { UnsubscribeStatus } from "@/lib/unsubscribe-api";
 
-const PREVIEW_SYMBOL = "BBCA";
+const PREVIEW_SYMBOL = "ZZAA";
 
 /**
  * Static preview of a token-invalid state (expired / invalid) without a real token.

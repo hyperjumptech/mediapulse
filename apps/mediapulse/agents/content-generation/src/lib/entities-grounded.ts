@@ -1,21 +1,6 @@
-/**
- * Grounding for the named entities a summary point asserts, used only for sources that carry no
- * article body.
- *
- * A source whose body could not be fetched falls back to its collection-time description, which is
- * marketing copy written for search engines and carries no editorial guarantee. On 2026-08-20 a
- * Kompas article about the NTT earthquake named no mobile operator anywhere in its text, while its
- * meta description named three; the summarizer reported all three as fact in EXCL's lead item.
- *
- * The description cannot ground itself, so the article's own title is the reference: it is the one
- * claim the newsroom actually made about the story.
- */
-
-/** Longest run of capitalised words treated as one name, so "Bank Central Asia" stays together. */
 const PROPER_NOUN_PHRASE =
   /[\p{Lu}][\p{L}&.'’-]*(?:\s+[\p{Lu}][\p{L}&.'’-]*)*/gu;
 
-/** A headline abbreviation such as `BI`, `OJK`, or `ESDM`. */
 const ACRONYM = /^[\p{Lu}]{2,6}$/u;
 
 const SENTENCE_SPLIT = /(?<=[.!?])\s+/;
@@ -26,12 +11,6 @@ const normalize = (value: string): string =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-/**
- * Initials of a multi-word name, so `Bank Indonesia` reduces to `bi`.
- *
- * @param phrase - Candidate name.
- * @returns The initials, or an empty string for a single-word name.
- */
 const initialsOf = (phrase: string): string => {
   const words = phrase.split(/\s+/).filter((word) => word.length > 0);
 
@@ -80,32 +59,11 @@ const MAX_ACRONYM_WORDS = 4;
 /** Shortest word that may carry a match, so "the" and "dan" cannot vouch for anything. */
 const MIN_MATCHABLE_WORD = 4;
 
-/**
- * Whether two words name the same thing across the summary's translation of the headline.
- *
- * Prefix matching rather than equality: a point writes "Indonesian" where an Indonesian headline
- * writes "Indonesia". Requiring exact equality dropped a correct point about Bank Indonesia's credit
- * card scheme because the English rendering of the product name shares no whole word with the
- * original.
- *
- * @param word - Word from the name the point asserts.
- * @param titleWord - Word from the article's title.
- */
 const sameWord = (word: string, titleWord: string): boolean =>
   word.length >= MIN_MATCHABLE_WORD &&
   titleWord.length >= MIN_MATCHABLE_WORD &&
   (word.startsWith(titleWord) || titleWord.startsWith(word));
 
-/**
- * Whether any run of capitalised words in the title reduces to the given abbreviation.
- *
- * Windows rather than whole phrases: a headline capitalises most of its words, so
- * "Bank Indonesia Tahan Suku Bunga Acuan" is one run whose initials spell nothing. `BI` has to be
- * matched against the leading pair inside it.
- *
- * @param acronym - Normalised abbreviation from the point, such as `bi`.
- * @param title - The article's own title.
- */
 const titleExpandsAcronym = (acronym: string, title: string): boolean => {
   const capitalisedWords = title
     .split(/\s+/)
@@ -127,15 +85,6 @@ const titleExpandsAcronym = (acronym: string, title: string): boolean => {
   return false;
 };
 
-/**
- * Whether a title vouches for a name, allowing an abbreviation to stand for its expansion.
- *
- * A headline routinely writes `BI` where an English summary writes `Bank Indonesia`, and the two
- * name the same body. Matching runs both ways so either side may carry the short form.
- *
- * @param phrase - Name asserted by the point.
- * @param title - The article's own title.
- */
 const titleVouchesFor = (phrase: string, title: string): boolean => {
   const normalizedTitle = normalize(title);
   const normalizedPhrase = normalize(phrase);

@@ -47,15 +47,6 @@ When the headlines point in opposite directions, name the specific tension rathe
 
 Write plainly. No colons splicing two ideas together, no clickbait, no questions.`;
 
-/**
- * Appended when no headline in the issue names the issuer.
- *
- * On 2026-09-04 a MORA subscriber received "Telkom's Profit Rises 6.2% on Digital" and a WIFI
- * subscriber received "MoraRepublic Partners with Huawei", each the lead competitor's own
- * announcement presented as the issue's headline. The ranking in the system prompt cannot help
- * there: with no issuer story in the list, a competitor's move is correctly the most significant
- * thing available. What is wrong is the framing, so the framing is what this changes.
- */
 export const COMPETITOR_ONLY_ISSUE_DIRECTIVE =
   "No headline in this issue is about the issuer itself. Write the subject as competitive intelligence for the issuer, naming the rival and what it did, so the reader is not left thinking this is their own company's news.";
 
@@ -72,15 +63,6 @@ export type SubjectHeadline = {
   section?: string | undefined;
 };
 
-/**
- * Whether any headline names the issuer by symbol or registered name.
- *
- * Matched on a word boundary so `MORA` is not found inside `MoraRepublic`, which is a competitor's
- * brand and the exact confusion this exists to catch.
- *
- * @param headlines - Shipped headlines in render order.
- * @param issuer - The issuer the newsletter is written for.
- */
 const anyHeadlineNamesIssuer = (
   headlines: readonly (SubjectHeadline | string)[],
   issuer: SubjectIssuerContext,
@@ -272,13 +254,6 @@ const stripDanglingWord = (text: string): string => {
   }
 };
 
-/**
- * Drops a lone participle left hanging after a comma.
- *
- * Cutting to the budget mid-clause leaves text like "Linknet expands fiber network, boosting",
- * where the comma promises a clause the subject no longer carries. Restricted to a single word
- * ending in `-ing`, which is how a cut participial clause reads.
- */
 const TRAILING_PARTICIPLE = /,\s*\p{L}*ing$/u;
 
 const stripTrailingCommaFragment = (text: string): string => {
