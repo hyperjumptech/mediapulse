@@ -20,7 +20,7 @@ const createContract = (
   brief: "Write concise summaries.",
   version: "1.2",
   createdAt: new Date("2026-01-01T00:00:00.000Z"),
-  createdBy: { name: "Kevin", email: "kevin@example.com" },
+  createdBy: { name: "Andi Contoh", email: "someone@example.com" },
   ...overrides,
 });
 
@@ -95,7 +95,7 @@ describe("AgentContractsTable", () => {
 
     // Assert
     expect(headerLabels()).toContain("Created by");
-    expect(within(table()).getByText("Kevin")).toBeInTheDocument();
+    expect(within(table()).getByText("Andi Contoh")).toBeInTheDocument();
   });
 
   it("renders the contract row fields", () => {

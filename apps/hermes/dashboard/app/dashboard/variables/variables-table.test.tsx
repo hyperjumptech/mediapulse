@@ -74,7 +74,11 @@ const createVariable = (overrides?: Partial<VariableRow>): VariableRow => ({
   isSecret: false,
   createdAt: new Date("2026-01-01T00:00:00.000Z"),
   updatedAt: new Date("2026-01-01T00:00:00.000Z"),
-  createdBy: { id: "admin-1", name: "Kevin", email: "kevin@example.com" },
+  createdBy: {
+    id: "admin-1",
+    name: "Andi Contoh",
+    email: "someone@example.com",
+  },
   ...overrides,
 });
 
@@ -119,7 +123,7 @@ describe("VariablesTable", () => {
       .map((header) => header.textContent);
 
     expect(headers).toEqual(["Key", "Value", "Note", "Created", "Actions"]);
-    expect(within(table()).queryByText("Kevin")).not.toBeInTheDocument();
+    expect(within(table()).queryByText("Andi Contoh")).not.toBeInTheDocument();
   });
 
   it("shows Created by when the saved column choices turn it on", () => {
@@ -130,7 +134,7 @@ describe("VariablesTable", () => {
       .map((header) => header.textContent);
 
     expect(headers).toContain("Created by");
-    expect(within(table()).getByText("Kevin")).toBeInTheDocument();
+    expect(within(table()).getByText("Andi Contoh")).toBeInTheDocument();
   });
 
   it("renders an empty state with an add variable action when there are no variables", () => {

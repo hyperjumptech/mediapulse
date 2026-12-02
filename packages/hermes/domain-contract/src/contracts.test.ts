@@ -33,7 +33,7 @@ describe("tableV1ListResponseSchema", () => {
   it("parses a valid table-v1 list payload", () => {
     // Act
     const parsed = tableV1ListResponseSchema.parse({
-      items: [{ id: "1", name: "AAPL" }],
+      items: [{ id: "1", name: "item-a" }],
       total: 1,
       page: 1,
       pageSize: 15,

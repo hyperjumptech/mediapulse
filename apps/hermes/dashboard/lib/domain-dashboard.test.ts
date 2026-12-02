@@ -983,7 +983,7 @@ describe("domain request handling", () => {
 
     // Act
     const caughtError = await createDomainTableItem("mediapulse", "tickers", {
-      symbol: "BBCA",
+      symbol: "item-a",
     }).catch((error: unknown) => error);
 
     // Assert
