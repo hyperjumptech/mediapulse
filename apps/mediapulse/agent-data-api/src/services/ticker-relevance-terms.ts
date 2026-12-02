@@ -241,24 +241,6 @@ const appendTaxonomyTerm = (
   }
 };
 
-/**
- * Splits a descriptive taxonomy label into the business terms it names.
- *
- * Exchange and profile taxonomy labels are written as prose, so the whole string almost never
- * appears in news copy. INDY's `Batu Bara dengan Diversifikasi Emas dan EV` and FORE's
- * `Kedai Kopi Berbasis Aplikasi dan Pengantaran` match nothing as written, which hides the
- * issuer's other business lines from the collection gate entirely.
- *
- * Both the connector-delimited segments and their individual words are returned, because the
- * segment alone is often still prose: `Diversifikasi Emas` is as unmatchable as the full label,
- * while `Emas` is the word a gold story actually uses.
- *
- * - Important: this widens the collection gate by design. The gate decides only what is stored;
- *   article-analysis still judges every stored article against the issuer.
- *
- * @param label - A taxonomy label, which may be a single term or a descriptive phrase.
- * @returns The label's business segments and their indexable words, connectors removed.
- */
 export const taxonomyPhraseSegments = (
   label: string,
   breadth: TermBreadth = "broad",

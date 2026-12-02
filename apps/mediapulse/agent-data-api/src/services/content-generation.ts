@@ -15,20 +15,6 @@ import type { TickerProfileSource } from "./ticker-profile/ticker-profile-source
 
 const MAX_RECENT_BULLETS = 200;
 
-/**
- * Rolling lookback (hours) for the source-selection window in {@link getDataSourcesForTicker}.
- *
- * - Important: staleness is not this window's job. `dropStaleForSection` applies each section's own
- *   age ceiling and `crossRunDedup` suppresses stories already covered, so widening here enlarges
- *   the candidate pool without shipping material a section considers old.
- *
- * Article-analysis runs at ~21:00 and content-generation at ~00:03, so a 24h window leaves under
- * four hours of margin: an article analysed at 21:04 is 27 hours old by the next night's run and
- * was dropped, letting re-analysis timing decide editorial outcomes. On 2026-08-20 that held back
- * 34 accepted articles from TLKM, which shipped two items, and 15 from EXCL, each band containing a
- * 1.00-scored article. 48h covers two analysis cycles so one late or retried batch cannot silently
- * empty a newsletter.
- */
 const SOURCE_LOOKBACK_HOURS = 48;
 
 type ContentGenerationDb = {

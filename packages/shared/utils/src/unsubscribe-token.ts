@@ -25,17 +25,6 @@ function base64UrlDecode(str: string): Buffer {
   return Buffer.from(str, "base64url");
 }
 
-/**
- * Creates a signed HMAC-SHA256 unsubscribe token.
- *
- * The token is a two-part string: `payload.signature`, both base64url-encoded.
- *
- * @param params.userTickerId - The UserTicker row UUID.
- * @param params.tickerSymbol - Ticker symbol for display (e.g. "AAPL").
- * @param params.secret - Shared HMAC secret (must match domain-api's `UNSUBSCRIBE_SECRET`).
- * @param params.expiresInMs - Token lifetime. Defaults to 90 days.
- * @returns Token string for inclusion in unsubscribe URLs.
- */
 export function createUnsubscribeToken(params: {
   userTickerId: string;
   tickerSymbol: string;

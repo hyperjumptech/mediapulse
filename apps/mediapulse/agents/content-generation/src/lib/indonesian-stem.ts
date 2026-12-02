@@ -67,16 +67,6 @@ export const stemIndonesian = (token: string): string => {
   return stem;
 };
 
-/**
- * Words that name no particular story.
- *
- * Two headlines sharing only "credit", "grew", "became" and "trillion" are two financial stories,
- * not one event. Stemming raises recall and brings this collision with it: without the check,
- * "Ekspansi Kredit ... Laba BRI Tumbuh 17,5 Persen Jadi Rp31,2 Triliun" and
- * "Kredit UMKM BRI Tumbuh 8,6% menjadi Rp1.235,4 Triliun" merge on those four words alone.
- *
- * Stored stemmed, because that is the form a comparison sees: `persen` reaches the check as `rsen`.
- */
 const GENERIC_EVENT_WORDS = [
   "bank",
   "bawa",

@@ -35,14 +35,6 @@ export const CROSS_RUN_DEDUP_SIMILARITY = 0.55;
  */
 const MIN_KEPT_PER_SECTION = 1;
 
-/**
- * Unit-bearing figures a candidate must share with a recent bullet to count as the same story.
- *
- * Lexical similarity misses a story rewritten by a second outlet: the same Telkom Akses port and
- * fibre counts shipped twice in three days from two publishers and scored under the threshold.
- * Two matching figures is not a paraphrase, and only percent, currency and scaled figures are
- * collected, so a shared year or article id cannot trip it.
- */
 export const MIN_SHARED_FIGURES = 2;
 
 const SECTION_KEY_UNASSIGNED = "unassigned";

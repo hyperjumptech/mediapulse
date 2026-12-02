@@ -36,14 +36,6 @@ const MONTH_DAY_YEAR = new RegExp(
   "iu",
 );
 
-/**
- * A quoted level rather than a development: a price, a rate, or an index reading.
- *
- * These are the claims whose value expires with the trading day. An article publishing today about a
- * price quoted a week ago is fresh by its own timestamp and stale in the only way that matters to a
- * reader, which is what the per-section age windows cannot see. On 2026-09-04 an ANTM issue carried
- * "Antam Gold Price at Pegadaian August 29, 2026" as a Quick Hit.
- */
 const QUOTED_LEVEL =
   /\b(?:harga|price|prices|kurs|exchange\s+rate|suku\s+bunga|interest\s+rate|yield|index|indeks|ihsg|closing|penutupan)\b/iu;
 

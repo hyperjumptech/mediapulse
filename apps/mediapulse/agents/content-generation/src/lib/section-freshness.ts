@@ -3,16 +3,6 @@ import { quotedLevelDate } from "./claim-date.js";
 
 const MS_PER_DAY = 86_400_000;
 
-/**
- * Longest age, in days, an article may carry into each section.
- *
- * Collection already drops anything older than seven days, so these only tighten. They differ
- * because sections decay at different speeds: a spot price is worthless a week later, while an
- * earnings release or a draft bill still reads as current. AADI's 2026-08-05 lead priced coal as of
- * July 29 and led `industryPulse` at exactly seven days old.
- *
- * Sections absent from this map inherit {@link DEFAULT_SECTION_MAX_AGE_DAYS}.
- */
 export const SECTION_MAX_AGE_DAYS: Readonly<Record<string, number>> = {
   industryPulse: 3,
   issuerNews: 3,

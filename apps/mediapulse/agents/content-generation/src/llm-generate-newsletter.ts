@@ -1073,10 +1073,6 @@ export async function generateNewsletterWithLlm(
         }
 
         const sourceText = `${entry.source.title}\n${entry.source.content}`;
-        // A description is a short machine-written summary, so a figure appearing in it is not
-        // evidence the article reports that figure. The 2026-08-12 BMRI issue shipped
-        // "Rp 664.81 billion" of foreign buying from a description whose article says Rp309.37
-        // billion, and the check passed because the wrong number was in the description.
         const descriptionOnly = entry.source.contentIsDescriptionOnly === true;
         const groundedPoints: string[] = [];
         const ungrounded: {
@@ -1088,10 +1084,6 @@ export async function generateNewsletterWithLlm(
           const figures = descriptionOnly
             ? citedFigures(point)
             : ungroundedFigures(point, sourceText);
-          // The description names entities the article never does. A Kompas report on the 2026-08-15
-          // NTT earthquake named no operator, while its meta description named Telkomsel, XLsmart
-          // and Indosat; all three shipped as fact in EXCL's lead item. The description cannot
-          // vouch for itself, so the article's own headline is the reference.
           const entities = descriptionOnly
             ? ungroundedEntities(point, entry.source.title)
             : [];

@@ -44,18 +44,6 @@ const MAX_WINDOW_SIZE = 7;
 /** Minimum Jaccard overlap score required to accept a window as a matching phrase. */
 const MIN_SCORE_THRESHOLD = 0.2;
 
-/**
- * Strips combining marks so an accented word folds to its plain-ASCII spelling.
- *
- * `tokenize` splits on `\W+`, which is ASCII-only, so a combining mark is a token boundary. Without
- * folding, "Nino" survives as one token while "Nino" written with a tilde splits into two fragments
- * that both fall under the three-character floor and are discarded. Two headlines about one event
- * then share fewer anchors than they should: on 2026-09-04 a DSSA duplicate about El Nino missed
- * event dedup on containment of 0.375 against a 0.40 threshold for exactly this reason.
- *
- * @param text - Raw text.
- * @returns The text with combining marks removed.
- */
 const foldDiacritics = (text: string): string =>
   text.normalize("NFD").replaceAll(/\p{Mn}/gu, "");
 

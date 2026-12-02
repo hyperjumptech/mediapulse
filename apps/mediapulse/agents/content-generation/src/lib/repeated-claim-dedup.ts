@@ -104,21 +104,6 @@ export type RepeatedClaimResult = {
   dropped: string[];
 };
 
-/**
- * Removes points that restate a figure an earlier point in the same issue already carried.
- *
- * TLKM's 2026-08-05 issue stated Rp75.9 trillion of half-year revenue in three separate items across
- * two sections; GOTO stated Grab's $168 million EBITDA and its $750 million buyback twice each. The
- * articles were genuinely different, so source-level dedup had nothing to match on, but the reader
- * met the same number repeatedly.
- *
- * Points are visited in the order given, so callers should pass them in the order the reader meets
- * them and the first telling survives.
- *
- * @param points - Every point shipping in the issue, in reading order.
- * @param minSharedAnchors - Anchors that must match alongside the figure.
- * @returns The points to keep and the ones dropped as repeats.
- */
 export const dropRepeatedClaims = (
   points: readonly string[],
   minSharedAnchors: number = REPEATED_CLAIM_MIN_SHARED_ANCHORS,

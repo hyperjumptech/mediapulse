@@ -1,13 +1,5 @@
 import { isStockMarketTitle } from "@workspace/agent-ingestion";
 
-/**
- * Article classes that name the right company and still carry no news.
- *
- * The issuer-relevance gate asks whether an article concerns the issuer or its market, and a
- * recruitment advert for a competitor answers yes. On 2026-09-04 an ANTM issue spent three of its
- * seven slots on a PT Vale job advert, a mining journalism competition, and a village fire-safety
- * briefing, all of which cleared the gate on the strength of naming Vale or the mining sector.
- */
 export type NonNewsClass =
   | "recruitment"
   | "competition_call"

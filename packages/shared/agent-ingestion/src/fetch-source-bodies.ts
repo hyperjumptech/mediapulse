@@ -50,23 +50,6 @@ export type FetchSourceBodiesConfig = {
  */
 export const MAX_BACKFILL_AGE_DAYS = 90;
 
-/**
- * Keeps an extracted publication date only when it is neither in the future nor implausibly old.
- *
- * - Important: a date drawn from body text is often not the publication date. On 2026-08-20 an
- *   article about Bank Indonesia's QRIS policy was stamped 2026-10-01, the date the policy takes
- *   effect, six weeks after the run. `published_at` drives recency ranking, section freshness, and
- *   event dedup's same-day path, so a future stamp outranks genuinely fresh sources indefinitely.
- *
- * - Important: the same extractor fails the other way. On 2026-08-21 the ACES lead was stamped
- *   2025-01-01, the brand-transition date named in the article's first paragraph, against a byline
- *   of 2026-08-18. The stamp only reaches the row through the null-only backfill, so declining it
- *   leaves `published_at` null rather than replacing a good value with a worse one.
- *
- * @param publishedAt - Date extracted from the fetched page, or `null` when none was found.
- * @param now - Reference time, injectable for testing.
- * @returns The date when usable, otherwise `undefined`.
- */
 export const acceptablePublishedDate = (
   publishedAt: Date | null,
   now: Date = new Date(),

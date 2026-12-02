@@ -25,17 +25,6 @@ function base64UrlDecode(str: string): Buffer {
   return Buffer.from(str, "base64url");
 }
 
-/**
- * Creates a signed HMAC-SHA256 registration confirmation token.
- *
- * The token is a two-part string: `payload.signature`, both base64url-encoded.
- *
- * @param params.userTickerId - The UserTicker row UUID.
- * @param params.tickerSymbol - Ticker symbol for display (e.g. "BBCA").
- * @param params.secret - Shared HMAC secret (must match `REGISTRATION_CONFIRM_SECRET`).
- * @param params.expiresInMs - Token lifetime. Defaults to 48 hours.
- * @returns Token string for inclusion in confirmation URLs.
- */
 export function createRegistrationConfirmToken(params: {
   userTickerId: string;
   tickerSymbol: string;
