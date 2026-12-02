@@ -144,7 +144,7 @@ describe("generateQueryCandidates", () => {
       "Track ZZAA and the Indonesian beverage industry.",
     );
     expect(call.system).toContain("Use the actual company");
-    expect(call.system).toContain("Bank Rakyat Indonesia (BBRI)");
+    expect(call.system).toContain("Bank Sinar Contoh (BSNR)");
     expect(call.system).toContain("The disambiguation rule");
     expect(call.maxRetries).toBeGreaterThan(0);
   });

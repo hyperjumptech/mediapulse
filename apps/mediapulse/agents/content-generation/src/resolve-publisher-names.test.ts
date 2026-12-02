@@ -15,7 +15,7 @@ describe("resolvePublisherNames", () => {
   it("stores a name that only adds spacing and casing to the domain", async () => {
     const listUnresolved = vi.fn().mockResolvedValue({
       publishers: [
-        { domain: "thejakartapost.com", displayName: "Thejakartapost" },
+        { domain: "theexamplepost.com", displayName: "Theexamplepost" },
       ],
     });
     const recordNames = vi
@@ -26,15 +26,15 @@ describe("resolvePublisherNames", () => {
       recordNames,
       model,
       generateObjectFn: makeGenerate([
-        { domain: "thejakartapost.com", displayName: "The Jakarta Post" },
+        { domain: "theexamplepost.com", displayName: "The Example Post" },
       ]) as never,
     });
 
     expect(recordNames).toHaveBeenCalledWith({
       publishers: [
         {
-          domain: "thejakartapost.com",
-          displayName: "The Jakarta Post",
+          domain: "theexamplepost.com",
+          displayName: "The Example Post",
           nameSource: "llm",
         },
       ],
@@ -45,9 +45,7 @@ describe("resolvePublisherNames", () => {
 
   it("rejects a name that adds a word the domain does not contain", async () => {
     const listUnresolved = vi.fn().mockResolvedValue({
-      publishers: [
-        { domain: "bloombergtechnoz.com", displayName: "Bloombergtechnoz" },
-      ],
+      publishers: [{ domain: "sampeltekno.com", displayName: "Sampeltekno" }],
     });
     const recordNames = vi.fn();
     const result = await resolvePublisherNames({
@@ -56,8 +54,8 @@ describe("resolvePublisherNames", () => {
       model,
       generateObjectFn: makeGenerate([
         {
-          domain: "bloombergtechnoz.com",
-          displayName: "Bloomberg Technology Indonesia",
+          domain: "sampeltekno.com",
+          displayName: "Sampel Teknologi Indonesia",
         },
       ]) as never,
     });
@@ -68,7 +66,7 @@ describe("resolvePublisherNames", () => {
 
   it("rejects a suggestion for a domain it never asked about", async () => {
     const listUnresolved = vi.fn().mockResolvedValue({
-      publishers: [{ domain: "bisnis.com", displayName: "Bisnis" }],
+      publishers: [{ domain: "example.co.id", displayName: "Example" }],
     });
     const recordNames = vi.fn();
     const result = await resolvePublisherNames({
@@ -101,7 +99,7 @@ describe("resolvePublisherNames", () => {
     const warn = vi.fn();
     const result = await resolvePublisherNames({
       listUnresolved: vi.fn().mockResolvedValue({
-        publishers: [{ domain: "bisnis.com", displayName: "Bisnis" }],
+        publishers: [{ domain: "example.co.id", displayName: "Example" }],
       }),
       recordNames: vi.fn(),
       model,

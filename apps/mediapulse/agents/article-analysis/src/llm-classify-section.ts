@@ -141,16 +141,6 @@ export const MARKET_ANCHOR_RULE_IDS: ReadonlySet<string> = new Set([
   "rp-market-scope",
 ]);
 
-/**
- * Matched {@link MARKET_ANCHOR_RULE_IDS} needed to overturn a gate judgment of `false`.
- *
- * Two, not one. A single anchor fires on a coincidental overlap: in the 2026-08-04 batch the
- * one-anchor band held "Top Aces Number of Employees 2026" scored against ACES and a BCA directors'
- * ketoprak performance scored against BMRI, both exactly the keyword collisions the gate exists to
- * catch. At two the same batch recovers 27 articles, among them BCA's change of controlling
- * shareholder, Blibli's revenue growth against ERAA, and Kalbe's H1 profit against SOHO, with no
- * foreign-market item among them.
- */
 export const MARKET_ANCHOR_OVERRIDE_MIN = 2;
 
 /**
@@ -322,7 +312,7 @@ export const renderArticleTickerContext = (
         : competitor.name,
     );
     lines.push(
-      `Known competitors of the issuer: ${peers.join("; ")}. A subsidiary, brand, or other company in a competitor's corporate group is that competitor, even when it trades under its own name and its own exchange symbol: news about Telkom's Telin is news about Telkom. Other operators in the same market count as competitors too, even when absent from this list.`,
+      `Known competitors of the issuer: ${peers.join("; ")}. A subsidiary, brand, or other company in a competitor's corporate group is that competitor, even when it trades under its own name and its own exchange symbol: news about Telekom Contoh's Contohnet is news about Telekom Contoh. Other operators in the same market count as competitors too, even when absent from this list.`,
     );
   }
 
@@ -512,18 +502,6 @@ export const scoreFromEvaluations = (
     return defining.every((criterion) => isMatched(criterion.id));
   };
 
-  // Configs that mark no qualifying rules (an operator override predating gates) keep the original
-  // behaviour: highest matched fraction wins, now tie-broken by specificity rather than display order.
-  //
-  // Where gates do exist, an article that clears none of them is not the kind of story any section
-  // is for. Ranking it on matched fraction used to admit it anyway, which is how single-rule items
-  // ("authority named", nothing else) reached newsletters carrying no fact at all.
-  // An article whose own headline names the issuer is issuer coverage whatever the gates say, so it
-  // falls back to the best-matching section rather than dropping. Without this the strict path above
-  // discarded Bank Raya's Q2 results from AGRO, Antam's H1 results from ANTM, and three FORE
-  // articles from FORE, leaving each newsletter with no news about its own issuer. That fallback
-  // still requires {@link MIN_ISSUER_FALLBACK_FRACTION} of the section's rules, so naming the issuer
-  // in a headline is not on its own enough to enter a section.
   let winner = qualified[0];
   if (winner === undefined && !anyGateDefined) {
     for (const tally of tallies) {
@@ -578,18 +556,7 @@ export const scoreFromEvaluations = (
   ).length;
   const anchorsOverrideGate =
     !gateMatched && marketAnchors >= MARKET_ANCHOR_OVERRIDE_MIN;
-  // The gate prompt already says an article about a competitor qualifies "even when the issuer
-  // itself is never mentioned", and that a regulator's rule governs the issuer's operating
-  // conditions. The model does not apply either clause reliably: on 2026-09-04 eight articles about
-  // one BPOM rule were judged for FORE, whose profile lists BPOM, and seven were rejected over a
-  // note reasoning only about the issuer and its competitors. Naming a party from the issuer's own
-  // stored profile is decided here instead of being asked of the model. This lifts the gate only;
-  // the article must still win a section on that section's qualifying rules.
   const marketPartyOverridesGate = !gateMatched && marketParty !== null;
-  // A symbol collision defeats every issuer signal above it. `titleNamesIssuer` matches the bare
-  // symbol, so `CCSI Q1 2026 Earnings` reads as issuer coverage whether the article is about the
-  // IDX cable maker or the NASDAQ cloud-fax company of the same symbol. On 2026-07-27 that put
-  // Consensus Cloud Solutions' USD earnings into a PT Communication Cable Systems Indonesia issue.
   const issuerRelevanceRejected =
     foreignSymbolHomonym ||
     nonNewsClass !== null ||
@@ -662,12 +629,6 @@ export const scoreFromEvaluations = (
   );
   const issuerRelevanceUnmatched =
     winnerIssuerRule !== undefined && !isMatched(winnerIssuerRule.id);
-  // A regulator's rule places an article in the issuer's regulatory environment, which is weaker
-  // evidence than the issuer's own news or a competitor's move: the same body writes rules that
-  // reach the issuer and rules that do not. On 2026-09-04 a SOHO issue carried BPOM's food-packaging
-  // migration limits, which govern drinking-water gallons rather than medicines. Capping de-ranks
-  // such an item within its section rather than dropping it, so it ships only when nothing stronger
-  // competes for the slot.
   const regulatorOnlyRelevance =
     marketPartyOverridesGate && marketParty?.kind === "regulator";
   const score =
@@ -740,20 +701,6 @@ export const rejectEmptySource = (
   },
 });
 
-/**
- * Sections a source may not win on the strength of where it is published.
- *
- * Only `issuerPerformance` is closed to reader-contributed posts. That section states the issuer's
- * own revenue, profit and margins, and a newsletter promising an accuracy check should not rest
- * those on a blogging platform. On 2026-08-11 Telkom's H1 revenue and profit reached the TLKM issue
- * from a Kompasiana post by an individual describing himself as a financial analyst, while a
- * higher-scored analyst piece went unused. Commentary from the same hosts stays eligible for
- * `industryPulse`, `disruptorsOrTech` and `quickHits`, where it reads as opinion and not as the
- * issuer's accounts.
- *
- * @param url - Article URL.
- * @returns The section ids this source cannot be assigned to.
- */
 export const sectionsClosedToSource = (params: {
   url: string | null | undefined;
   requireIssuerRelevance: boolean;
@@ -763,11 +710,6 @@ export const sectionsClosedToSource = (params: {
   if (isUserGeneratedHost(params.url)) {
     closed.add("issuerPerformance");
   }
-  // Issuer Performance is the one section whose heading asserts whose news it is, so membership is
-  // an entity lookup rather than a judgment. On 2026-08-20 BRI's expo record printed under AGRO's
-  // "Issuer Performance" heading, telling a Bank Raya reader their own bank set the record, and
-  // Indosat's revenue target and BNI's productivity story scored into the same section for TLKM and
-  // BBCA. The article still competes for every other section.
   if (params.requireIssuerRelevance && !params.issuerNamedInArticle) {
     closed.add("issuerPerformance");
   }
@@ -801,9 +743,6 @@ export const classifyArticleSection = async (params: {
 }): Promise<ArticleSectionClassification> => {
   const requireIssuerRelevance = params.tickerContext !== undefined;
 
-  // Also decided before the model is asked. A recruitment advert or a village briefing names the
-  // right company, so the gate answers yes and the article competes for a slot on that alone. On
-  // 2026-09-04 an ANTM issue spent three of seven slots this way.
   const nonNews = nonNewsContentClass(params.title, params.content);
   if (nonNews !== null) {
     return scoreFromEvaluations(
@@ -878,10 +817,6 @@ export const classifyArticleSection = async (params: {
   const judgedRuleCount = (evaluations: CriterionEvaluation[]): number =>
     evaluations.filter((evaluation) => ruleIds.has(evaluation.id)).length;
 
-  // A response carrying no judgment for any configured rule is a failed call, not a verdict: every
-  // rule then reads as unmatched and the article is rejected with a reason that looks like the model
-  // decided something. On 2026-08-07 that silently dropped August's coal benchmark price from DSSA,
-  // whose gate note discussed the article while all 30 rules read "No judgment returned".
   const gateJudged = (evaluations: CriterionEvaluation[]): boolean =>
     evaluations.some(
       (evaluation) => evaluation.id === ISSUER_RELEVANCE_CRITERION_ID,

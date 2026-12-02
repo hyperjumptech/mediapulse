@@ -16,7 +16,7 @@ const PUBLISHER_NAME_SYSTEM_PROMPT = [
   "Add spaces and correct capitalisation only.",
   "Never add, drop, translate, or abbreviate words: removing the letters you added back must",
   "reproduce the domain name exactly.",
-  'For example "thejakartapost" is "The Jakarta Post" and "cnbcindonesia" is "CNBC Indonesia".',
+  'For example "theexamplepost" is "The Example Post" and "zztvindonesia" is "ZZTV Indonesia".',
   "If you are not confident, repeat the input unchanged.",
 ].join(" ");
 
