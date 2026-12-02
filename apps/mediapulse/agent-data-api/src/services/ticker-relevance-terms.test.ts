@@ -185,8 +185,8 @@ describe("getTickerRelevanceTermsForAgent", () => {
     vi.mocked(prisma.ticker.findMany).mockResolvedValueOnce([
       {
         id: ANCHOR_TICKER_ID,
-        symbol: "AGRO",
-        name: "PT Bank Raya Indonesia Tbk",
+        symbol: "ZZAA",
+        name: "PT Contoh Satu Tbk",
       },
     ] as never);
 
@@ -239,8 +239,8 @@ describe("getTickerRelevanceTermsForAgent", () => {
     vi.mocked(prisma.ticker.findMany).mockResolvedValueOnce([
       {
         id: ANCHOR_TICKER_ID,
-        symbol: "AGRO",
-        name: " agro ",
+        symbol: "ZZAA",
+        name: " zzaa ",
       },
     ] as never);
 
@@ -250,7 +250,7 @@ describe("getTickerRelevanceTermsForAgent", () => {
     });
 
     // Assert
-    expect(result.tickers[0]?.terms).toEqual(["AGRO", "agro"]);
+    expect(result.tickers[0]?.terms).toEqual(["ZZAA", "zzaa"]);
   });
 
   it("takes terms from the curated profile and skips the sector peer query", async () => {
@@ -261,20 +261,20 @@ describe("getTickerRelevanceTermsForAgent", () => {
     vi.mocked(prisma.ticker.findMany).mockResolvedValueOnce([
       {
         id: ANCHOR_TICKER_ID,
-        symbol: "AADI",
-        name: "PT Adaro Andalan Indonesia Tbk",
+        symbol: "ZZAB",
+        name: "PT Contoh Dua Tbk",
       },
     ] as never);
 
-    const profileSource = profilesFor("AADI", {
+    const profileSource = profilesFor("ZZAB", {
       sectorIndonesian: "Energi",
       subSectorIndonesian: "Batu Bara",
       industryIndonesian: "Batu Bara Termal",
       subIndustryIndonesian: "Batu Bara Kalori Menengah",
-      aliases: ["Adaro Andalan", "Adaro"],
+      aliases: ["Contoh Dua", "Grup Contoh"],
       competitors: [
-        { name: "Indo Tambangraya Megah", aliases: ["ITMG", "ITM"] },
-        { name: "Bukit Asam", aliases: ["PTBA"] },
+        { name: "Contoh Tiga Makmur", aliases: ["ZZAC", "CTM"] },
+        { name: "Contoh Empat", aliases: ["ZZAD"] },
       ],
     });
 
@@ -284,15 +284,15 @@ describe("getTickerRelevanceTermsForAgent", () => {
     // Assert
     expect(prisma.ticker.findMany).toHaveBeenCalledTimes(1);
     expect(result.tickers[0]?.terms).toEqual([
-      "AADI",
-      "PT Adaro Andalan Indonesia Tbk",
-      "Adaro Andalan",
-      "Adaro",
-      "Indo Tambangraya Megah",
-      "ITMG",
-      "ITM",
-      "Bukit Asam",
-      "PTBA",
+      "ZZAB",
+      "PT Contoh Dua Tbk",
+      "Contoh Dua",
+      "Grup Contoh",
+      "Contoh Tiga Makmur",
+      "ZZAC",
+      "CTM",
+      "Contoh Empat",
+      "ZZAD",
       "Energi",
       "Batu Bara",
       "Batu Bara Termal",
@@ -301,10 +301,10 @@ describe("getTickerRelevanceTermsForAgent", () => {
       "Kalori",
     ]);
     expect(result.tickers[0]?.issuerTerms).toEqual([
-      "AADI",
-      "PT Adaro Andalan Indonesia Tbk",
-      "Adaro Andalan",
-      "Adaro",
+      "ZZAB",
+      "PT Contoh Dua Tbk",
+      "Contoh Dua",
+      "Grup Contoh",
     ]);
     expect(result.tickers[0]?.industryTerms).toEqual([
       "Energi",
@@ -313,11 +313,11 @@ describe("getTickerRelevanceTermsForAgent", () => {
       "Batu Bara Kalori Menengah",
     ]);
     expect(result.tickers[0]?.competitorTerms).toEqual([
-      "Indo Tambangraya Megah",
-      "ITMG",
-      "ITM",
-      "Bukit Asam",
-      "PTBA",
+      "Contoh Tiga Makmur",
+      "ZZAC",
+      "CTM",
+      "Contoh Empat",
+      "ZZAD",
     ]);
   });
 
@@ -327,17 +327,17 @@ describe("getTickerRelevanceTermsForAgent", () => {
       { tickerId: ANCHOR_TICKER_ID },
     ] as never);
     vi.mocked(prisma.ticker.findMany).mockResolvedValueOnce([
-      { id: ANCHOR_TICKER_ID, symbol: "ADHI", name: "Adhi Karya (Persero)" },
+      { id: ANCHOR_TICKER_ID, symbol: "ZZAE", name: "Contoh Lima (Persero)" },
     ] as never);
 
-    const profileSource = profilesFor("ADHI", {
-      aliases: ["Adhi", "LRT City"],
-      ambiguousNames: ["Adhi", "LRT City"],
+    const profileSource = profilesFor("ZZAE", {
+      aliases: ["Lima", "MerekSatu City"],
+      ambiguousNames: ["Lima", "MerekSatu City"],
       competitors: [
         {
-          name: "PP (Persero)",
-          aliases: ["PTPP", "PP"],
-          ambiguousNames: ["PP"],
+          name: "CE (Persero)",
+          aliases: ["ZZAF", "CE"],
+          ambiguousNames: ["CE"],
         },
       ],
     });
@@ -347,12 +347,15 @@ describe("getTickerRelevanceTermsForAgent", () => {
 
     // Assert
     expect(result.tickers[0]?.issuerTerms).toEqual([
-      "ADHI",
-      "Adhi Karya (Persero)",
-      "Adhi",
-      "LRT City",
+      "ZZAE",
+      "Contoh Lima (Persero)",
+      "Lima",
+      "MerekSatu City",
     ]);
-    expect(result.tickers[0]?.ambiguousTerms).toEqual(["Adhi", "LRT City"]);
+    expect(result.tickers[0]?.ambiguousTerms).toEqual([
+      "Lima",
+      "MerekSatu City",
+    ]);
   });
 
   it("keeps a curated peer alias that is not an exchange ticker symbol", async () => {
@@ -363,20 +366,20 @@ describe("getTickerRelevanceTermsForAgent", () => {
     vi.mocked(prisma.ticker.findMany).mockResolvedValueOnce([
       {
         id: ANCHOR_TICKER_ID,
-        symbol: "FORE",
-        name: "PT Fore Kopi Indonesia Tbk",
+        symbol: "ZZAG",
+        name: "PT Contoh Tujuh Tbk",
       },
     ] as never);
 
-    const profileSource = profilesFor("FORE", {
+    const profileSource = profilesFor("ZZAG", {
       sectorIndonesian: "Barang Konsumen Primer",
       subSectorIndonesian: "Makanan & Minuman",
       industryIndonesian: "Jaringan Kedai Kopi",
       subIndustryIndonesian: "Kedai Kopi Berbasis Aplikasi",
-      aliases: ["Fore Coffee"],
+      aliases: ["MerekDua Coffee"],
       competitors: [
-        { name: "Mitra Adiperkasa", aliases: ["MAPI", "Starbucks"] },
-        { name: "Kopi Tuku", aliases: ["Tuku", "PT"] },
+        { name: "Contoh Delapan", aliases: ["ZZAH", "MerekTiga"] },
+        { name: "Kopi Sampel", aliases: ["Sampel", "PT"] },
       ],
     });
 
@@ -385,8 +388,8 @@ describe("getTickerRelevanceTermsForAgent", () => {
     const terms = result.tickers[0]?.terms ?? [];
 
     // Assert
-    expect(terms).toContain("Starbucks");
-    expect(terms).toContain("Tuku");
+    expect(terms).toContain("MerekTiga");
+    expect(terms).toContain("Sampel");
     expect(terms).not.toContain("PT");
   });
 
@@ -399,13 +402,13 @@ describe("getTickerRelevanceTermsForAgent", () => {
     vi.mocked(prisma.ticker.findMany).mockResolvedValueOnce([
       {
         id: ANCHOR_TICKER_ID,
-        symbol: "AGRO",
-        name: "PT Bank Raya Indonesia Tbk",
+        symbol: "ZZAA",
+        name: "PT Contoh Satu Tbk",
       },
       {
         id: PEER_TICKER_ID,
-        symbol: "BBCA",
-        name: "Bank Central Asia Tbk",
+        symbol: "ZZAI",
+        name: "Contoh Sembilan Tbk",
       },
     ] as never);
 
@@ -417,8 +420,8 @@ describe("getTickerRelevanceTermsForAgent", () => {
     // Assert
     expect(prisma.ticker.findMany).toHaveBeenCalledTimes(1);
     expect(result.tickers.map((ticker) => ticker.terms)).toEqual([
-      ["AGRO", "PT Bank Raya Indonesia Tbk"],
-      ["BBCA", "Bank Central Asia Tbk"],
+      ["ZZAA", "PT Contoh Satu Tbk"],
+      ["ZZAI", "Contoh Sembilan Tbk"],
     ]);
   });
 });

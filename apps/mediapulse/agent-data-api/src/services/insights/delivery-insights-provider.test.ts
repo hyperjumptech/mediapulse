@@ -34,7 +34,7 @@ function makeRun(overrides?: {
 }) {
   return {
     tickerId: overrides?.tickerId ?? "ticker-1",
-    ticker: { symbol: overrides?.symbol ?? "AAPL" },
+    ticker: { symbol: overrides?.symbol ?? "ZZAA" },
     outcome: overrides?.outcome ?? "success",
     stage: overrides?.stage !== undefined ? overrides.stage : null,
     successCount: overrides?.successCount ?? 3,
@@ -278,9 +278,9 @@ describe("createDeliveryInsightsProvider", () => {
 
   it("labels per-ticker delivery bars with ticker symbol", async () => {
     const runs = [
-      makeRun({ tickerId: "t1", symbol: "AAPL" }),
-      makeRun({ tickerId: "t1", symbol: "AAPL" }),
-      makeRun({ tickerId: "t2", symbol: "MSFT" }),
+      makeRun({ tickerId: "t1", symbol: "ZZAA" }),
+      makeRun({ tickerId: "t1", symbol: "ZZAA" }),
+      makeRun({ tickerId: "t2", symbol: "ZZAB" }),
     ];
 
     const provider = createDeliveryInsightsProvider(makeDeps({ runs }));
@@ -290,8 +290,8 @@ describe("createDeliveryInsightsProvider", () => {
     expect(tickerBar).toBeDefined();
     if (tickerBar!.widget.kind === "categoryBar") {
       const labels = tickerBar!.widget.bars.map((b) => b.label);
-      expect(labels).toContain("AAPL");
-      expect(labels).toContain("MSFT");
+      expect(labels).toContain("ZZAA");
+      expect(labels).toContain("ZZAB");
       expect(labels).not.toContain("t1");
       expect(labels).not.toContain("t2");
     }

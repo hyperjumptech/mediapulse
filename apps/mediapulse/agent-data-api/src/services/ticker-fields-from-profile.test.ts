@@ -22,7 +22,7 @@ const profile: TickerProfileRecord = {
   industryEnglish: "Coffee Shop Chain",
   subIndustryIndonesian: " ",
   subIndustryEnglish: "App-first Coffee",
-  aliases: ["Fore Coffee", "fore coffee", "  ", "Fore"],
+  aliases: ["MerekSatu Coffee", "mereksatu coffee", "  ", "MerekSatu"],
   competitors: [],
   regulators: [],
 };
@@ -32,7 +32,7 @@ describe("tickerFieldsFromProfile", () => {
     const fields = tickerFieldsFromProfile(profile);
 
     expect(fields).toEqual({
-      aliases: ["Fore Coffee", "Fore"],
+      aliases: ["MerekSatu Coffee", "MerekSatu"],
       sector: "Barang Konsumen Primer",
       industry: "Jaringan Kedai Kopi",
       subSector: "Makanan & Minuman",

@@ -68,7 +68,7 @@ function makeDataSource(overrides?: {
     url: overrides?.url ?? "https://publisher.com/article-1",
     createdAt: overrides?.createdAt ?? new Date(),
     metadata: overrides?.metadata ?? { provider: "jina" },
-    ticker: overrides?.ticker ?? { symbol: "AAPL" },
+    ticker: overrides?.ticker ?? { symbol: "ZZAA" },
   };
 }
 

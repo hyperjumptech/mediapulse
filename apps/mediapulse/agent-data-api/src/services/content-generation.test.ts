@@ -169,7 +169,7 @@ describe("getDataSourcesForTicker", () => {
           description: "High snippet",
           content: "High",
           author: null,
-          source: "Reuters",
+          source: "Example Wire",
           searchQueryId: "sq-2",
           metadata: null,
           publishedAt: null,
@@ -234,8 +234,8 @@ describe("getDataSourcesForTicker", () => {
     });
     db.publisher.findMany.mockResolvedValue([
       {
-        domain: "thejakartapost.com",
-        displayName: "The Jakarta Post",
+        domain: "example.com",
+        displayName: "The Example Post",
         nameSource: "manual",
       },
     ]);
@@ -246,13 +246,13 @@ describe("getDataSourcesForTicker", () => {
         sectionReason: "note",
         dataSource: {
           id: "ds-referenced",
-          url: "https://thejakartapost.com/a",
+          url: "https://example.com/a",
           title: "Referenced",
           description: null,
           content: "Body",
           author: null,
-          source: "Thejakartapost",
-          registrableDomain: "thejakartapost.com",
+          source: "Example",
+          registrableDomain: "example.com",
           searchQueryId: null,
           metadata: null,
           publishedAt: null,
@@ -264,13 +264,13 @@ describe("getDataSourcesForTicker", () => {
         sectionReason: "note",
         dataSource: {
           id: "ds-unreferenced",
-          url: "https://bisnis.com/b",
+          url: "https://berita.example.id/b",
           title: "Unreferenced",
           description: null,
           content: "Body",
           author: null,
-          source: "Bisnis",
-          registrableDomain: "bisnis.com",
+          source: "Sampel",
+          registrableDomain: "example.id",
           searchQueryId: null,
           metadata: null,
           publishedAt: null,
@@ -286,8 +286,8 @@ describe("getDataSourcesForTicker", () => {
     });
 
     // Assert — a domain with no reference row keeps the name the collection run stored.
-    expect(result.dataSources[0]?.source).toBe("The Jakarta Post");
-    expect(result.dataSources[1]?.source).toBe("Bisnis");
+    expect(result.dataSources[0]?.source).toBe("The Example Post");
+    expect(result.dataSources[1]?.source).toBe("Sampel");
   });
 
   it("reports how each publisher name was sourced so a fetched site name cannot override a manual one", async () => {
@@ -298,10 +298,10 @@ describe("getDataSourcesForTicker", () => {
       name: "Test Company",
     });
     db.publisher.findMany.mockResolvedValue([
-      { domain: "kontan.co.id", displayName: "KONTAN", nameSource: "manual" },
+      { domain: "example.co.id", displayName: "CONTOH", nameSource: "manual" },
     ]);
     db.dataSourceTickerSection.findMany.mockResolvedValue(
-      ["kontan.co.id", "batampos.co.id", null].map((registrableDomain) => ({
+      ["example.co.id", "example.org", null].map((registrableDomain) => ({
         section: "quickHits",
         sectionScore: 0.8,
         sectionReason: "note",
@@ -422,8 +422,8 @@ describe("getDataSourcesForTicker", () => {
     // Setup
     const db = createMockDb();
     db.ticker.findUniqueOrThrow.mockResolvedValue({
-      symbol: "BBCA",
-      name: "Bank Central Asia",
+      symbol: "ZZAA",
+      name: "Contoh Satu",
     });
     db.dataSourceTickerSection.findMany.mockResolvedValue([]);
     db.userTicker.findMany.mockResolvedValue([{ language: "id" }]);
@@ -450,8 +450,8 @@ describe("getDataSourcesForTicker", () => {
     // Setup
     const db = createMockDb();
     db.ticker.findUniqueOrThrow.mockResolvedValue({
-      symbol: "BBCA",
-      name: "Bank Central Asia",
+      symbol: "ZZAA",
+      name: "Contoh Satu",
     });
     db.dataSourceTickerSection.findMany.mockResolvedValue([]);
     db.userTicker.findMany.mockResolvedValue([]);
@@ -763,7 +763,7 @@ describe("getRecentNewsletterSubjects", () => {
     const db = createMockNewsletterDb();
     const createdAt = new Date("2026-04-20T12:00:00.000Z");
     db.newsletter.findMany.mockResolvedValue([
-      { subject: "BCA profit up 12%", createdAt },
+      { subject: "Contoh Satu profit up 12%", createdAt },
     ]);
 
     // Act
@@ -776,7 +776,7 @@ describe("getRecentNewsletterSubjects", () => {
     // Assert
     expect(result.items).toEqual([
       {
-        subject: "BCA profit up 12%",
+        subject: "Contoh Satu profit up 12%",
         createdAt: createdAt.toISOString(),
       },
     ]);
@@ -900,20 +900,20 @@ describe("getDataSourcesForTicker — competitors and issuerAliases from the pro
     // Setup
     const db = createMockDb();
     db.ticker.findUniqueOrThrow.mockResolvedValue({
-      symbol: "BBCA",
-      name: "Bank Central Asia",
+      symbol: "ZZAA",
+      name: "Contoh Satu",
     });
-    const profileSource = profilesFor("BBCA", {
-      aliases: ["BCA", "PT Bank Central Asia Tbk"],
+    const profileSource = profilesFor("ZZAA", {
+      aliases: ["CS", "PT Contoh Satu Tbk"],
       competitors: [
-        { name: "Bank Mandiri", aliases: ["BMRI"] },
-        { name: "Bank Rakyat Indonesia", aliases: ["BBRI"] },
+        { name: "Contoh Dua", aliases: ["ZZAB"] },
+        { name: "Contoh Tiga", aliases: ["ZZAC"] },
       ],
     });
     db.dataSourceTickerSection.findMany.mockResolvedValue([]);
 
     // Act
-    const result = await getDataSourcesForTicker("ticker-bbca", {
+    const result = await getDataSourcesForTicker("ticker-zzaa", {
       profileSource,
       db: db as unknown as NonNullable<GetDataSourcesDeps["db"]>,
       now: () => new Date("2026-05-01T10:00:00.000Z"),
@@ -921,14 +921,14 @@ describe("getDataSourcesForTicker — competitors and issuerAliases from the pro
 
     // Assert
     expect(result.competitors).toEqual([
-      { name: "Bank Mandiri", relation: "COMPETITOR" },
-      { name: "Bank Rakyat Indonesia", relation: "COMPETITOR" },
+      { name: "Contoh Dua", relation: "COMPETITOR" },
+      { name: "Contoh Tiga", relation: "COMPETITOR" },
     ]);
     expect(result.issuerAliases).toEqual([
-      "BBCA",
-      "Bank Central Asia",
-      "BCA",
-      "PT Bank Central Asia Tbk",
+      "ZZAA",
+      "Contoh Satu",
+      "CS",
+      "PT Contoh Satu Tbk",
     ]);
   });
 
@@ -958,16 +958,16 @@ describe("getDataSourcesForTicker — competitors and issuerAliases from the pro
     // Setup
     const db = createMockDb();
     db.ticker.findUniqueOrThrow.mockResolvedValue({
-      symbol: "SOLO",
-      name: "Solo Corp",
+      symbol: "ZZAD",
+      name: "Example Holdings",
     });
-    const profileSource = profilesFor("SOLO", {
+    const profileSource = profilesFor("ZZAD", {
       competitors: [{ name: "" }, { aliases: ["X"] }, 42, null],
     });
     db.dataSourceTickerSection.findMany.mockResolvedValue([]);
 
     // Act
-    const result = await getDataSourcesForTicker("ticker-solo", {
+    const result = await getDataSourcesForTicker("ticker-zzad", {
       profileSource,
       db: db as unknown as NonNullable<GetDataSourcesDeps["db"]>,
       now: () => new Date("2026-05-01T10:00:00.000Z"),
@@ -1017,13 +1017,11 @@ describe("updateFetchedContent", () => {
   it("promotes a site-metadata publisher name onto the reference", async () => {
     const update = vi
       .fn()
-      .mockResolvedValue({ registrableDomain: "thejakartapost.com" });
+      .mockResolvedValue({ registrableDomain: "example.com" });
     const publisher = {
       findMany: vi
         .fn()
-        .mockResolvedValue([
-          { domain: "thejakartapost.com", nameSource: "derived" },
-        ]),
+        .mockResolvedValue([{ domain: "example.com", nameSource: "derived" }]),
       create: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
@@ -1036,7 +1034,7 @@ describe("updateFetchedContent", () => {
           dataSourceId: "ds-1",
           content: "Body 1",
           fetchProvider: "serper",
-          source: "The Jakarta Post",
+          source: "The Example Post",
         },
       ],
       {
@@ -1048,9 +1046,9 @@ describe("updateFetchedContent", () => {
 
     expect(publisher.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { domain: "thejakartapost.com" },
+        where: { domain: "example.com" },
         data: expect.objectContaining({
-          displayName: "The Jakarta Post",
+          displayName: "The Example Post",
           nameSource: "site_metadata",
         }),
       }),
@@ -1060,7 +1058,7 @@ describe("updateFetchedContent", () => {
   it("ignores a placeholder site name rather than storing it as a publisher", async () => {
     const update = vi
       .fn()
-      .mockResolvedValue({ registrableDomain: "bisnis.com" });
+      .mockResolvedValue({ registrableDomain: "example.id" });
     const publisher = {
       findMany: vi.fn().mockResolvedValue([]),
       create: vi.fn(),

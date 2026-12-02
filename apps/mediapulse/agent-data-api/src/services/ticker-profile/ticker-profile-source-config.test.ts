@@ -57,7 +57,7 @@ describe("createTickerProfileSource", () => {
         const bindings = query.includes("?property")
           ? [
               {
-                ticker: { type: "literal", value: "MAPB" },
+                ticker: { type: "literal", value: "ZZAA" },
                 property: { type: "uri", value: `${MP}companyOverview` },
                 value: {
                   type: "literal",
@@ -81,10 +81,10 @@ describe("createTickerProfileSource", () => {
       { fetchImpl, now: () => 0 },
     );
 
-    const first = await configured.source(["MAPB"]);
-    await configured.source(["MAPB"]);
+    const first = await configured.source(["ZZAA"]);
+    await configured.source(["ZZAA"]);
 
-    expect(first.get("MAPB")?.companyOverview).toBe("Overview.");
+    expect(first.get("ZZAA")?.companyOverview).toBe("Overview.");
     expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
 });

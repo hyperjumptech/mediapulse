@@ -43,7 +43,7 @@ function makeNewsletter(overrides?: {
 }) {
   return {
     tickerId: overrides?.tickerId ?? "ticker-1",
-    ticker: { symbol: overrides?.symbol ?? "AAPL" },
+    ticker: { symbol: overrides?.symbol ?? "ZZAA" },
     createdAt: overrides?.createdAt ?? new Date("2026-06-07T08:00:00.000Z"),
     model: overrides?.model !== undefined ? overrides.model : "gpt-4o",
     totalTokens:
@@ -319,9 +319,9 @@ describe("createContentGenerationInsightsProvider", () => {
 
   it("labels per-ticker newsletter bars with ticker symbol", async () => {
     const newsletters = [
-      makeNewsletter({ tickerId: "t1", symbol: "AAPL" }),
-      makeNewsletter({ tickerId: "t1", symbol: "AAPL" }),
-      makeNewsletter({ tickerId: "t2", symbol: "MSFT" }),
+      makeNewsletter({ tickerId: "t1", symbol: "ZZAA" }),
+      makeNewsletter({ tickerId: "t1", symbol: "ZZAA" }),
+      makeNewsletter({ tickerId: "t2", symbol: "ZZAB" }),
     ];
 
     const provider = createContentGenerationInsightsProvider(
@@ -334,8 +334,8 @@ describe("createContentGenerationInsightsProvider", () => {
     expect(tickerBar).toBeDefined();
     if (tickerBar!.widget.kind === "categoryBar") {
       const labels = tickerBar!.widget.bars.map((b) => b.label);
-      expect(labels).toContain("AAPL");
-      expect(labels).toContain("MSFT");
+      expect(labels).toContain("ZZAA");
+      expect(labels).toContain("ZZAB");
       expect(labels).not.toContain("t1");
       expect(labels).not.toContain("t2");
     }

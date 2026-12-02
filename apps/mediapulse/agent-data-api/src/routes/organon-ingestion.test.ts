@@ -124,8 +124,8 @@ describe("organon ingestion routes", () => {
       recordedCount: 1,
     });
     const send = {
-      canonicalUrl: "https://www.kontan.co.id/news/map-boga",
-      tickerSymbols: ["MAPB"],
+      canonicalUrl: "https://news.example.co.id/news/contoh-satu",
+      tickerSymbols: ["ZZAA"],
       organonJobId: "job-1",
       sentAt: "2026-11-17T03:00:00.000Z",
     };
@@ -143,7 +143,7 @@ describe("organon ingestion routes", () => {
   it("rejects a send with no tickers", async () => {
     const response = await postJson(createApp(), "/sends", [
       {
-        canonicalUrl: "https://www.kontan.co.id/news/map-boga",
+        canonicalUrl: "https://news.example.co.id/news/contoh-satu",
         tickerSymbols: [],
         organonJobId: "job-1",
         sentAt: "2026-11-17T03:00:00.000Z",

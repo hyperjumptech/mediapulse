@@ -38,7 +38,7 @@ describe("getProvenQueries", () => {
         searchQueryYields: [{ novelArticleCount: 3 }, { novelArticleCount: 2 }],
       },
       {
-        text: "Kideco produksi",
+        text: "Contoh Empat produksi",
         intent: "issuerPerformance",
         searchQueryYields: [{ novelArticleCount: 9 }],
       },
@@ -47,7 +47,7 @@ describe("getProvenQueries", () => {
     const result = await getProvenQueries(TICKER_ID, db);
 
     expect(result.map((row) => row.text)).toEqual([
-      "Kideco produksi",
+      "Contoh Empat produksi",
       "harga batu bara acuan",
     ]);
     expect(result[0]?.novelArticleCount).toBe(9);
@@ -161,8 +161,8 @@ describe("getQueryAnalysisContext", () => {
       ticker: {
         findUniqueOrThrow: vi.fn().mockResolvedValue({
           id: TICKER_ID,
-          symbol: "AADI",
-          name: "Adaro Andalan Indonesia",
+          symbol: "ZZAA",
+          name: "Contoh Satu Indonesia",
         }),
       },
       searchQuerySet: {
@@ -182,20 +182,20 @@ describe("getQueryAnalysisContext", () => {
     const profileSource = createInMemoryTickerProfileSource(
       new Map([
         [
-          "AADI",
+          "ZZAA",
           {
             companyOverview: "Thermal coal producer.",
             businessOperation: "Mines and sells thermal coal.",
             companyOverviewIndonesian: "",
             businessOperationIndonesian: "",
             names: [
-              "Adaro Andalan Indonesia",
-              "PT Adaro Andalan Indonesia Tbk",
-              "Adaro",
+              "Contoh Satu Indonesia",
+              "PT Contoh Satu Indonesia Tbk",
+              "Grup Contoh",
             ],
-            brands: ["Envirocoal"],
-            subsidiaries: ["Adaro Indonesia"],
-            ambiguousNames: ["Adaro"],
+            brands: ["MerekSatu"],
+            subsidiaries: ["Contoh Dua"],
+            ambiguousNames: ["Grup Contoh"],
             commodities: [
               {
                 name: "Coal",
@@ -205,9 +205,9 @@ describe("getQueryAnalysisContext", () => {
             ],
             regulations: [
               {
-                name: "Kepmen ESDM 399.K/2023",
+                name: "Kepmen Kemcon 399.K/2023",
                 description: "Domestic market obligation for coal.",
-                issuer: "ESDM",
+                issuer: "Kemcon",
                 status: "in force",
               },
             ],
@@ -219,12 +219,12 @@ describe("getQueryAnalysisContext", () => {
             industryEnglish: "Thermal Coal",
             subIndustryIndonesian: "Penambangan Batu Bara Termal",
             subIndustryEnglish: "Thermal Coal Mining",
-            aliases: ["AADI", "Adaro Andalan"],
+            aliases: ["ZZAA", "Contoh Satu"],
             competitors: [
-              { name: "Indo Tambangraya Megah", aliases: ["ITMG"] },
+              { name: "Contoh Tiga", aliases: ["ZZAC"] },
               { name: 42, aliases: ["bad"] },
             ],
-            regulators: [{ name: "Kementerian ESDM" }],
+            regulators: [{ name: "Kementerian Contoh" }],
           },
         ],
       ]),
@@ -242,32 +242,32 @@ describe("getQueryAnalysisContext", () => {
     });
     expect(payload.profile?.subIndustry.english).toBe("Thermal Coal Mining");
     expect(payload.profile?.competitors).toEqual([
-      { name: "Indo Tambangraya Megah", aliases: ["ITMG"] },
+      { name: "Contoh Tiga", aliases: ["ZZAC"] },
     ]);
     expect(payload.profile?.regulators).toEqual([
-      { name: "Kementerian ESDM", aliases: [] },
+      { name: "Kementerian Contoh", aliases: [] },
     ]);
     expect(payload.profile).toMatchObject({
-      brands: ["Envirocoal"],
-      subsidiaries: ["Adaro Indonesia"],
-      ambiguousNames: ["Adaro"],
+      brands: ["MerekSatu"],
+      subsidiaries: ["Contoh Dua"],
+      ambiguousNames: ["Grup Contoh"],
       commodities: [
         { name: "Coal", nameIndonesian: "Batu bara", relation: "produces" },
       ],
       regulations: [
         {
-          name: "Kepmen ESDM 399.K/2023",
+          name: "Kepmen Kemcon 399.K/2023",
           description: "Domestic market obligation for coal.",
-          issuer: "ESDM",
+          issuer: "Kemcon",
           status: "in force",
         },
       ],
     });
     expect(payload.ticker).toEqual({
       id: TICKER_ID,
-      symbol: "AADI",
-      name: "Adaro Andalan Indonesia",
-      aliases: ["Adaro"],
+      symbol: "ZZAA",
+      name: "Contoh Satu Indonesia",
+      aliases: ["Grup Contoh"],
       sector: "Energi",
       industry: "Batu Bara Termal",
       subSector: "Batu Bara",

@@ -74,7 +74,7 @@ describe("getDeliveryData", () => {
       totalTokens: null,
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
       updatedAt: new Date("2026-01-01T00:00:00.000Z"),
-      ticker: { symbol: "AAPL" },
+      ticker: { symbol: "ZZAA" },
       translations: [
         {
           id: "tr1",
@@ -162,7 +162,7 @@ describe("getDeliveryData", () => {
         id: "n1",
         subject: "Subj",
         content: "Body",
-        symbol: "AAPL",
+        symbol: "ZZAA",
         translations: [{ language: "id", subject: "Subjek", content: "Isi" }],
       },
       subscribers: [
@@ -184,7 +184,7 @@ describe("getDeliveryData", () => {
       tickerId: "t1",
       createdAt: new Date(),
       updatedAt: new Date(),
-      ticker: { symbol: "BBRI" },
+      ticker: { symbol: "ZZAB" },
       translations: [],
     };
     vi.mocked(prisma.newsletter.findFirst).mockResolvedValue(
@@ -235,7 +235,7 @@ describe("getDeliveryData", () => {
       totalTokens: null,
       createdAt: new Date(),
       updatedAt: new Date(),
-      ticker: { symbol: "BBRI" },
+      ticker: { symbol: "ZZAB" },
       translations: [],
     };
     vi.mocked(prisma.newsletter.findFirst).mockResolvedValue(

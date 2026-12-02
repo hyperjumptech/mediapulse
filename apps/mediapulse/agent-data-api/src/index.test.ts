@@ -345,9 +345,9 @@ describe("agent-data-api", () => {
           {
             newsletterId: "nl-1",
             sectionKey: "quickHits",
-            bulletText: "BCA profit up 12%",
+            bulletText: "Contoh Satu profit up 12%",
             dataSourceId: "ds-1",
-            url: "https://example.com/bca",
+            url: "https://example.com/contoh-satu",
             createdAt: "2026-04-20T12:00:00.000Z",
           },
         ],
@@ -363,7 +363,7 @@ describe("agent-data-api", () => {
       expect(res.status).toBe(200);
       expect(body.items).toHaveLength(1);
       expect(body.items[0].dataSourceId).toBe("ds-1");
-      expect(body.items[0].url).toBe("https://example.com/bca");
+      expect(body.items[0].url).toBe("https://example.com/contoh-satu");
       expect(mod.getRecentNewsletterBullets).toHaveBeenCalledWith(
         TICKER_ID,
         14,
@@ -452,7 +452,7 @@ describe("agent-data-api", () => {
           body: JSON.stringify([
             {
               dataSourceId: DATA_SOURCE_ID,
-              tickerId: "ticker-bca",
+              tickerId: "ticker-zzaa",
               reason: "description too thin",
               provider: "serper",
               status: "succeeded",
@@ -476,7 +476,7 @@ describe("agent-data-api", () => {
           body: JSON.stringify([
             {
               dataSourceId: DATA_SOURCE_ID,
-              tickerId: "ticker-bca",
+              tickerId: "ticker-zzaa",
               reason: "x",
               status: "unknown",
             },
@@ -552,7 +552,7 @@ describe("agent-data-api", () => {
       vi.mocked(mod.getRecentNewsletterSubjects).mockResolvedValue({
         items: [
           {
-            subject: "BCA profit up 12%",
+            subject: "Contoh Satu profit up 12%",
             createdAt: "2026-04-20T12:00:00.000Z",
           },
         ],
@@ -567,7 +567,7 @@ describe("agent-data-api", () => {
 
       expect(res.status).toBe(200);
       expect(body.items).toHaveLength(1);
-      expect(body.items[0].subject).toBe("BCA profit up 12%");
+      expect(body.items[0].subject).toBe("Contoh Satu profit up 12%");
       expect(mod.getRecentNewsletterSubjects).toHaveBeenCalledWith(
         TICKER_ID,
         7,
@@ -855,8 +855,8 @@ describe("agent-data-api", () => {
       const { prisma } = await getDatabase();
       vi.mocked(prisma.ticker.findUniqueOrThrow).mockResolvedValue({
         id: TICKER_ID,
-        symbol: "AAPL",
-        name: "Apple Inc.",
+        symbol: "ZZAB",
+        name: "Sample Corp",
         createdAt: new Date("2026-03-19T00:00:00.000Z"),
         updatedAt: new Date("2026-03-19T00:00:00.000Z"),
       });
@@ -870,12 +870,12 @@ describe("agent-data-api", () => {
 
       // Assert
       expect(res.status).toBe(200);
-      expect(body.ticker.symbol).toBe("AAPL");
+      expect(body.ticker.symbol).toBe("ZZAB");
       expect(body).toEqual({
         ticker: {
           id: TICKER_ID,
-          symbol: "AAPL",
-          name: "Apple Inc.",
+          symbol: "ZZAB",
+          name: "Sample Corp",
           aliases: [],
           sector: null,
           industry: null,
@@ -922,7 +922,7 @@ describe("agent-data-api", () => {
           activate: true,
           queries: [
             {
-              text: "AAPL latest news",
+              text: "ZZAB latest news",
               intent: "industryPulse",
               rank: 1,
             },
@@ -1105,7 +1105,7 @@ describe("agent-data-api", () => {
           subject: "News",
           content: "Body",
           id: NL_ID,
-          symbol: "AAPL",
+          symbol: "ZZAB",
           translations: [],
         },
         subscribers: [

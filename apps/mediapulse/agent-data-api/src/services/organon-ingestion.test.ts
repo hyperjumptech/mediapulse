@@ -13,22 +13,22 @@ import {
 
 const NOW = new Date("2026-11-17T03:00:00.000Z");
 const SEND_FROM = "2026-11-10T00:00:00.000Z";
-const ARTICLE_URL = "https://www.kontan.co.id/news/map-boga-buka-gerai";
+const ARTICLE_URL = "https://news.example.co.id/news/contoh-satu-buka-gerai";
 
-const MAPB = {
-  id: "ticker-mapb",
-  symbol: "MAPB",
-  name: "PT Map Boga Adiperkasa Tbk",
+const ZZAA = {
+  id: "ticker-zzaa",
+  symbol: "ZZAA",
+  name: "PT Contoh Satu Tbk",
 };
-const MAPI = {
-  id: "ticker-mapi",
-  symbol: "MAPI",
-  name: "PT Mitra Adiperkasa Tbk",
+const ZZAB = {
+  id: "ticker-zzab",
+  symbol: "ZZAB",
+  name: "PT Contoh Dua Tbk",
 };
 
 const placement = (overrides: {
   dataSourceId: string;
-  ticker: typeof MAPB;
+  ticker: typeof ZZAA;
   canonicalUrl?: string;
   title?: string;
   content?: string | null;
@@ -41,14 +41,14 @@ const placement = (overrides: {
     id: overrides.dataSourceId,
     canonicalUrl: overrides.canonicalUrl ?? ARTICLE_URL,
     url: `${overrides.canonicalUrl ?? ARTICLE_URL}?utm_source=google`,
-    title: overrides.title ?? "Map Boga Adiperkasa buka gerai baru",
-    description: "MAPB membuka gerai baru.",
+    title: overrides.title ?? "Contoh Satu buka gerai baru",
+    description: "ZZAA membuka gerai baru.",
     content: overrides.content ?? null,
     publishedAt:
       overrides.publishedAt === undefined
         ? new Date("2026-11-14T01:30:00.000Z")
         : overrides.publishedAt,
-    registrableDomain: "kontan.co.id",
+    registrableDomain: "example.co.id",
   },
 });
 
@@ -119,7 +119,7 @@ describe("listOrganonIngestionCandidates", () => {
   it("reads an article's tickers only from placements for tickers someone is subscribed to", async () => {
     const { db, placementFindMany } = createDb({
       recentUrls: [ARTICLE_URL],
-      placements: [placement({ dataSourceId: "ds-mapb", ticker: MAPB })],
+      placements: [placement({ dataSourceId: "ds-zzaa", ticker: ZZAA })],
     });
 
     await listOrganonIngestionCandidates(
@@ -143,14 +143,14 @@ describe("listOrganonIngestionCandidates", () => {
     const { db } = createDb({
       recentUrls: [ARTICLE_URL, ARTICLE_URL],
       placements: [
-        placement({ dataSourceId: "ds-mapb", ticker: MAPB, sectionScore: 0.4 }),
+        placement({ dataSourceId: "ds-zzaa", ticker: ZZAA, sectionScore: 0.4 }),
         placement({
           dataSourceId: "ds-curated",
-          ticker: MAPI,
+          ticker: ZZAB,
           content: "Body as fetched.",
           sectionScore: 0.9,
         }),
-        placement({ dataSourceId: "ds-curated", ticker: MAPB }),
+        placement({ dataSourceId: "ds-curated", ticker: ZZAA }),
       ],
     });
 
@@ -164,15 +164,15 @@ describe("listOrganonIngestionCandidates", () => {
       {
         canonicalUrl: ARTICLE_URL,
         url: `${ARTICLE_URL}?utm_source=google`,
-        title: "Map Boga Adiperkasa buka gerai baru",
-        description: "MAPB membuka gerai baru.",
+        title: "Contoh Satu buka gerai baru",
+        description: "ZZAA membuka gerai baru.",
         content: "Body as fetched.",
         dataSourceId: "ds-curated",
-        dataSourceIds: ["ds-mapb", "ds-curated"],
+        dataSourceIds: ["ds-zzaa", "ds-curated"],
         publishedAt: "2026-11-14T01:30:00.000Z",
-        registrableDomain: "kontan.co.id",
+        registrableDomain: "example.co.id",
         sectionScore: 0.9,
-        tickers: [MAPB, MAPI],
+        tickers: [ZZAA, ZZAB],
         sentTickerSymbols: [],
       },
     ]);
@@ -184,11 +184,11 @@ describe("listOrganonIngestionCandidates", () => {
       placements: [
         placement({
           dataSourceId: "ds-body",
-          ticker: MAPB,
+          ticker: ZZAA,
           content: "Body.",
           publishedAt: null,
         }),
-        placement({ dataSourceId: "ds-dated", ticker: MAPI }),
+        placement({ dataSourceId: "ds-dated", ticker: ZZAB }),
       ],
     });
 
@@ -204,8 +204,8 @@ describe("listOrganonIngestionCandidates", () => {
   it("leaves out an article already sent for every ticker it is placed for", async () => {
     const { db } = createDb({
       recentUrls: [ARTICLE_URL],
-      placements: [placement({ dataSourceId: "ds-mapb", ticker: MAPB })],
-      sends: [{ canonicalUrl: ARTICLE_URL, tickerSymbols: ["MAPB"] }],
+      placements: [placement({ dataSourceId: "ds-zzaa", ticker: ZZAA })],
+      sends: [{ canonicalUrl: ARTICLE_URL, tickerSymbols: ["ZZAA"] }],
     });
 
     const { candidates } = await listOrganonIngestionCandidates(
@@ -221,10 +221,10 @@ describe("listOrganonIngestionCandidates", () => {
     const { db } = createDb({
       recentUrls: [ARTICLE_URL],
       placements: [
-        placement({ dataSourceId: "ds-mapb", ticker: MAPB }),
-        placement({ dataSourceId: "ds-mapi", ticker: MAPI }),
+        placement({ dataSourceId: "ds-zzaa", ticker: ZZAA }),
+        placement({ dataSourceId: "ds-zzab", ticker: ZZAB }),
       ],
-      sends: [{ canonicalUrl: ARTICLE_URL, tickerSymbols: ["MAPB"] }],
+      sends: [{ canonicalUrl: ARTICLE_URL, tickerSymbols: ["ZZAA"] }],
     });
 
     const { candidates } = await listOrganonIngestionCandidates(
@@ -234,26 +234,26 @@ describe("listOrganonIngestionCandidates", () => {
     );
 
     expect(candidates[0]?.tickers.map((ticker) => ticker.symbol)).toEqual([
-      "MAPB",
-      "MAPI",
+      "ZZAA",
+      "ZZAB",
     ]);
-    expect(candidates[0]?.sentTickerSymbols).toEqual(["MAPB"]);
+    expect(candidates[0]?.sentTickerSymbols).toEqual(["ZZAA"]);
   });
 
   it("leaves out a stock-market story placed before article analysis rejected them", async () => {
-    const stockUrl = "https://bataviapos.id/saham-tambang-tertekan";
+    const stockUrl = "https://berita.example.id/saham-tambang-tertekan";
     const { db } = createDb({
       recentUrls: [stockUrl, ARTICLE_URL],
       placements: [
         placement({
           dataSourceId: "ds-stock",
-          ticker: MAPB,
+          ticker: ZZAA,
           canonicalUrl: stockUrl,
           title:
-            "Saham Tambang Tertekan Usai Instruksi Prabowo soal Keuntungan 70% untuk Negara",
+            "Saham Tambang Tertekan Usai Instruksi Andi Contoh soal Keuntungan 70% untuk Negara",
           content: "Isi artikel saham.",
         }),
-        placement({ dataSourceId: "ds-news", ticker: MAPB, content: "Isi." }),
+        placement({ dataSourceId: "ds-news", ticker: ZZAA, content: "Isi." }),
       ],
     });
 
@@ -276,7 +276,7 @@ describe("listOrganonIngestionCandidates", () => {
       placements: [
         placement({
           dataSourceId: "ds-error",
-          ticker: MAPB,
+          ticker: ZZAA,
           content: errorPage,
         }),
       ],
@@ -302,12 +302,12 @@ describe("listOrganonIngestionCandidates", () => {
       placements: [
         placement({
           dataSourceId: "ds-error",
-          ticker: MAPB,
+          ticker: ZZAA,
           content: errorPage,
         }),
         placement({
           dataSourceId: "ds-body",
-          ticker: MAPI,
+          ticker: ZZAB,
           content: "Body as fetched.",
         }),
       ],
@@ -326,14 +326,14 @@ describe("listOrganonIngestionCandidates", () => {
   });
 
   it("returns at most take candidates, oldest placement first", async () => {
-    const otherUrl = "https://www.bisnis.com/read/mapi-laba";
+    const otherUrl = "https://media.example.com/read/contoh-dua-laba";
     const { db } = createDb({
       recentUrls: [ARTICLE_URL, otherUrl],
       placements: [
-        placement({ dataSourceId: "ds-1", ticker: MAPB }),
+        placement({ dataSourceId: "ds-1", ticker: ZZAA }),
         placement({
           dataSourceId: "ds-2",
-          ticker: MAPI,
+          ticker: ZZAB,
           canonicalUrl: otherUrl,
         }),
       ],
@@ -390,16 +390,16 @@ describe("listOrganonIngestionSends", () => {
       sends: [
         {
           canonicalUrl: ARTICLE_URL,
-          tickerSymbols: ["MAPB", "MAPI"],
+          tickerSymbols: ["ZZAA", "ZZAB"],
           organonJobId: "job-1",
           sentAt: new Date("2026-11-16T03:05:00.000Z"),
         },
       ],
       placements: [
-        placement({ dataSourceId: "ds-mapb", ticker: MAPB }),
+        placement({ dataSourceId: "ds-zzaa", ticker: ZZAA }),
         placement({
-          dataSourceId: "ds-mapi",
-          ticker: MAPI,
+          dataSourceId: "ds-zzab",
+          ticker: ZZAB,
           content: "Isi artikel lengkap.",
         }),
       ],
@@ -411,11 +411,11 @@ describe("listOrganonIngestionSends", () => {
       sends: [
         {
           canonicalUrl: ARTICLE_URL,
-          tickerSymbols: ["MAPB", "MAPI"],
+          tickerSymbols: ["ZZAA", "ZZAB"],
           organonJobId: "job-1",
           sentAt: "2026-11-16T03:05:00.000Z",
-          title: "Map Boga Adiperkasa buka gerai baru",
-          description: "MAPB membuka gerai baru.",
+          title: "Contoh Satu buka gerai baru",
+          description: "ZZAA membuka gerai baru.",
           content: "Isi artikel lengkap.",
         },
       ],
@@ -468,7 +468,7 @@ describe("listOrganonIngestionSends", () => {
       sends: [
         {
           canonicalUrl: ARTICLE_URL,
-          tickerSymbols: ["MAPB"],
+          tickerSymbols: ["ZZAA"],
           organonJobId: "job-1",
           sentAt: new Date("2026-11-16T03:05:00.000Z"),
         },
@@ -509,7 +509,7 @@ describe("recordOrganonIngestionSends", () => {
     const result = await recordOrganonIngestionSends(db, [
       {
         canonicalUrl: ARTICLE_URL,
-        tickerSymbols: ["MAPB", "MAPI"],
+        tickerSymbols: ["ZZAA", "ZZAB"],
         organonJobId: "job-1",
         sentAt: "2026-11-17T03:00:00.000Z",
       },
@@ -520,12 +520,12 @@ describe("recordOrganonIngestionSends", () => {
       where: { canonicalUrl: ARTICLE_URL },
       create: {
         canonicalUrl: ARTICLE_URL,
-        tickerSymbols: ["MAPB", "MAPI"],
+        tickerSymbols: ["ZZAA", "ZZAB"],
         organonJobId: "job-1",
         sentAt: NOW,
       },
       update: {
-        tickerSymbols: ["MAPB", "MAPI"],
+        tickerSymbols: ["ZZAA", "ZZAB"],
         organonJobId: "job-1",
         sentAt: NOW,
         failureRetriedAt: null,
