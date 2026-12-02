@@ -143,8 +143,8 @@ function makeGetResponse(
 ) {
   return {
     dataSources: testSources,
-    tickerSymbol: "BBCA",
-    tickerName: "Bank Central Asia",
+    tickerSymbol: "ZZAA",
+    tickerName: "PT Contoh Satu Tbk",
     competitors: [],
     issuerAliases: [],
     subscriberLanguages: [],
@@ -153,7 +153,7 @@ function makeGetResponse(
 }
 
 const generatedNewsletter: LlmGenerate.GeneratedContentWithProvenance = {
-  subject: "BBCA Pulse: Daily Briefing",
+  subject: "ZZAA Pulse: Daily Briefing",
   content: JSON.stringify({
     version: 1,
     sections: [
@@ -209,8 +209,8 @@ describe("run", () => {
   beforeEach(() => {
     tickerGet.mockReset();
     tickerGet.mockResolvedValue({
-      symbol: "BBCA",
-      name: "Bank Central Asia",
+      symbol: "ZZAA",
+      name: "PT Contoh Satu Tbk",
       aliases: [],
     });
     contentGenerationGet.mockReset();
@@ -407,9 +407,9 @@ describe("run", () => {
         dataSourceId: "10000000-0000-4000-8000-000000000003",
         url: "https://example.com/net-sell",
         title:
-          "Asing Net Sell Rp 947 M di Akhir Pekan, MBMA, EXCL dan MYOR Topang IHSG",
-        description: "IHSG ditutup melemah 0,92%.",
-        content: "IHSG ditutup melemah 47,81 poin.",
+          "Asing Net Sell Rp 947 M di Akhir Pekan, ZZAH, ZZAE dan ZZAI Topang Indeks Contoh",
+        description: "Indeks Contoh ditutup melemah 0,92%.",
+        content: "Indeks Contoh ditutup melemah 47,81 poin.",
         tickerId: TEST_TICKER_ID,
         section: "quickHits",
         sectionScore: 0.7,
@@ -418,9 +418,9 @@ describe("run", () => {
         dataSourceId: "10000000-0000-4000-8000-000000000004",
         url: "https://example.com/rekomendasi",
         title:
-          "Rekomendasi Saham 20 November 2026: ICBP, INET, ASII, TLKM, BULL, CMRY",
-        description: "BNI Sekuritas merekomendasikan enam saham.",
-        content: "BNI Sekuritas merekomendasikan enam saham.",
+          "Rekomendasi Saham 20 November 2026: ZZAF, ZZAG, ZZAB, ZZAJ, ZZAC, ZZAD",
+        description: "Contoh Sekuritas merekomendasikan enam saham.",
+        content: "Contoh Sekuritas merekomendasikan enam saham.",
         tickerId: TEST_TICKER_ID,
         section: "issuerNews",
         sectionScore: 0.6,
@@ -554,7 +554,7 @@ describe("run", () => {
     const { APICallError } = await import("ai");
     const authError = new APICallError({
       message: "Unauthorized",
-      url: "https://api.openai.com",
+      url: "https://gateway.example.com/v1",
       requestBodyValues: {},
       statusCode: 401,
       isRetryable: false,
@@ -682,8 +682,8 @@ describe("run", () => {
     const thirdArg = generateSpy.mock.calls[0]![2];
     expect(thirdArg.tickerId).toBe(TEST_TICKER_ID);
     expect(thirdArg.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(thirdArg.tickerSymbol).toBe("BBCA");
-    expect(thirdArg.tickerName).toBe("Bank Central Asia");
+    expect(thirdArg.tickerSymbol).toBe("ZZAA");
+    expect(thirdArg.tickerName).toBe("PT Contoh Satu Tbk");
   });
 
   // -------------------------------------------------------------------------
@@ -1037,8 +1037,8 @@ describe("provenance fields in contentGeneration.create", () => {
   beforeEach(() => {
     tickerGet.mockReset();
     tickerGet.mockResolvedValue({
-      symbol: "BBCA",
-      name: "Bank Central Asia",
+      symbol: "ZZAA",
+      name: "PT Contoh Satu Tbk",
       aliases: [],
     });
     contentGenerationGet.mockReset();

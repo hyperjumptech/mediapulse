@@ -196,42 +196,42 @@ describe("buildArticlePrompt", () => {
     const prompt = buildArticlePrompt({
       dataSourceId: "ds-1",
       url: "https://example.com/a",
-      title: "Telkom H1 profit",
-      content: "  Telkom booked Rp75.9 trillion in revenue.  ",
+      title: "Contoh Satu H1 profit",
+      content: "  Contoh Satu booked Rp75.9 trillion in revenue.  ",
     } as Parameters<typeof buildArticlePrompt>[0]);
 
-    expect(prompt).toContain("Title: Telkom H1 profit");
-    expect(prompt).toContain("Telkom booked Rp75.9 trillion in revenue.");
+    expect(prompt).toContain("Title: Contoh Satu H1 profit");
+    expect(prompt).toContain("Contoh Satu booked Rp75.9 trillion in revenue.");
     expect(prompt.endsWith(" ")).toBe(false);
   });
 });
 
 describe("buildArticlePrompt with an issuer", () => {
-  const kompasFeature = {
+  const conglomerateFeature = {
     dataSourceId: "ds-2",
-    url: "https://www.kompas.id/artikel/ketika-konglomerat-membidik-bisnis-infrastruktur-ai",
+    url: "https://berita.example.id/artikel/ketika-konglomerat-membidik-bisnis-infrastruktur-ai",
     title: "Ketika Konglomerat Membidik Bisnis Infrastruktur AI",
     content:
-      "RAIA Grid dikembangkan oleh IFT. Melalui PT Dian Swastatika Sentosa Tbk (DSSA), " +
-      "Sinarmas Group berekspansi ke infrastruktur digital.",
+      "MerekSatu Grid dikembangkan oleh Contoh Enam. Melalui PT Contoh Dua Tbk (ZZAA), " +
+      "Grup Contoh berekspansi ke infrastruktur digital.",
   } as Parameters<typeof buildArticlePrompt>[0];
 
   it("asks for the subscribed issuer when the article names it", () => {
-    const prompt = buildArticlePrompt(kompasFeature, {
-      label: "Dian Swastatika Sentosa Tbk (DSSA)",
-      names: ["DSSA", "Dian Swastatika Sentosa Tbk"],
+    const prompt = buildArticlePrompt(conglomerateFeature, {
+      label: "Contoh Dua Tbk (ZZAA)",
+      names: ["ZZAA", "Contoh Dua Tbk"],
     });
 
     expect(prompt).toContain(
-      "This article is being summarized for a newsletter about Dian Swastatika Sentosa Tbk (DSSA)",
+      "This article is being summarized for a newsletter about Contoh Dua Tbk (ZZAA)",
     );
     expect(prompt).toContain("Lead with that");
   });
 
   it("leaves the prompt alone when the article never names the issuer", () => {
-    const prompt = buildArticlePrompt(kompasFeature, {
-      label: "PT DCI Indonesia Tbk (DCII)",
-      names: ["DCII", "DCI Indonesia"],
+    const prompt = buildArticlePrompt(conglomerateFeature, {
+      label: "PT Contoh Tiga Tbk (ZZAB)",
+      names: ["ZZAB", "Contoh Tiga"],
     });
 
     expect(prompt).not.toContain("This article is being summarized");
@@ -241,7 +241,7 @@ describe("buildArticlePrompt with an issuer", () => {
   });
 
   it("leaves the prompt alone when no issuer is supplied", () => {
-    const prompt = buildArticlePrompt(kompasFeature);
+    const prompt = buildArticlePrompt(conglomerateFeature);
 
     expect(prompt).not.toContain("This article is being summarized");
   });
@@ -249,13 +249,9 @@ describe("buildArticlePrompt with an issuer", () => {
 
 describe("buildIssuerCoverageDirective", () => {
   it("names the issuer the previous summary left out and keeps the fallback", () => {
-    const directive = buildIssuerCoverageDirective(
-      "Dian Swastatika Sentosa Tbk (DSSA)",
-    );
+    const directive = buildIssuerCoverageDirective("Contoh Dua Tbk (ZZAA)");
 
-    expect(directive).toContain(
-      "named Dian Swastatika Sentosa Tbk (DSSA) in no point",
-    );
+    expect(directive).toContain("named Contoh Dua Tbk (ZZAA) in no point");
     expect(directive).toContain(
       "return the summary you wrote before, unchanged",
     );
@@ -279,14 +275,14 @@ describe("articleInventorySchema", () => {
       headlinePromise: {
         kind: "list",
         count: 8,
-        items: ["Digital Edge", "BDx"],
+        items: ["Sample Corp", "Example Holdings"],
         question: null,
         answer: null,
       },
       facts: [
         {
-          subject: "BDx",
-          statement: "BDx began building a 640 MW campus.",
+          subject: "Example Holdings",
+          statement: "Example Holdings began building a 640 MW campus.",
           figures: ["640 MW"],
         },
       ],
@@ -318,7 +314,7 @@ describe("buildInventoryBlock", () => {
         kind: "question",
         count: null,
         items: [],
-        question: "Why did BYAN fall?",
+        question: "Why did ZZAC fall?",
         answer: "A rumoured acquisition at a deep discount.",
       },
       facts: [],
@@ -326,7 +322,7 @@ describe("buildInventoryBlock", () => {
 
     expect(block.startsWith("\n\n")).toBe(true);
     expect(block).toContain("take every point from the article itself");
-    expect(block).toContain('"question": "Why did BYAN fall?"');
+    expect(block).toContain('"question": "Why did ZZAC fall?"');
     expect(block.trimEnd().endsWith("</article_inventory>")).toBe(true);
   });
 });
@@ -334,13 +330,13 @@ describe("buildInventoryBlock", () => {
 describe("buildBareCountDirective", () => {
   it("quotes each bare-count point and asks for a full sentence", () => {
     const directive = buildBareCountDirective([
-      "The two: Telkominfra into Telkom Akses, and NSI into GSD.",
+      "The two: Contoh Empat into Contoh Lima, and ABC into XYZ.",
     ]);
 
     expect(directive.startsWith("\n\n")).toBe(true);
     expect(directive).toContain("opened one point with a bare count");
     expect(directive).toContain(
-      '"The two: Telkominfra into Telkom Akses, and NSI into GSD."',
+      '"The two: Contoh Empat into Contoh Lima, and ABC into XYZ."',
     );
     expect(directive).toContain("Rewrite the point as a full sentence");
   });

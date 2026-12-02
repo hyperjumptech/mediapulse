@@ -25,10 +25,10 @@ describe("truncateSources", () => {
   it("sanitizes blob and localhost markdown targets before truncation", () => {
     const sources: SourceForGeneration[] = [
       {
-        url: "https://www.reuters.com/markets/companies/BBCA.JK/",
-        title: "Reuters",
+        url: "https://media.example.com/markets/companies/ZZAA.JK/",
+        title: "Example Media",
         content:
-          "Intro ![x](blob:http://localhost/abc) more [nav](http://127.0.0.1/x) keep [ok](https://www.reuters.com/markets/companies/BBCA.JK/)",
+          "Intro ![x](blob:http://localhost/abc) more [nav](http://127.0.0.1/x) keep [ok](https://media.example.com/markets/companies/ZZAA.JK/)",
       },
     ];
 
@@ -37,7 +37,7 @@ describe("truncateSources", () => {
     expect(result[0]!.content).not.toContain("blob:");
     expect(result[0]!.content).not.toContain("127.0.0.1");
     expect(result[0]!.content).toContain(
-      "https://www.reuters.com/markets/companies/BBCA.JK/",
+      "https://media.example.com/markets/companies/ZZAA.JK/",
     );
     expect(result[0]!.url).toBe(sources[0]!.url);
   });
@@ -123,11 +123,11 @@ describe("truncateSources", () => {
   it("carries every ranking field through untouched", () => {
     const source: SourceForGeneration = {
       dataSourceId: "ds-1",
-      url: "https://rri.co.id/a",
+      url: "https://news.example.co.id/a",
       title: "A",
       content: "body",
       author: "Reporter",
-      source: "RRI",
+      source: "Berita Contoh",
       publishedAt: "2026-08-10T00:00:00.000Z",
       section: "competitiveLandscape",
       sectionScore: 0.6,
@@ -141,7 +141,7 @@ describe("truncateSources", () => {
 
   it("preserves publisherAuthority when content is tail-truncated", () => {
     const source: SourceForGeneration = {
-      url: "https://rri.co.id/a",
+      url: "https://news.example.co.id/a",
       title: "A",
       content: "a".repeat(10000),
       sectionScore: 0.6,
@@ -156,7 +156,7 @@ describe("truncateSources", () => {
 
   it("preserves publisherAuthority on the single source kept under the total cap", () => {
     const source: SourceForGeneration = {
-      url: "https://rri.co.id/a",
+      url: "https://news.example.co.id/a",
       title: "Big",
       content: "x".repeat(5000),
       sectionScore: 0.6,

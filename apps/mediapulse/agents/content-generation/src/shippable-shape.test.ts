@@ -80,7 +80,7 @@ describe("computeRenderedShape", () => {
     });
   });
 
-  it("suppresses the DSSA 2026-08-12 issue that the pre-generation check let through", () => {
+  it("suppresses the ZZAR 2026-08-12 issue that the pre-generation check let through", () => {
     const predicted = computeShippableShape(
       sourcesFor({ competitiveLandscape: 1, dealsAndMovements: 1 }),
     );
@@ -122,37 +122,37 @@ describe("isBelowShippableFloor", () => {
 describe("calibration against the 2026-08-05 batch", () => {
   /** Section counts of every issue generated on 2026-08-05, by ticker. */
   const generatedIssues: Record<string, Record<string, number>> = {
-    AADI: { industryPulse: 2, regulatoryPolicyWatch: 1 },
-    ACES: { competitiveLandscape: 1, dealsAndMovements: 1 },
-    AGRO: { industryPulse: 1, quickHits: 1 },
-    AMAN: { industryPulse: 3, regulatoryPolicyWatch: 3 },
-    ANTM: {
+    ZZAA: { industryPulse: 2, regulatoryPolicyWatch: 1 },
+    ZZAB: { competitiveLandscape: 1, dealsAndMovements: 1 },
+    ZZAC: { industryPulse: 1, quickHits: 1 },
+    ZZAD: { industryPulse: 3, regulatoryPolicyWatch: 3 },
+    ZZAE: {
       competitiveLandscape: 3,
       dealsAndMovements: 1,
       regulatoryPolicyWatch: 1,
       quickHits: 3,
     },
-    BABY: { competitiveLandscape: 1, dealsAndMovements: 1 },
-    BBCA: {
+    ZZAF: { competitiveLandscape: 1, dealsAndMovements: 1 },
+    ZZAG: {
       industryPulse: 2,
       dealsAndMovements: 1,
       regulatoryPolicyWatch: 3,
     },
-    BMRI: {
+    ZZAH: {
       industryPulse: 2,
       competitiveLandscape: 3,
       regulatoryPolicyWatch: 1,
       quickHits: 1,
     },
-    ERAA: { competitiveLandscape: 2, quickHits: 1 },
-    EXCL: { industryPulse: 1, dealsAndMovements: 1 },
-    GOTO: { competitiveLandscape: 3, dealsAndMovements: 2, quickHits: 1 },
-    LUCY: { competitiveLandscape: 1, regulatoryPolicyWatch: 1 },
-    MAPA: { competitiveLandscape: 2, dealsAndMovements: 3 },
-    MORA: { competitiveLandscape: 1, dealsAndMovements: 1 },
-    SMMA: { competitiveLandscape: 1, regulatoryPolicyWatch: 3 },
-    SOHO: { competitiveLandscape: 1 },
-    TLKM: {
+    ZZAI: { competitiveLandscape: 2, quickHits: 1 },
+    ZZAJ: { industryPulse: 1, dealsAndMovements: 1 },
+    ZZAK: { competitiveLandscape: 3, dealsAndMovements: 2, quickHits: 1 },
+    ZZAL: { competitiveLandscape: 1, regulatoryPolicyWatch: 1 },
+    ZZAM: { competitiveLandscape: 2, dealsAndMovements: 3 },
+    ZZAN: { competitiveLandscape: 1, dealsAndMovements: 1 },
+    ZZAO: { competitiveLandscape: 1, regulatoryPolicyWatch: 3 },
+    ZZAP: { competitiveLandscape: 1 },
+    ZZAQ: {
       competitiveLandscape: 2,
       dealsAndMovements: 3,
       regulatoryPolicyWatch: 2,
@@ -171,11 +171,11 @@ describe("calibration against the 2026-08-05 batch", () => {
       )
       .map(([symbol]) => symbol);
 
-    expect(suppressed).toEqual(["SOHO"]);
+    expect(suppressed).toEqual(["ZZAP"]);
   });
 
   it("keeps the two issues that scored highest on review", () => {
-    for (const symbol of ["ACES", "LUCY"]) {
+    for (const symbol of ["ZZAB", "ZZAL"]) {
       const shape = computeShippableShape(
         sourcesFor(generatedIssues[symbol] ?? {}),
       );
@@ -193,15 +193,15 @@ describe("calibration against the 2026-08-05 batch", () => {
         }),
       )
       .map(([symbol]) => symbol)
-      .filter((symbol) => symbol !== "SOHO");
+      .filter((symbol) => symbol !== "ZZAP");
 
     expect(suppressed).toEqual([
-      "ACES",
-      "AGRO",
-      "BABY",
-      "EXCL",
-      "LUCY",
-      "MORA",
+      "ZZAB",
+      "ZZAC",
+      "ZZAF",
+      "ZZAJ",
+      "ZZAL",
+      "ZZAN",
     ]);
   });
 });

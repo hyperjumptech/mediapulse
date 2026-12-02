@@ -168,8 +168,8 @@ const testSources: SourceForGeneration[] = [
 const testContext = {
   tickerId: "ticker-123",
   date: "2026-04-21",
-  tickerSymbol: "BBCA",
-  tickerName: "Bank Central Asia",
+  tickerSymbol: "ZZAD",
+  tickerName: "PT Contoh Tiga Tbk",
 };
 
 // ---------------------------------------------------------------------------
@@ -415,7 +415,7 @@ describe("generateNewsletterWithLlm — happy path", () => {
       { generateObjectFn },
     );
 
-    expect(result.subject.startsWith("BBCA")).toBe(true);
+    expect(result.subject.startsWith("ZZAD")).toBe(true);
   });
 
   it("takes url, author, and source from the source row and title plus points from the model", async () => {
@@ -603,24 +603,24 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
   });
 
   it("promotes a dedup-dropped copy when the kept representative fails to summarize", async () => {
-    // Mirrors AADI on 2026-08-20: several outlets covered one event, dedup kept one, that copy
+    // Mirrors ZZAE on 2026-08-20: several outlets covered one event, dedup kept one, that copy
     // failed to summarize, and the section was removed because the alternates had been discarded.
     const oneEvent: SourceForGeneration[] = [
       {
-        dataSourceId: "ds-byan-1",
-        url: "https://example.com/byan-1",
-        title: "Saham BYAN melesat usai isu diakuisisi Haji Isam",
+        dataSourceId: "ds-zzaa-1",
+        url: "https://example.com/zzaa-1",
+        title: "Saham ZZAA melesat usai isu diakuisisi Budi Sampel",
         content:
-          "Shares of Bayan Resources jumped after reports that Haji Isam would acquire a controlling stake in BYAN.",
+          "Shares of Contoh Satu jumped after reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         section: "competitiveLandscape",
         sectionScore: 0.8,
       },
       {
-        dataSourceId: "ds-byan-2",
-        url: "https://example.com/byan-2",
-        title: "Bayan Resources buka suara soal rumor akuisisi Haji Isam",
+        dataSourceId: "ds-zzaa-2",
+        url: "https://example.com/zzaa-2",
+        title: "Contoh Satu buka suara soal rumor akuisisi Budi Sampel",
         content:
-          "Bayan Resources responded to reports that Haji Isam would acquire a controlling stake in BYAN.",
+          "Contoh Satu responded to reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         section: "competitiveLandscape",
         sectionScore: 0.6,
       },
@@ -630,7 +630,7 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
       onSummarize: async (args) => {
         if (
           promptTitle(args.prompt) ===
-          "Saham BYAN melesat usai isu diakuisisi Haji Isam"
+          "Saham ZZAA melesat usai isu diakuisisi Budi Sampel"
         ) {
           throw nonRetryableError;
         }
@@ -658,28 +658,26 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
       parsed?.sections
         .find((section) => section.key === "competitive-landscape")
         ?.articles.map((entry) => entry.title),
-    ).toStrictEqual([
-      "Bayan Resources buka suara soal rumor akuisisi Haji Isam",
-    ]);
+    ).toStrictEqual(["Contoh Satu buka suara soal rumor akuisisi Budi Sampel"]);
   });
 
   it("never ships a dedup-dropped copy when its representative summarized", async () => {
     const oneEvent: SourceForGeneration[] = [
       {
-        dataSourceId: "ds-byan-1",
-        url: "https://example.com/byan-1",
-        title: "Saham BYAN melesat usai isu diakuisisi Haji Isam",
+        dataSourceId: "ds-zzaa-1",
+        url: "https://example.com/zzaa-1",
+        title: "Saham ZZAA melesat usai isu diakuisisi Budi Sampel",
         content:
-          "Shares of Bayan Resources jumped after reports that Haji Isam would acquire a controlling stake in BYAN.",
+          "Shares of Contoh Satu jumped after reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         section: "competitiveLandscape",
         sectionScore: 0.8,
       },
       {
-        dataSourceId: "ds-byan-2",
-        url: "https://example.com/byan-2",
-        title: "Bayan Resources buka suara soal rumor akuisisi Haji Isam",
+        dataSourceId: "ds-zzaa-2",
+        url: "https://example.com/zzaa-2",
+        title: "Contoh Satu buka suara soal rumor akuisisi Budi Sampel",
         content:
-          "Bayan Resources responded to reports that Haji Isam would acquire a controlling stake in BYAN.",
+          "Contoh Satu responded to reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         section: "competitiveLandscape",
         sectionScore: 0.6,
       },
@@ -707,7 +705,7 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
       parsed?.sections
         .find((section) => section.key === "competitive-landscape")
         ?.articles.map((entry) => entry.title),
-    ).toStrictEqual(["Saham BYAN melesat usai isu diakuisisi Haji Isam"]);
+    ).toStrictEqual(["Saham ZZAA melesat usai isu diakuisisi Budi Sampel"]);
   });
 
   it("keeps a section alive by promoting its reserve when the selected article fails", async () => {
@@ -812,7 +810,7 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
   it("retries a retryable summarizer failure up to maxAttempts before skipping", async () => {
     const retryableError = new APICallError({
       message: "Too Many Requests",
-      url: "https://api.openai.com",
+      url: "https://gateway.example.com/v1",
       requestBodyValues: {},
       statusCode: 429,
       isRetryable: true,
@@ -851,9 +849,9 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
         dataSourceId: "ds-m0",
         url: "https://example.com/m0",
         title:
-          "BI Records Primary Money Growth of 17.1% to Rp 1,154.5 Trillion in July 2026",
+          "BSC Records Primary Money Growth of 17.1% to Rp 1,154.5 Trillion in July 2026",
         content:
-          "Bank Indonesia melaporkan uang primer (M0) Adjusted pada Juli 2026 tumbuh 17,1% secara tahunan menjadi Rp 2.254,5 triliun.",
+          "Bank Sentral Contoh melaporkan uang primer (M0) Adjusted pada Juli 2026 tumbuh 17,1% secara tahunan menjadi Rp 2.254,5 triliun.",
         section: "industryPulse",
         sectionScore: 0.9,
       },
@@ -885,9 +883,9 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
       {
         dataSourceId: "ds-hpal",
         url: "https://example.com/hpal",
-        title: "Vale bersiap operasikan 3 smelter nikel HPAL",
+        title: "MerekLima bersiap operasikan 3 smelter nikel HPAL",
         content:
-          "PT Vale Indonesia bersiap mengoperasikan 3 smelter nikel HPAL di Sulawesi untuk mendukung hilirisasi nikel.",
+          "PT MerekLima Indonesia bersiap mengoperasikan 3 smelter nikel HPAL di Sulawesi untuk mendukung hilirisasi nikel.",
         section: "dealsAndMovements",
         sectionScore: 0.9,
       },
@@ -908,11 +906,13 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
 
         return {
           object: {
-            title: "Vale Prepares to Operate 3 HPAL Nickel Smelters",
+            title: "MerekLima Prepares to Operate 3 HPAL Nickel Smelters",
             points:
               hpalCalls === 1
                 ? ["The move supports nickel downstreaming in Sulawesi."]
-                : ["Vale is preparing 3 HPAL nickel smelters in Sulawesi."],
+                : [
+                    "MerekLima is preparing 3 HPAL nickel smelters in Sulawesi.",
+                  ],
           },
         };
       },
@@ -935,9 +935,9 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
       {
         dataSourceId: "ds-hpal",
         url: "https://example.com/hpal",
-        title: "Vale bersiap operasikan 3 smelter nikel HPAL",
+        title: "MerekLima bersiap operasikan 3 smelter nikel HPAL",
         content:
-          "PT Vale Indonesia bersiap mengoperasikan 3 smelter nikel HPAL di Sulawesi untuk mendukung hilirisasi nikel.",
+          "PT MerekLima Indonesia bersiap mengoperasikan 3 smelter nikel HPAL di Sulawesi untuk mendukung hilirisasi nikel.",
         section: "dealsAndMovements",
         sectionScore: 0.9,
       },
@@ -948,7 +948,7 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
         args.prompt.includes("smelter nikel HPAL")
           ? {
               object: {
-                title: "Vale Prepares to Operate 3 HPAL Nickel Smelters",
+                title: "MerekLima Prepares to Operate 3 HPAL Nickel Smelters",
                 points: ["The move supports nickel downstreaming in Sulawesi."],
               },
             }
@@ -974,20 +974,20 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
   it("drops a second summary of one event when the sources were in different languages", async () => {
     const sources: SourceForGeneration[] = [
       {
-        dataSourceId: "ds-ojk-id",
-        url: "https://example.com/ojk-id",
-        title: "OJK: Ekonomi On-Chain Indonesia Segera Hadir",
+        dataSourceId: "ds-okc-id",
+        url: "https://example.com/okc-id",
+        title: "OKC: Ekonomi On-Chain Indonesia Segera Hadir",
         content:
-          "OJK menyatakan ekonomi on-chain Indonesia segera hadir dengan pengakuan penyedia aset kripto sebagai lembaga jasa keuangan.",
+          "OKC menyatakan ekonomi on-chain Indonesia segera hadir dengan pengakuan penyedia aset kripto sebagai lembaga jasa keuangan.",
         section: "regulatoryPolicyWatch",
         sectionScore: 0.9,
       },
       {
-        dataSourceId: "ds-ojk-en",
-        url: "https://example.com/ojk-en",
-        title: "OJK: Indonesia's 'On-Chain Economy' is Coming",
+        dataSourceId: "ds-okc-en",
+        url: "https://example.com/okc-en",
+        title: "OKC: Indonesia's 'On-Chain Economy' is Coming",
         content:
-          "OJK sees crypto assets evolving into transactions, DeFi and tokenization as Indonesia's on-chain economy arrives.",
+          "OKC sees crypto assets evolving into transactions, DeFi and tokenization as Indonesia's on-chain economy arrives.",
         section: "regulatoryPolicyWatch",
         sectionScore: 0.8,
       },
@@ -996,12 +996,12 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
       onSummarize: async (args) => ({
         object: {
           title: args.prompt.includes("Segera Hadir")
-            ? "OJK: Indonesia's On-Chain Economy Coming Soon"
-            : "OJK: Indonesia's 'On-Chain Economy' is Coming",
+            ? "OKC: Indonesia's On-Chain Economy Coming Soon"
+            : "OKC: Indonesia's 'On-Chain Economy' is Coming",
           points: [
             args.prompt.includes("Segera Hadir")
-              ? "OJK plans to recognise crypto asset providers as financial service institutions."
-              : "OJK will regulate crypto providers as financial institutions.",
+              ? "OKC plans to recognise crypto asset providers as financial service institutions."
+              : "OKC will regulate crypto providers as financial institutions.",
           ],
         },
       }),
@@ -1024,9 +1024,9 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
         dataSourceId: "ds-m0",
         url: "https://example.com/m0",
         title:
-          "BI Records Primary Money Growth of 17.1% to Rp 2,254.5 Trillion in July 2026",
+          "BSC Records Primary Money Growth of 17.1% to Rp 2,254.5 Trillion in July 2026",
         content:
-          "Bank Indonesia melaporkan uang primer (M0) Adjusted pada Juli 2026 tumbuh 17,1% secara tahunan menjadi Rp 2.254,5 triliun.",
+          "Bank Sentral Contoh melaporkan uang primer (M0) Adjusted pada Juli 2026 tumbuh 17,1% secara tahunan menjadi Rp 2.254,5 triliun.",
         section: "industryPulse",
         sectionScore: 0.9,
       },
@@ -1054,11 +1054,11 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
   it("drops a figure-bearing point when the source carries only its description", async () => {
     const sources: SourceForGeneration[] = [
       {
-        dataSourceId: "ds-bri",
-        url: "https://example.com/bri",
-        title: "BRI shares rise on foreign buying",
+        dataSourceId: "ds-bcs",
+        url: "https://example.com/bcs",
+        title: "BCS shares rise on foreign buying",
         content:
-          "Saham BRI naik 1,07% ke Rp 3.100 pada 7 Agustus 2026, didorong beli asing dengan nilai transaksi Rp 664,81 miliar.",
+          "Saham BCS naik 1,07% ke Rp 3.100 pada 7 Agustus 2026, didorong beli asing dengan nilai transaksi Rp 664,81 miliar.",
         contentIsDescriptionOnly: true,
         section: "competitiveLandscape",
         sectionScore: 0.9,
@@ -1067,10 +1067,10 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
     const generateObjectFn = makeGenerateFn({
       onSummarize: async () => ({
         object: {
-          title: "BRI shares rise on foreign buying",
+          title: "BCS shares rise on foreign buying",
           points: [
-            "Foreign investors bought BRI shares worth Rp 664.81 billion",
-            "BRI shares closed higher on the day",
+            "Foreign investors bought BCS shares worth Rp 664.81 billion",
+            "BCS shares closed higher on the day",
           ],
         },
       }),
@@ -1084,18 +1084,18 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
     );
 
     expect(result.content).not.toContain("664.81");
-    expect(result.content).toContain("BRI shares closed higher on the day");
+    expect(result.content).toContain("BCS shares closed higher on the day");
   });
 
   it("drops a point naming operators the article's own title never names", async () => {
     const sources: SourceForGeneration[] = [
       {
         dataSourceId: "ds-ntt",
-        url: "https://nasional.kompas.com/read/gempa-ntt-200-bts",
+        url: "https://news.example.co.id/read/gempa-ntt-200-bts",
         title:
-          "Gempa NTT: 200 BTS Terdampak, Komdigi Pantau Pemulihan Jaringan Komunikasi",
+          "Gempa NTT: 200 BTS Terdampak, Kemcon Pantau Pemulihan Jaringan Komunikasi",
         content:
-          "Gempa Magnitudo 7,7 di Flores sebabkan gangguan serius pada 200 BTS Telkomsel, XLsmart, & Indosat di NTT. Komdigi terus pantau pemulihan.",
+          "Gempa Magnitudo 7,7 di Flores sebabkan gangguan serius pada 200 BTS MerekSatu, MerekDua, & MerekTiga di NTT. Kemcon terus pantau pemulihan.",
         contentIsDescriptionOnly: true,
         section: "regulatoryPolicyWatch",
         sectionScore: 0.5,
@@ -1104,10 +1104,10 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
     const generateObjectFn = makeGenerateFn({
       onSummarize: async () => ({
         object: {
-          title: "NTT Earthquake: 200 BTS Affected, Komdigi Monitors Recovery",
+          title: "NTT Earthquake: 200 BTS Affected, Kemcon Monitors Recovery",
           points: [
-            "The quake disrupted 200 BTS from Telkomsel, XLsmart, and Indosat in NTT",
-            "Komdigi is monitoring the recovery of the 200 affected BTS",
+            "The quake disrupted 200 BTS from MerekSatu, MerekDua, and MerekTiga in NTT",
+            "Kemcon is monitoring the recovery of the 200 affected BTS",
           ],
         },
       }),
@@ -1120,20 +1120,20 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
       { generateObjectFn, sleepFn: noopSleepFn },
     );
 
-    expect(result.content).not.toContain("Telkomsel");
-    expect(result.content).not.toContain("Indosat");
+    expect(result.content).not.toContain("MerekSatu");
+    expect(result.content).not.toContain("MerekTiga");
     expect(result.content).toContain(
-      "Komdigi is monitoring the recovery of the 200 affected BTS",
+      "Kemcon is monitoring the recovery of the 200 affected BTS",
     );
   });
 
   it("keeps a description-only point whose names the title carries", async () => {
     const sources: SourceForGeneration[] = [
       {
-        dataSourceId: "ds-bi",
-        url: "https://example.com/bi-kki",
-        title: "BI Luncurkan Kartu Kredit Indonesia",
-        content: "Bank Indonesia meluncurkan Kartu Kredit Indonesia.",
+        dataSourceId: "ds-bsc",
+        url: "https://example.com/bsc-kki",
+        title: "BSC Luncurkan Kartu Kredit Indonesia",
+        content: "Bank Sentral Contoh meluncurkan Kartu Kredit Indonesia.",
         contentIsDescriptionOnly: true,
         section: "regulatoryPolicyWatch",
         sectionScore: 0.8,
@@ -1142,9 +1142,9 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
     const generateObjectFn = makeGenerateFn({
       onSummarize: async () => ({
         object: {
-          title: "BI launches the Indonesian Credit Card",
+          title: "BSC launches the Indonesian Credit Card",
           points: [
-            "The central bank said Bank Indonesia launched the Indonesian Credit Card",
+            "The central bank said Bank Sentral Contoh launched the Indonesian Credit Card",
           ],
         },
       }),
@@ -1157,15 +1157,15 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
       { generateObjectFn, sleepFn: noopSleepFn },
     );
 
-    expect(result.content).toContain("Bank Indonesia launched");
+    expect(result.content).toContain("Bank Sentral Contoh launched");
   });
 
   it("keeps a figure-bearing point when the source carries a fetched body", async () => {
     const sources: SourceForGeneration[] = [
       {
-        dataSourceId: "ds-bri",
-        url: "https://example.com/bri",
-        title: "BRI shares rise on foreign buying",
+        dataSourceId: "ds-bcs",
+        url: "https://example.com/bcs",
+        title: "BCS shares rise on foreign buying",
         content:
           "Investor asing tercatat melakukan net buy senilai Rp 309,37 miliar pada perdagangan itu.",
         section: "competitiveLandscape",
@@ -1175,9 +1175,9 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
     const generateObjectFn = makeGenerateFn({
       onSummarize: async () => ({
         object: {
-          title: "BRI shares rise on foreign buying",
+          title: "BCS shares rise on foreign buying",
           points: [
-            "Foreign investors bought BRI shares worth Rp 309.37 billion",
+            "Foreign investors bought BCS shares worth Rp 309.37 billion",
           ],
         },
       }),
@@ -1223,7 +1223,7 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
   it("recovers when a transient summarizer failure succeeds on retry", async () => {
     const retryableError = new APICallError({
       message: "Server Error",
-      url: "https://api.openai.com",
+      url: "https://gateway.example.com/v1",
       requestBodyValues: {},
       statusCode: 500,
       isRetryable: true,
@@ -1537,21 +1537,21 @@ const backfillEventArticle = (
     source: { url: `https://example.com/${title}`, title, content },
   }) as SelectedArticle;
 
-const BRIMO_REPRESENTATIVE = backfillEventArticle(
-  "BRImo Taiwan launched by BRI for migrant workers",
-  "BRI launched BRImo Taiwan digital banking service for Indonesian migrant workers in Taipei.",
+const BRAND_LAUNCH_REPRESENTATIVE = backfillEventArticle(
+  "MerekEmpat Taiwan launched by BCS for migrant workers",
+  "BCS launched MerekEmpat Taiwan digital banking service for Indonesian migrant workers in Taipei.",
   "deals-and-movements",
 );
 
-const BRIMO_DUPLICATE = backfillEventArticle(
-  "BRI officially launches BRImo Taiwan for diaspora",
-  "BRI officially launched BRImo Taiwan digital banking for Indonesian diaspora and migrant workers in Taipei.",
+const BRAND_LAUNCH_DUPLICATE = backfillEventArticle(
+  "BCS officially launches MerekEmpat Taiwan for diaspora",
+  "BCS officially launched MerekEmpat Taiwan digital banking for Indonesian diaspora and migrant workers in Taipei.",
   "quick-hits",
 );
 
 const UNRELATED_POLICY = backfillEventArticle(
   "QRIS merchant discount rate cut to zero",
-  "Bank Indonesia expands the zero merchant discount rate for QRIS transactions from October.",
+  "Bank Sentral Contoh expands the zero merchant discount rate for QRIS transactions from October.",
   "quick-hits",
 );
 
@@ -1660,10 +1660,10 @@ describe("backfillFailedSections", () => {
 
     const result = await backfillFailedSections({
       outcomes: [
-        backfillSummarized(BRIMO_REPRESENTATIVE),
+        backfillSummarized(BRAND_LAUNCH_REPRESENTATIVE),
         backfillFailed(lostQuickHit),
       ],
-      reserve: [BRIMO_DUPLICATE, UNRELATED_POLICY],
+      reserve: [BRAND_LAUNCH_DUPLICATE, UNRELATED_POLICY],
       summarize,
     });
 
@@ -1680,11 +1680,11 @@ describe("backfillFailedSections", () => {
     );
 
     const result = await backfillFailedSections({
-      outcomes: [backfillFailed(BRIMO_REPRESENTATIVE)],
+      outcomes: [backfillFailed(BRAND_LAUNCH_REPRESENTATIVE)],
       reserve: [
         backfillEventArticle(
-          BRIMO_DUPLICATE.source.title,
-          BRIMO_DUPLICATE.source.content,
+          BRAND_LAUNCH_DUPLICATE.source.title,
+          BRAND_LAUNCH_DUPLICATE.source.content,
           "deals-and-movements",
         ),
       ],
@@ -1708,11 +1708,11 @@ describe("backfillFailedSections", () => {
       ],
       reserve: [
         backfillEventArticle(
-          BRIMO_REPRESENTATIVE.source.title,
-          BRIMO_REPRESENTATIVE.source.content,
+          BRAND_LAUNCH_REPRESENTATIVE.source.title,
+          BRAND_LAUNCH_REPRESENTATIVE.source.content,
           "quick-hits",
         ),
-        BRIMO_DUPLICATE,
+        BRAND_LAUNCH_DUPLICATE,
         UNRELATED_POLICY,
       ],
       summarize,
@@ -1783,28 +1783,28 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
   const FEATURE_TITLE =
     "When Conglomerates Target the AI Infrastructure Business";
   const OTHER_COMPANY_POINT =
-    "RAIA Grid, an AI infrastructure platform, was launched by IFT.";
+    "SAMPEL Grid, an AI infrastructure platform, was launched by ABC.";
   const ISSUER_POINT =
-    "DSSA expanded into digital infrastructure through Sinarmas Group.";
+    "ZZAB expanded into digital infrastructure through Grup Contoh.";
 
   const conglomerateFeature: SourceForGeneration = {
-    dataSourceId: "ds-kompas",
-    url: "https://www.kompas.id/artikel/ketika-konglomerat-membidik-bisnis-infrastruktur-ai",
+    dataSourceId: "ds-feature",
+    url: "https://berita.example.id/artikel/ketika-konglomerat-membidik-bisnis-infrastruktur-ai",
     title: "Ketika Konglomerat Membidik Bisnis Infrastruktur AI",
     content:
-      "RAIA Grid dikembangkan oleh IFT, hasil kolaborasi Indosat dan Arsari Group. " +
-      "Melalui PT Dian Swastatika Sentosa Tbk (DSSA), Sinarmas Group berekspansi ke " +
+      "SAMPEL Grid dikembangkan oleh ABC, hasil kolaborasi MerekTiga dan Grup Sampel. " +
+      "Melalui PT Contoh Dua Tbk (ZZAB), Grup Contoh berekspansi ke " +
       "infrastruktur digital.",
     section: "disruptorsOrTech",
     sectionScore: 0.9,
   };
 
-  const dssaContext = {
-    tickerId: "ticker-dssa",
+  const issuerContext = {
+    tickerId: "ticker-zzab",
     date: "2026-09-13",
-    tickerSymbol: "DSSA",
-    tickerName: "Dian Swastatika Sentosa Tbk",
-    issuerAliases: ["Dian Swastatika", "PT Dian Swastatika Sentosa Tbk"],
+    tickerSymbol: "ZZAB",
+    tickerName: "Contoh Dua Tbk",
+    issuerAliases: ["Contoh Dua", "PT Contoh Dua Tbk"],
   };
 
   it("asks the summarizer for the issuer the feature names", async () => {
@@ -1822,13 +1822,13 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
     await generateNewsletterWithLlm(
       [conglomerateFeature],
       baseConfig,
-      dssaContext,
+      issuerContext,
       { generateObjectFn, sleepFn: noopSleepFn },
     );
 
     expect(prompts).toHaveLength(1);
     expect(prompts[0]).toContain(
-      "This article is being summarized for a newsletter about Dian Swastatika Sentosa Tbk (DSSA)",
+      "This article is being summarized for a newsletter about Contoh Dua Tbk (ZZAB)",
     );
   });
 
@@ -1852,14 +1852,12 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
     const result = await generateNewsletterWithLlm(
       [conglomerateFeature],
       baseConfig,
-      dssaContext,
+      issuerContext,
       { generateObjectFn, sleepFn: noopSleepFn },
     );
 
     expect(calls).toBe(2);
-    expect(prompts[1]).toContain(
-      "named Dian Swastatika Sentosa Tbk (DSSA) in no point",
-    );
+    expect(prompts[1]).toContain("named Contoh Dua Tbk (ZZAB) in no point");
     expect(result.content).toContain("digital infrastructure");
     expect(result.articlesSkippedSummaryFailed).toBe(0);
   });
@@ -1879,13 +1877,13 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
     const result = await generateNewsletterWithLlm(
       [conglomerateFeature],
       baseConfig,
-      dssaContext,
+      issuerContext,
       { generateObjectFn, sleepFn: noopSleepFn },
     );
 
     expect(calls).toBe(2);
     expect(result.articlesSkippedSummaryFailed).toBe(0);
-    expect(result.content).toContain("RAIA Grid");
+    expect(result.content).toContain("SAMPEL Grid");
   });
 
   it("drops a point reporting that the issuer is absent from the article", async () => {
@@ -1894,7 +1892,7 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
         object: {
           title: FEATURE_TITLE,
           points: [
-            "DCII is not mentioned in the article; it covers Arsari Group instead.",
+            "ZZAC is not mentioned in the article; it covers Grup Sampel instead.",
             OTHER_COMPANY_POINT,
           ],
         },
@@ -1904,12 +1902,12 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
     const result = await generateNewsletterWithLlm(
       [conglomerateFeature],
       baseConfig,
-      dssaContext,
+      issuerContext,
       { generateObjectFn, sleepFn: noopSleepFn },
     );
 
     expect(result.content).not.toContain("is not mentioned in the article");
-    expect(result.content).toContain("RAIA Grid");
+    expect(result.content).toContain("SAMPEL Grid");
   });
 
   it("keeps the first summary when the retry answers with meta-points only", async () => {
@@ -1925,7 +1923,7 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
               calls === 1
                 ? [OTHER_COMPANY_POINT]
                 : [
-                    "DSSA is named in the article as a digital infrastructure operator.",
+                    "ZZAB is named in the article as a digital infrastructure operator.",
                   ],
           },
         };
@@ -1935,13 +1933,13 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
     const result = await generateNewsletterWithLlm(
       [conglomerateFeature],
       baseConfig,
-      dssaContext,
+      issuerContext,
       { generateObjectFn, sleepFn: noopSleepFn },
     );
 
     expect(calls).toBe(2);
     expect(result.articlesSkippedSummaryFailed).toBe(0);
-    expect(result.content).toContain("RAIA Grid");
+    expect(result.content).toContain("SAMPEL Grid");
     expect(result.content).not.toContain("is named in the article");
   });
 
@@ -1972,7 +1970,7 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
         },
       ],
       baseConfig,
-      dssaContext,
+      issuerContext,
       { generateObjectFn, sleepFn: noopSleepFn },
     );
 
@@ -2272,9 +2270,9 @@ describe("generateNewsletterWithLlm — article inventory", () => {
     url: "https://example.com/list",
     title: "Ini 3 Rencana Data Center Baru",
     content:
-      "Tiga pengembang mengumumkan data center baru: Digital Edge di Bekasi " +
-      "berkapasitas 500 MW, BDx di Purwakarta berkapasitas 640 MW, dan " +
-      "CoreWeave dengan tiga fasilitas berkapasitas total 360 MW.",
+      "Tiga pengembang mengumumkan data center baru: Sample Corp di Bekasi " +
+      "berkapasitas 500 MW, Example Holdings di Purwakarta berkapasitas 640 MW, dan " +
+      "MerekEnam dengan tiga fasilitas berkapasitas total 360 MW.",
     section: "industryPulse",
     sectionScore: 0.9,
   };
@@ -2283,14 +2281,14 @@ describe("generateNewsletterWithLlm — article inventory", () => {
     headlinePromise: {
       kind: "list",
       count: 3,
-      items: ["Digital Edge", "BDx", "CoreWeave"],
+      items: ["Sample Corp", "Example Holdings", "MerekEnam"],
       question: null,
       answer: null,
     },
     facts: [
       {
-        subject: "BDx",
-        statement: "BDx plans a 640 MW campus in Purwakarta.",
+        subject: "Example Holdings",
+        statement: "Example Holdings plans a 640 MW campus in Purwakarta.",
         figures: ["640 MW"],
       },
     ],
@@ -2299,8 +2297,8 @@ describe("generateNewsletterWithLlm — article inventory", () => {
   const listSummary = {
     title: "These Are 3 New Data Center Plans",
     points: [
-      "Three developers announced new data centers: Digital Edge, BDx and CoreWeave.",
-      "BDx plans a 640 MW campus in Purwakarta.",
+      "Three developers announced new data centers: Sample Corp, Example Holdings and MerekEnam.",
+      "Example Holdings plans a 640 MW campus in Purwakarta.",
     ],
   };
 
@@ -2344,9 +2342,9 @@ describe("generateNewsletterWithLlm — article inventory", () => {
     );
 
     expect(prompts[0]).toContain("<article_inventory>");
-    expect(prompts[0]).toContain('"CoreWeave"');
+    expect(prompts[0]).toContain('"MerekEnam"');
     expect(result.content).toContain(
-      "Three developers announced new data centers: Digital Edge, BDx and CoreWeave.",
+      "Three developers announced new data centers: Sample Corp, Example Holdings and MerekEnam.",
     );
   });
 
@@ -2410,7 +2408,7 @@ describe("generateNewsletterWithLlm — article inventory", () => {
     expect(prompts).toHaveLength(1);
     expect(prompts[0]).not.toContain("<article_inventory>");
     expect(result.articlesSkippedSummaryFailed).toBe(0);
-    expect(result.content).toContain("BDx plans a 640 MW campus");
+    expect(result.content).toContain("Example Holdings plans a 640 MW campus");
   });
 
   it("summarizes without an inventory when the model returns an unusable one", async () => {
