@@ -32,14 +32,14 @@ describe("dedupeCrossSectionSourceEvents", () => {
   it("returns the copies it dropped so they can stand in later", () => {
     const sources = [
       scored(
-        "Saham BYAN melesat usai isu diakuisisi Haji Isam",
-        "Shares of Bayan Resources jumped after reports that Haji Isam would acquire a controlling stake in BYAN.",
+        "Saham ZZAA melesat usai isu diakuisisi Budi Sampel",
+        "Shares of Contoh Satu jumped after reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         "competitiveLandscape",
         0.8,
       ),
       scored(
-        "Bayan Resources buka suara soal rumor akuisisi Haji Isam",
-        "Bayan Resources responded to reports that Haji Isam would acquire a controlling stake in BYAN.",
+        "Contoh Satu buka suara soal rumor akuisisi Budi Sampel",
+        "Contoh Satu responded to reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         "competitiveLandscape",
         0.6,
       ),
@@ -48,23 +48,23 @@ describe("dedupeCrossSectionSourceEvents", () => {
     const result = dedupeCrossSectionSourceEvents(sources);
 
     expect(titleOf(result.sources)).toStrictEqual([
-      "Saham BYAN melesat usai isu diakuisisi Haji Isam",
+      "Saham ZZAA melesat usai isu diakuisisi Budi Sampel",
     ]);
     expect(titleOf(result.duplicates)).toStrictEqual([
-      "Bayan Resources buka suara soal rumor akuisisi Haji Isam",
+      "Contoh Satu buka suara soal rumor akuisisi Budi Sampel",
     ]);
   });
 
   it("returns no duplicates when nothing was dropped", () => {
     const sources = [
       source(
-        "Telkomsel wins block",
-        "Telkomsel secured the largest 700 spectrum block in the auction.",
+        "MerekSatu wins block",
+        "MerekSatu secured the largest 700 spectrum block in the auction.",
         "competitiveLandscape",
       ),
       source(
         "New numbering rules",
-        "Kominfo issued fresh mobile numbering portability rules effective next quarter.",
+        "Kemcon issued fresh mobile numbering portability rules effective next quarter.",
         "regulatoryPolicyWatch",
       ),
     ];
@@ -77,14 +77,14 @@ describe("dedupeCrossSectionSourceEvents", () => {
   it("keeps the higher-scoring copy even when it sits in a later-ranked section", () => {
     const sources = [
       scored(
-        "Bayan Resources buka suara soal rumor akuisisi Haji Isam",
-        "Bayan Resources responded to reports that Haji Isam would acquire a controlling stake in BYAN.",
+        "Contoh Satu buka suara soal rumor akuisisi Budi Sampel",
+        "Contoh Satu responded to reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         "competitiveLandscape",
         0.6,
       ),
       scored(
-        "Saham BYAN melesat usai isu diakuisisi Haji Isam",
-        "Shares of Bayan Resources jumped after reports that Haji Isam would acquire a controlling stake in BYAN.",
+        "Saham ZZAA melesat usai isu diakuisisi Budi Sampel",
+        "Shares of Contoh Satu jumped after reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         "dealsAndMovements",
         0.8,
       ),
@@ -93,7 +93,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
     const result = dedupeCrossSectionSourceEvents(sources);
 
     expect(titleOf(result.sources)).toStrictEqual([
-      "Saham BYAN melesat usai isu diakuisisi Haji Isam",
+      "Saham ZZAA melesat usai isu diakuisisi Budi Sampel",
     ]);
     expect(result.drops[0]?.sectionKey).toBe("competitiveLandscape");
     expect(result.drops[0]?.matchedSectionKey).toBe("dealsAndMovements");
@@ -102,14 +102,14 @@ describe("dedupeCrossSectionSourceEvents", () => {
   it("falls back to canonical section rank when scores tie", () => {
     const sources = [
       scored(
-        "Saham BYAN melesat usai isu diakuisisi Haji Isam",
-        "Shares of Bayan Resources jumped after reports that Haji Isam would acquire a controlling stake in BYAN.",
+        "Saham ZZAA melesat usai isu diakuisisi Budi Sampel",
+        "Shares of Contoh Satu jumped after reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         "dealsAndMovements",
         0.6,
       ),
       scored(
-        "Bayan Resources buka suara soal rumor akuisisi Haji Isam",
-        "Bayan Resources responded to reports that Haji Isam would acquire a controlling stake in BYAN.",
+        "Contoh Satu buka suara soal rumor akuisisi Budi Sampel",
+        "Contoh Satu responded to reports that Budi Sampel would acquire a controlling stake in ZZAA.",
         "competitiveLandscape",
         0.6,
       ),
@@ -118,25 +118,25 @@ describe("dedupeCrossSectionSourceEvents", () => {
     const result = dedupeCrossSectionSourceEvents(sources);
 
     expect(titleOf(result.sources)).toStrictEqual([
-      "Bayan Resources buka suara soal rumor akuisisi Haji Isam",
+      "Contoh Satu buka suara soal rumor akuisisi Budi Sampel",
     ]);
   });
 
   it("drops a lower-priority source that repeats a higher-priority section's event", () => {
     const sources = [
       source(
-        "Telkomsel wins block",
-        "Telkomsel secured the largest 700 spectrum block in the auction, strengthening its position against Indosat and Axiata.",
+        "MerekSatu wins block",
+        "MerekSatu secured the largest 700 spectrum block in the auction, strengthening its position against MerekDua and MerekTiga.",
         "competitiveLandscape",
       ),
       source(
-        "Kominfo concludes auction",
-        "Kominfo concluded the 700 spectrum auction, allocating frequencies to Telkomsel, Indosat, and Axiata.",
+        "Kemcon concludes auction",
+        "Kemcon concluded the 700 spectrum auction, allocating frequencies to MerekSatu, MerekDua, and MerekTiga.",
         "regulatoryPolicyWatch",
       ),
       source(
         "New numbering rules",
-        "Kominfo issued fresh mobile numbering portability rules effective next quarter.",
+        "Kemcon issued fresh mobile numbering portability rules effective next quarter.",
         "regulatoryPolicyWatch",
       ),
     ];
@@ -145,7 +145,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
 
     expect(result.removedCount).toBe(1);
     expect(titleOf(result.sources)).toEqual([
-      "Telkomsel wins block",
+      "MerekSatu wins block",
       "New numbering rules",
     ]);
     expect(result.drops[0]).toMatchObject({
@@ -157,13 +157,13 @@ describe("dedupeCrossSectionSourceEvents", () => {
   it("suppresses a source that repeats the Industry Pulse lead event", () => {
     const sources = [
       source(
-        "Telkomsel wins block",
-        "Telkomsel secured the largest 700 spectrum block in the auction against Indosat and Axiata.",
+        "MerekSatu wins block",
+        "MerekSatu secured the largest 700 spectrum block in the auction against MerekDua and MerekTiga.",
         "competitiveLandscape",
       ),
       source(
         "Spectrum auction concludes",
-        "The 700 spectrum auction concluded, with Kominfo allocating frequencies to Telkomsel, Indosat, and Axiata to accelerate national 5G rollout.",
+        "The 700 spectrum auction concluded, with Kemcon allocating frequencies to MerekSatu, MerekDua, and MerekTiga to accelerate national 5G rollout.",
         "industryPulse",
       ),
     ];
@@ -178,13 +178,13 @@ describe("dedupeCrossSectionSourceEvents", () => {
   it("keeps genuinely distinct events that share few anchors", () => {
     const sources = [
       source(
-        "Telkomsel revenue",
-        "Telkomsel reported quarterly revenue growth driven by data subscriptions.",
+        "MerekSatu revenue",
+        "MerekSatu reported quarterly revenue growth driven by data subscriptions.",
         "competitiveLandscape",
       ),
       source(
-        "Axiata acquires fintech",
-        "Axiata announced the acquisition of a regional payments startup to expand digital services.",
+        "MerekTiga acquires fintech",
+        "MerekTiga announced the acquisition of a regional payments startup to expand digital services.",
         "dealsAndMovements",
       ),
     ];
@@ -200,7 +200,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
       {
         ...source(
           "Auction recap",
-          "Kominfo concluded the 700 spectrum auction, allocating frequencies to Telkomsel, Indosat, and Axiata.",
+          "Kemcon concluded the 700 spectrum auction, allocating frequencies to MerekSatu, MerekDua, and MerekTiga.",
           "regulatoryPolicyWatch",
         ),
         sectionScore: 0.4,
@@ -208,7 +208,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
       {
         ...source(
           "Auction result",
-          "Kominfo concluded the 700 spectrum auction, allocating frequencies to Telkomsel, Indosat, and Axiata nationwide.",
+          "Kemcon concluded the 700 spectrum auction, allocating frequencies to MerekSatu, MerekDua, and MerekTiga nationwide.",
           "regulatoryPolicyWatch",
         ),
         sectionScore: 0.9,
@@ -225,7 +225,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
     const sources = [
       {
         ...source(
-          "Konser 35 Tahun Twilite Orchestra Ludes, BRI Buka Akses Eksklusif",
+          "Konser 35 Tahun Orkestra Contoh Ludes, BCS Buka Akses Eksklusif",
           "Kolaborasi perbankan mendukung ekonomi kreatif nasional lewat program apresiasi pelanggan.",
           "competitiveLandscape",
         ),
@@ -233,7 +233,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
       },
       {
         ...source(
-          "BRI Dukung Ekonomi Kreatif Lewat Konser Twilite Orchestra 35 Tahun",
+          "BCS Dukung Ekonomi Kreatif Lewat Konser Orkestra Contoh 35 Tahun",
           "Tiket umum habis dalam satu jam, manajemen menyebut animo penonton sangat tinggi.",
           "quickHits",
         ),
@@ -245,7 +245,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
 
     expect(result.removedCount).toBe(1);
     expect(titleOf(result.sources)).toEqual([
-      "Konser 35 Tahun Twilite Orchestra Ludes, BRI Buka Akses Eksklusif",
+      "Konser 35 Tahun Orkestra Contoh Ludes, BCS Buka Akses Eksklusif",
     ]);
     expect(result.drops[0]).toMatchObject({ sectionKey: "quickHits" });
   });
@@ -254,16 +254,16 @@ describe("dedupeCrossSectionSourceEvents", () => {
     const sources = [
       {
         ...source(
-          "Indosat 5G Expands Network to Support Gaming and Digital School in Balikpapan",
-          "Indosat Ooredoo Hutchison memperkuat jaringan 5G di sejumlah titik aktivitas warga Balikpapan.",
+          "MerekDua 5G Expands Network to Support Gaming and Digital School in Balikpapan",
+          "MerekDua Sample Holdings memperkuat jaringan 5G di sejumlah titik aktivitas warga Balikpapan.",
           "competitiveLandscape",
         ),
         publishedAt: "2026-08-02T09:00:00.000Z",
       },
       {
         ...source(
-          "Indosat Strengthens 5G Network in Balikpapan, Boosts Gaming and Digital Education",
-          "Perluasan layanan 5G Indosat di kota Balikpapan menyasar pelaku UMKM dan sektor pendidikan.",
+          "MerekDua Strengthens 5G Network in Balikpapan, Boosts Gaming and Digital Education",
+          "Perluasan layanan 5G MerekDua di kota Balikpapan menyasar pelaku UMKM dan sektor pendidikan.",
           "competitiveLandscape",
         ),
         publishedAt: "2026-08-03T14:20:00.000Z",
@@ -274,7 +274,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
 
     expect(result.removedCount).toBe(1);
     expect(titleOf(result.sources)).toEqual([
-      "Indosat 5G Expands Network to Support Gaming and Digital School in Balikpapan",
+      "MerekDua 5G Expands Network to Support Gaming and Digital School in Balikpapan",
     ]);
   });
 
@@ -282,7 +282,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
     const sources = [
       {
         ...source(
-          "Konser 35 Tahun Twilite Orchestra Ludes, BRI Buka Akses Eksklusif",
+          "Konser 35 Tahun Orkestra Contoh Ludes, BCS Buka Akses Eksklusif",
           "Kolaborasi perbankan mendukung ekonomi kreatif nasional lewat program apresiasi pelanggan.",
           "competitiveLandscape",
         ),
@@ -290,7 +290,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
       },
       {
         ...source(
-          "BRI Dukung Ekonomi Kreatif Lewat Konser Twilite Orchestra 35 Tahun",
+          "BCS Dukung Ekonomi Kreatif Lewat Konser Orkestra Contoh 35 Tahun",
           "Tiket umum habis dalam satu jam, manajemen menyebut animo penonton sangat tinggi.",
           "quickHits",
         ),
@@ -307,12 +307,12 @@ describe("dedupeCrossSectionSourceEvents", () => {
   it("pairs on headline when neither source carries a publish date", () => {
     const sources = [
       source(
-        "Konser 35 Tahun Twilite Orchestra Ludes, BRI Buka Akses Eksklusif",
+        "Konser 35 Tahun Orkestra Contoh Ludes, BCS Buka Akses Eksklusif",
         "Kolaborasi perbankan mendukung ekonomi kreatif nasional lewat program apresiasi pelanggan.",
         "competitiveLandscape",
       ),
       source(
-        "BRI Dukung Ekonomi Kreatif Lewat Konser Twilite Orchestra 35 Tahun",
+        "BCS Dukung Ekonomi Kreatif Lewat Konser Orkestra Contoh 35 Tahun",
         "Tiket umum habis dalam satu jam, manajemen menyebut animo penonton sangat tinggi.",
         "quickHits",
       ),
@@ -328,14 +328,14 @@ describe("dedupeCrossSectionSourceEvents", () => {
     const sources = [
       {
         ...source(
-          "Telkom Rampungkan Spin-Off InfraCo Tahap 2, InfraNexia Kelola 112.000 Km Fiber",
+          "MerekEmpat Rampungkan Spin-Off InfraCo Tahap 2, MerekLima Kelola 112.000 Km Fiber",
           "Pengalihan aset dan bisnis dengan nilai transaksi mencapai Rp49,9 triliun.",
           "dealsAndMovements",
         ),
         publishedAt: "2026-08-09T00:00:00.000Z",
       },
       source(
-        "Telkom Rampungkan Spin-Off InfraCo, InfraNexia Kelola Aset Jaringan",
+        "MerekEmpat Rampungkan Spin-Off InfraCo, MerekLima Kelola Aset Jaringan",
         "Manajemen menyebut transformasi digital berlanjut setelah pemisahan usaha.",
         "competitiveLandscape",
       ),
@@ -351,12 +351,12 @@ describe("dedupeCrossSectionSourceEvents", () => {
   it("still keeps undated articles whose headlines share too little", () => {
     const sources = [
       source(
-        "BBCA Cetak Laba Rp29,5 Triliun di Semester I 2026",
+        "ZZAB Cetak Laba Rp29,5 Triliun di Semester I 2026",
         "Bank melaporkan pertumbuhan kredit korporasi sebagai pendorong utama.",
         "quickHits",
       ),
       source(
-        "OJK Terbitkan Aturan Baru Pelaporan Transaksi Pindar",
+        "OKC Terbitkan Aturan Baru Pelaporan Transaksi Pindar",
         "Regulator mewajibkan penyelenggara menyampaikan data pendanaan secara berkala.",
         "regulatoryPolicyWatch",
       ),
@@ -371,7 +371,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
     const sources = [
       {
         ...source(
-          "BBCA Cetak Laba Rp29,5 Triliun di Semester I 2026",
+          "ZZAB Cetak Laba Rp29,5 Triliun di Semester I 2026",
           "Bank melaporkan pertumbuhan kredit korporasi sebagai pendorong utama.",
           "quickHits",
         ),
@@ -379,7 +379,7 @@ describe("dedupeCrossSectionSourceEvents", () => {
       },
       {
         ...source(
-          "BCA Ungkap Penyebab NIM Turun 50 Bps pada Semester I 2026",
+          "BCD Ungkap Penyebab NIM Turun 50 Bps pada Semester I 2026",
           "Manajemen menjelaskan penyesuaian suku bunga kredit sejak tahun lalu.",
           "quickHits",
         ),
@@ -443,13 +443,13 @@ describe("dedupeCrossSectionSourceEvents Indonesian affixation", () => {
   it("collapses two reports of one regulation whose headlines inflect the same verbs", () => {
     const sources = [
       scored(
-        "SE Menkomdigi Terbit, Operator Dilarang Hanguskan Sisa Kuota Internet Pelanggan",
-        "Kementerian Komunikasi dan Digital menerbitkan surat edaran yang melarang operator menghanguskan sisa kuota internet pelanggan.",
+        "SE Menkemcon Terbit, Operator Dilarang Hanguskan Sisa Kuota Internet Pelanggan",
+        "Kementerian Contoh menerbitkan surat edaran yang melarang operator menghanguskan sisa kuota internet pelanggan.",
         "regulatoryPolicyWatch",
         0.8,
       ),
       scored(
-        "Aturan Komdigi Larang Kuota Internet Hangus, Begini Respons XLSMART",
+        "Aturan Kemcon Larang Kuota Internet Hangus, Begini Respons MerekEnam",
         "Pemerintah melarang operator menghanguskan kuota internet berbayar milik pelanggan.",
         "regulatoryPolicyWatch",
         0.6,
@@ -459,21 +459,21 @@ describe("dedupeCrossSectionSourceEvents Indonesian affixation", () => {
     const result = dedupeCrossSectionSourceEvents(sources);
 
     expect(titleOf(result.sources)).toStrictEqual([
-      "SE Menkomdigi Terbit, Operator Dilarang Hanguskan Sisa Kuota Internet Pelanggan",
+      "SE Menkemcon Terbit, Operator Dilarang Hanguskan Sisa Kuota Internet Pelanggan",
     ]);
   });
 
   it("keeps two financial stories that share only market vocabulary", () => {
     const sources = [
       scored(
-        "Ekspansi Kredit dan Penguatan Dana Murah Bawa Laba BRI Tumbuh 17,5 Persen Jadi Rp31,2 Triliun",
-        "Laba bersih BRI tumbuh 17,5 persen menjadi Rp31,2 triliun pada semester I 2026.",
+        "Ekspansi Kredit dan Penguatan Dana Murah Bawa Laba BCS Tumbuh 17,5 Persen Jadi Rp31,2 Triliun",
+        "Laba bersih BCS tumbuh 17,5 persen menjadi Rp31,2 triliun pada semester I 2026.",
         "issuerPerformance",
         0.8,
       ),
       scored(
-        "Kredit UMKM BRI Tumbuh 8,6% menjadi Rp1.235,4 Triliun Semester I/2026",
-        "Penyaluran kredit UMKM BRI tumbuh 8,6 persen menjadi Rp1.235,4 triliun.",
+        "Kredit UMKM BCS Tumbuh 8,6% menjadi Rp1.235,4 Triliun Semester I/2026",
+        "Penyaluran kredit UMKM BCS tumbuh 8,6 persen menjadi Rp1.235,4 triliun.",
         "competitiveLandscape",
         0.6,
       ),

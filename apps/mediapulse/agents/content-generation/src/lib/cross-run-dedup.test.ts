@@ -125,20 +125,20 @@ describe("dedupeSourcesAgainstRecentBullets: figure overlap", () => {
       {
         sectionKey: "competitiveLandscape",
         bulletText:
-          "Telkom Akses added 366,000 new ports and deployed 20,223 km of fiber optic in 1H 2026",
+          "Contoh Satu added 366,000 new ports and deployed 20,223 km of fiber optic in 1H 2026",
       },
     ];
     const sources = [
       makeSource(
         "ds-a",
-        "Consistent Transformation, Telkom Akses Records Positive Operational Performance",
+        "Consistent Transformation, Contoh Satu Records Positive Operational Performance",
         "Sepanjang semester I 2026 perseroan membangun 366.000 port baru serta menggelar 20.223 km kabel serat optik.",
         "competitiveLandscape",
       ),
       makeSource(
         "ds-b",
-        "XLSmart wins four Ookla awards",
-        "XL Ultra 5G recorded a download speed of 135,4 Mbps across 50 cities.",
+        "Contoh Dua wins four Sample Corp awards",
+        "MerekSatu 5G recorded a download speed of 135,4 Mbps across 50 cities.",
         "competitiveLandscape",
       ),
     ];
@@ -156,14 +156,14 @@ describe("dedupeSourcesAgainstRecentBullets: figure overlap", () => {
       {
         sectionKey: "dealsAndMovements",
         bulletText:
-          "Bank Raya digital savings grew 66,4% yoy to Rp 2,47 triliun at the Raya Preloved Bazaar",
+          "Contoh Tiga digital savings grew 66,4% yoy to Rp 2,47 triliun at the MerekDua Preloved Bazaar",
       },
     ];
     const sources = [
       makeSource(
         "ds-bazaar",
-        "Bank Raya Holds This Event to Support Creating a Circular Economy",
-        "Tabungan digital Bank Raya tumbuh 66,4% yoy menjadi Rp 2,47 triliun lewat Raya Preloved Bazaar Vol. 2.",
+        "Contoh Tiga Holds This Event to Support Creating a Circular Economy",
+        "Tabungan digital Contoh Tiga tumbuh 66,4% yoy menjadi Rp 2,47 triliun lewat MerekDua Preloved Bazaar Vol. 2.",
         "dealsAndMovements",
       ),
     ];
@@ -182,20 +182,20 @@ describe("dedupeSourcesAgainstRecentBullets: figure overlap", () => {
       {
         sectionKey: "issuerPerformance",
         bulletText:
-          "BCA Syariah gold financing soared 127% to Rp 1,72 triliun in the first half of 2026",
+          "Contoh Empat gold financing soared 127% to Rp 1,72 triliun in the first half of 2026",
       },
     ];
     const sources = [
       makeSource(
         "ds-npf",
-        "NPF BCA Syariah Naik Tipis Jadi 1,84%",
-        "Pembiayaan bermasalah BCA Syariah naik menjadi 1,84% dengan pembiayaan emas 127% menjadi Rp 1,72 triliun pada semester I 2026.",
+        "NPF Contoh Empat Naik Tipis Jadi 1,84%",
+        "Pembiayaan bermasalah Contoh Empat naik menjadi 1,84% dengan pembiayaan emas 127% menjadi Rp 1,72 triliun pada semester I 2026.",
         "issuerPerformance",
       ),
       makeSource(
         "ds-kpr",
-        "Pembiayaan KPR BCA Syariah Tumbuh 26,1%",
-        "KPR BCA Syariah tumbuh 26,1% menjadi Rp 1,72 triliun pada semester I 2026, seiring pembiayaan emas yang melonjak 127%.",
+        "Pembiayaan KPR Contoh Empat Tumbuh 26,1%",
+        "KPR Contoh Empat tumbuh 26,1% menjadi Rp 1,72 triliun pada semester I 2026, seiring pembiayaan emas yang melonjak 127%.",
         "issuerPerformance",
       ),
     ];
@@ -216,7 +216,7 @@ describe("dedupeSourcesAgainstRecentBullets: figure overlap", () => {
     const sources = [
       makeSource(
         "ds-c",
-        "Antam gold sales reach 18 tons",
+        "Contoh Lima gold sales reach 18 tons",
         "Penjualan emas naik 3,21% sepanjang semester I 2026 menjadi 18.080 kilogram.",
         "quickHits",
       ),
@@ -250,7 +250,7 @@ describe("dedupeSourcesAgainstRecentBullets identity pass", () => {
 
   it("drops a source repeated across languages, which wording alone cannot catch", () => {
     const indonesian = source(
-      "Singapura Batasi Data Center, Telkom Garap Peluang di Batam",
+      "Singapura Batasi Data Center, Contoh Enam Garap Peluang di Batam",
       "Singapura membatasi pembangunan pusat data baru karena konsumsi listrik tinggi",
       "competitiveLandscape",
     );
@@ -271,7 +271,7 @@ describe("dedupeSourcesAgainstRecentBullets identity pass", () => {
   it("matches a shipped url across scheme, host case and www variants", () => {
     const candidate: SourceForGeneration = {
       dataSourceId: "ds-new-row",
-      url: "https://Money.Kompas.com/read/123/data-center/",
+      url: "https://Money.Example.com/read/123/data-center/",
       title: "Investasi Data Center",
       content: NOVEL_TEXT,
       section: "industryPulse",
@@ -281,7 +281,7 @@ describe("dedupeSourcesAgainstRecentBullets identity pass", () => {
         sectionKey: "industryPulse",
         bulletText: NOVEL_TEXT,
         dataSourceId: "ds-old-row",
-        url: "http://www.money.kompas.com/read/123/data-center",
+        url: "http://www.money.example.com/read/123/data-center",
       },
     ];
 
@@ -294,8 +294,8 @@ describe("dedupeSourcesAgainstRecentBullets identity pass", () => {
   it("keeps a paginated sibling, which is a separate record upstream", () => {
     const candidate: SourceForGeneration = {
       dataSourceId: "ds-page-2",
-      url: "https://wartaekonomi.co.id/read631924/bahlil?page=2",
-      title: "Bahlil",
+      url: "https://news.example.co.id/read631924/andi-contoh?page=2",
+      title: "Andi Contoh",
       content: NOVEL_TEXT,
       section: "industryPulse",
     };
@@ -304,7 +304,7 @@ describe("dedupeSourcesAgainstRecentBullets identity pass", () => {
         sectionKey: "industryPulse",
         bulletText: "Unrelated wording entirely",
         dataSourceId: "ds-page-1",
-        url: "https://wartaekonomi.co.id/read631924/bahlil",
+        url: "https://news.example.co.id/read631924/andi-contoh",
       },
     ];
 

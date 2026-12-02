@@ -16,10 +16,10 @@ describe("lonePointLacksFact", () => {
   });
 
   it.each([
-    "TOMORO COFFEE launched the Master S.O.E Series Yirgacheffe Ethiopia, a new single-origin coffee line.",
-    "MoraRepublic and Huawei Indonesia signed an MoU to strengthen collaboration in Indonesia's corporate ICT market.",
-    "PT TBS Energi Utama Tbk (TOBA)'s electric vehicle business has begun recording profit.",
-    "Foreign investors suddenly bought Bank Central Asia (BBCA) shares on the cum dividend date.",
+    "MEREKSATU COFFEE launched the Master S.O.E Series Yirgacheffe Ethiopia, a new single-origin coffee line.",
+    "MerekDua and Sample Corp Indonesia signed an MoU to strengthen collaboration in Indonesia's corporate ICT market.",
+    "PT Contoh Satu Tbk (ZZAA)'s electric vehicle business has begun recording profit.",
+    "Foreign investors suddenly bought Bank Contoh Dua (ZZAB) shares on the cum dividend date.",
   ])("leaves a lone point reporting an event alone: %s", (point) => {
     expect(lonePointLacksFact([point])).toBe(false);
   });
@@ -36,7 +36,7 @@ describe("lonePointLacksFact", () => {
     expect(
       lonePointLacksFact([
         "The move supports nickel downstreaming across Sulawesi.",
-        "Vale will run three HPAL smelters.",
+        "Contoh Tiga will run three HPAL smelters.",
       ]),
     ).toBe(false);
   });

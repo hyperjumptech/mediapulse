@@ -7,7 +7,7 @@ describe("splicesClauses", () => {
     // Assert
     expect(
       splicesClauses(
-        "RAIA Grid has 86,000 km of fiber network; its operator, IFT.",
+        "MerekSatu has 86,000 km of fiber network; its operator, Contoh Dua.",
       ),
     ).toBe(true);
   });
@@ -16,7 +16,7 @@ describe("splicesClauses", () => {
     // Assert
     expect(
       splicesClauses(
-        "DSSA posted US$211.8 million in 2025; US$69.1 million in Q1 2026.",
+        "ZZAA posted US$211.8 million in 2025; US$69.1 million in Q1 2026.",
       ),
     ).toBe(true);
   });
@@ -25,7 +25,7 @@ describe("splicesClauses", () => {
     // Assert
     expect(
       splicesClauses(
-        "DSSA's digital infrastructure business posted US$211.8 million of revenue in 2025.",
+        "ZZAA's digital infrastructure business posted US$211.8 million of revenue in 2025.",
       ),
     ).toBe(false);
     expect(
