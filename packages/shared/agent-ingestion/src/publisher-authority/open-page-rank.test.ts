@@ -21,7 +21,7 @@ describe("fetchOpenPageRank", () => {
     // Act
     await fetchOpenPageRank({
       apiKey: "key",
-      domains: ["detik.com"],
+      domains: ["example.com"],
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
 
@@ -29,7 +29,7 @@ describe("fetchOpenPageRank", () => {
     const requestBody = JSON.parse(fetchImpl.mock.calls[0]?.[1].body);
 
     expect(requestBody.include_history).toBe(false);
-    expect(requestBody.domains).toEqual(["detik.com"]);
+    expect(requestBody.domains).toEqual(["example.com"]);
   });
 
   it("sends the api key as a bearer token", async () => {
@@ -41,7 +41,7 @@ describe("fetchOpenPageRank", () => {
     // Act
     await fetchOpenPageRank({
       apiKey: "secret",
-      domains: ["detik.com"],
+      domains: ["example.com"],
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
 
@@ -58,7 +58,7 @@ describe("fetchOpenPageRank", () => {
         as_of: "2026-07-01",
         results: [
           {
-            domain: "detik.com",
+            domain: "example.com",
             found: true,
             open_page_rank: 8.03,
             rank: 10915,
@@ -71,14 +71,14 @@ describe("fetchOpenPageRank", () => {
     // Act
     const batch = await fetchOpenPageRank({
       apiKey: "key",
-      domains: ["detik.com"],
+      domains: ["example.com"],
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
 
     // Assert
     expect(batch.scores).toEqual([
       {
-        domain: "detik.com",
+        domain: "example.com",
         openPageRank: 8.03,
         globalRank: 10915,
         referringDomains: 3738,
@@ -130,7 +130,7 @@ describe("fetchOpenPageRank", () => {
     // Act
     const batch = await fetchOpenPageRank({
       apiKey: "key",
-      domains: ["detik.com"],
+      domains: ["example.com"],
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
 
@@ -165,7 +165,7 @@ describe("fetchOpenPageRank", () => {
     await expect(
       fetchOpenPageRank({
         apiKey: "key",
-        domains: ["detik.com"],
+        domains: ["example.com"],
         fetchImpl: fetchImpl as unknown as typeof fetch,
       }),
     ).rejects.toThrow(/status 429/);

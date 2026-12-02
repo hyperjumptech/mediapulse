@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createPublisherResolver } from "./publisher-resolver.js";
 
-const PUBLISHER_IRI = "https://mediapulse.hyperjump.tech/id/publisher-kontan";
+const PUBLISHER_IRI = "https://mediapulse.hyperjump.tech/id/publisher-example";
 
 describe("createPublisherResolver", () => {
   it("looks a domain up once, even for concurrent sends", async () => {
@@ -13,8 +13,8 @@ describe("createPublisherResolver", () => {
     const resolve = createPublisherResolver(client);
 
     const [first, second] = await Promise.all([
-      resolve("kontan.co.id"),
-      resolve("kontan.co.id"),
+      resolve("example.co.id"),
+      resolve("example.co.id"),
     ]);
 
     expect(first).toEqual({ iri: PUBLISHER_IRI, created: false });
@@ -29,12 +29,12 @@ describe("createPublisherResolver", () => {
       createPublisher: vi.fn().mockResolvedValue(PUBLISHER_IRI),
     };
 
-    const result = await createPublisherResolver(client)("kontan.co.id");
+    const result = await createPublisherResolver(client)("example.co.id");
 
     expect(result).toEqual({ iri: PUBLISHER_IRI, created: true });
     expect(client.createPublisher).toHaveBeenCalledWith({
-      registrableDomain: "kontan.co.id",
-      label: "kontan.co.id",
+      registrableDomain: "example.co.id",
+      label: "example.co.id",
     });
   });
 
@@ -57,7 +57,7 @@ describe("createPublisherResolver", () => {
         ),
     };
 
-    const result = await createPublisherResolver(client)("kontan.co.id");
+    const result = await createPublisherResolver(client)("example.co.id");
 
     expect(result).toEqual({
       iri: null,

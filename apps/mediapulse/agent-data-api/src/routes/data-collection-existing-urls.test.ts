@@ -82,13 +82,13 @@ describe("postDataCollectionExistingUrls", () => {
     vi.mocked(prisma.dataSource.findMany)
       .mockResolvedValueOnce([] as never)
       .mockResolvedValueOnce([
-        { canonicalUrl: "https://money.kompas.com/read/123/x" },
+        { canonicalUrl: "https://money.example.com/read/123/x" },
       ] as never);
 
     const app = new Hono();
     app.post("/test", postDataCollectionExistingUrls);
 
-    const requested = "http://www.money.kompas.com/read/123/x?source=terkini";
+    const requested = "http://www.money.example.com/read/123/x?source=terkini";
     const res = await app.request("http://localhost/test", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

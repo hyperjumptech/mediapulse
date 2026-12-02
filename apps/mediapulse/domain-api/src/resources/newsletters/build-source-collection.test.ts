@@ -94,7 +94,7 @@ describe("buildSourceCollection", () => {
       citationRow({
         dataSourceId: "ds-data",
         title: "Alpha search hit",
-        url: "https://reuters.com/a",
+        url: "https://wire.example/a",
         searchQueryId: "sq-1",
         queryText: "bank earnings",
         dataCollectionRunId: "run-data",
@@ -160,7 +160,7 @@ describe("buildSourceCollection", () => {
       {
         id: "ds-data",
         title: "Alpha search hit",
-        url: "https://reuters.com/a",
+        url: "https://wire.example/a",
         agentLine: "By Data Collection 1.0.0",
         queryText: "bank earnings",
       },
@@ -195,7 +195,7 @@ describe("buildSourceCollection", () => {
       citationRow({
         dataSourceId: "ds-1",
         title: "Multi-section piece",
-        url: "https://reuters.com/a",
+        url: "https://wire.example/a",
         sectionKey: "industryPulse",
         searchQueryId: "sq-1",
         queryText: "earnings",
@@ -204,7 +204,7 @@ describe("buildSourceCollection", () => {
       citationRow({
         dataSourceId: "ds-1",
         title: "Multi-section piece",
-        url: "https://reuters.com/a",
+        url: "https://wire.example/a",
         sectionKey: "quickHits",
         searchQueryId: "sq-1",
         queryText: "earnings",

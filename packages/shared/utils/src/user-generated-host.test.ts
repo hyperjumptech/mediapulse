@@ -61,7 +61,9 @@ describe("isUserGeneratedHost", () => {
 
   it("does not flag a host that merely contains a platform name", () => {
     expect(
-      isUserGeneratedHost("https://mediumwave.co.id/berita/contoh-satu"),
+      isUserGeneratedHost(
+        "https://mediumwave.example.co.id/berita/contoh-satu",
+      ),
     ).toBe(false);
   });
 

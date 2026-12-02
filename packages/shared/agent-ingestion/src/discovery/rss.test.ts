@@ -50,7 +50,7 @@ const AGGREGATOR_FIXTURE = `<?xml version="1.0" encoding="UTF-8"?>
       <title>Wall Street Ditutup Melemah</title>
       <link>https://aggregator.example/rss/articles/CBMirgFBVV95cUxN</link>
       <description>Wall Street Ditutup Melemah</description>
-      <source url="https://www.kontan.co.id">kontan.co.id</source>
+      <source url="https://www.example.co.id">example.co.id</source>
     </item>
     <item>
       <title>No Source Node</title>
@@ -142,11 +142,11 @@ describe("rssStrategy", () => {
   it("reads the publisher URL from an aggregator item source node", async () => {
     const deps = buildDeps(AGGREGATOR_FIXTURE);
     const items = await rssStrategy.discover(
-      "https://aggregator.example/rss/search?q=site:kontan.co.id",
+      "https://aggregator.example/rss/search?q=site:example.co.id",
       deps,
     );
 
-    expect(items[0]?.publisherUrl).toBe("https://www.kontan.co.id/");
+    expect(items[0]?.publisherUrl).toBe("https://www.example.co.id/");
     expect(items[1]?.publisherUrl).toBeUndefined();
   });
 

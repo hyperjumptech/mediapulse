@@ -127,19 +127,20 @@ describe("persistPageCollectionArticles", () => {
     const findMany = vi.fn().mockResolvedValue([
       {
         id: "curated-1",
-        listingUrl: "https://news.google.com/rss/search?q=site:kontan.co.id",
+        listingUrl:
+          "https://aggregator.example.com/rss/search?q=site:example.co.id",
       },
     ]);
 
     await persistPageCollectionArticles(
       [
         {
-          url: "https://news.google.com/rss/articles/CBMirgFBVV95cUxN",
+          url: "https://aggregator.example.com/rss/articles/CBMirgFBVV95cUxN",
           title: "One",
           description: "Feed description one",
-          publisherUrl: "https://www.kontan.co.id",
+          publisherUrl: "https://www.example.co.id",
           curatedSourceListingUrl:
-            "https://news.google.com/rss/search?q=site:kontan.co.id",
+            "https://aggregator.example.com/rss/search?q=site:example.co.id",
           collectionGateStatus: "passed",
         },
       ],
@@ -147,7 +148,7 @@ describe("persistPageCollectionArticles", () => {
     );
 
     expect(create.mock.calls[0]?.[0]?.data.registrableDomain).toBe(
-      "kontan.co.id",
+      "example.co.id",
     );
   });
 

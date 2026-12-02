@@ -4,26 +4,26 @@ import { deriveRegistrableDomain } from "./derive-registrable-domain.js";
 describe("deriveRegistrableDomain", () => {
   it("returns the registrable domain for a plain .com host", () => {
     expect(
-      deriveRegistrableDomain("https://www.nytimes.com/2026/article"),
-    ).toBe("nytimes.com");
+      deriveRegistrableDomain("https://www.example.com/2026/article"),
+    ).toBe("example.com");
   });
 
   it("keeps the full multi-level country suffix", () => {
     expect(
-      deriveRegistrableDomain("https://katadata.co.id/finansial/bursa"),
-    ).toBe("katadata.co.id");
-    expect(deriveRegistrableDomain("https://www.thestar.com.my/business")).toBe(
-      "thestar.com.my",
+      deriveRegistrableDomain("https://example.co.id/finansial/bursa"),
+    ).toBe("example.co.id");
+    expect(deriveRegistrableDomain("https://www.example.com.my/business")).toBe(
+      "example.com.my",
     );
   });
 
   it("collapses a subdomain onto its registrable domain", () => {
     expect(
-      deriveRegistrableDomain("https://finance.detik.com/berita/abc"),
-    ).toBe("detik.com");
+      deriveRegistrableDomain("https://finance.example.com/berita/abc"),
+    ).toBe("example.com");
     expect(
-      deriveRegistrableDomain("https://momsmoney.kontan.co.id/news/abc"),
-    ).toBe("kontan.co.id");
+      deriveRegistrableDomain("https://money.example.co.id/news/abc"),
+    ).toBe("example.co.id");
   });
 
   it("resolves suffixes absent from the retired hand-rolled list", () => {
@@ -33,8 +33,8 @@ describe("deriveRegistrableDomain", () => {
   });
 
   it("lowercases the host", () => {
-    expect(deriveRegistrableDomain("https://WWW.Detik.COM/berita")).toBe(
-      "detik.com",
+    expect(deriveRegistrableDomain("https://WWW.Example.COM/berita")).toBe(
+      "example.com",
     );
   });
 
@@ -43,8 +43,8 @@ describe("deriveRegistrableDomain", () => {
   });
 
   it("agrees with the domain OpenPageRank echoes back", () => {
-    expect(
-      deriveRegistrableDomain("https://www.cnbcindonesia.com/market/x"),
-    ).toBe("cnbcindonesia.com");
+    expect(deriveRegistrableDomain("https://www.example.net/market/x")).toBe(
+      "example.net",
+    );
   });
 });

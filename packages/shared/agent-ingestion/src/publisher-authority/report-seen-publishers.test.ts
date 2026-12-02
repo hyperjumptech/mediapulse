@@ -8,14 +8,14 @@ describe("reportSeenPublishers", () => {
       .fn()
       .mockResolvedValue({ createdCount: 2, touchedCount: 2 });
     const result = await reportSeenPublishers({
-      domains: ["kontan.co.id", "bisnis.com", "kontan.co.id"],
+      domains: ["beritacontoh.co.id", "kabarsampel.com", "beritacontoh.co.id"],
       reportSeen,
     });
 
     expect(reportSeen).toHaveBeenCalledWith({
       publishers: [
-        { domain: "kontan.co.id", displayName: "Kontan" },
-        { domain: "bisnis.com", displayName: "Bisnis" },
+        { domain: "beritacontoh.co.id", displayName: "Beritacontoh" },
+        { domain: "kabarsampel.com", displayName: "Kabarsampel" },
       ],
     });
     expect(result.createdCount).toBe(2);
@@ -27,12 +27,12 @@ describe("reportSeenPublishers", () => {
       .mockResolvedValue({ createdCount: 1, touchedCount: 1 });
 
     await reportSeenPublishers({
-      domains: ["", "localhost", "bisnis.com"],
+      domains: ["", "localhost", "kabarsampel.com"],
       reportSeen,
     });
 
     expect(reportSeen).toHaveBeenCalledWith({
-      publishers: [{ domain: "bisnis.com", displayName: "Bisnis" }],
+      publishers: [{ domain: "kabarsampel.com", displayName: "Kabarsampel" }],
     });
   });
 
@@ -53,7 +53,7 @@ describe("reportSeenPublishers", () => {
     const reportSeen = vi.fn().mockRejectedValue(new Error("503"));
     const warn = vi.fn();
     const result = await reportSeenPublishers({
-      domains: ["bisnis.com"],
+      domains: ["kabarsampel.com"],
       reportSeen,
       logger: { info: vi.fn(), warn },
     });

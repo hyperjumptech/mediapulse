@@ -142,7 +142,7 @@ describe("runPageCollection", () => {
   it("attributes an aggregator item to the publisher the feed names", async () => {
     vi.mocked(expandSourceUrl).mockResolvedValue([
       {
-        url: "https://news.google.com/rss/articles/CBMirgFBVV95cUxN",
+        url: "https://aggregator.example.com/rss/articles/CBMirgFBVV95cUxN",
         title: "ZZAB article title",
         summary: "ZZAB membukukan laba bersih kuartal III yang naik 12 persen",
         publisherUrl: "https://berita.example.id",
@@ -158,7 +158,7 @@ describe("runPageCollection", () => {
     expect(persistedSource.source).toBe("Example");
     expect(persistedSource.publisherUrl).toBe("https://berita.example.id");
     expect(persistedSource.url).toBe(
-      "https://news.google.com/rss/articles/CBMirgFBVV95cUxN",
+      "https://aggregator.example.com/rss/articles/CBMirgFBVV95cUxN",
     );
   });
 

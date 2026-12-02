@@ -111,7 +111,7 @@ describe("buildSourceAnalysis", () => {
       citationRow({
         dataSourceId: "ds-a",
         title: "Alpha assigned",
-        url: "https://reuters.com/a",
+        url: "https://wire.example.com/a",
         section: "dealsAndMovements",
         sectionScore: 0.9,
         sectionReason: "Direct M&A coverage of the issuer.",
@@ -120,7 +120,7 @@ describe("buildSourceAnalysis", () => {
       citationRow({
         dataSourceId: "ds-b",
         title: "Beta assigned",
-        url: "https://reuters.com/b",
+        url: "https://wire.example.com/b",
         section: "industryPulse",
         sectionScore: 0.6,
         sectionReason: "Broad sector trend.",
@@ -176,7 +176,7 @@ describe("buildSourceAnalysis", () => {
       {
         id: "ds-b",
         title: "Beta assigned",
-        url: "https://reuters.com/b",
+        url: "https://wire.example.com/b",
         sectionLabel: "Industry Pulse",
         score: 0.6,
         scoreLabel: "0.6",
@@ -190,7 +190,7 @@ describe("buildSourceAnalysis", () => {
       {
         id: "ds-a",
         title: "Alpha assigned",
-        url: "https://reuters.com/a",
+        url: "https://wire.example.com/a",
         sectionLabel: "Corporate Actions",
         score: 0.9,
         scoreLabel: "0.9",
@@ -217,7 +217,7 @@ describe("buildSourceAnalysis", () => {
       citationRow({
         dataSourceId: "ds-a",
         title: "Alpha assigned",
-        url: "https://reuters.com/a",
+        url: "https://wire.example.com/a",
         section: "competitiveLandscape",
         sectionScore: 0.4,
         sectionReason: "Competitive Landscape — matched 2/5.",
@@ -282,8 +282,8 @@ describe("buildSourceAnalysis", () => {
       citationRow({
         dataSourceId: "ds-1",
         title: "Assigned",
-        url: "https://finance.detik.com/a",
-        registrableDomain: "detik.com",
+        url: "https://finance.example.com/a",
+        registrableDomain: "example.com",
         section: "industryPulse",
         sectionScore: 0.5,
         sectionReason: "Sector news.",
@@ -292,7 +292,7 @@ describe("buildSourceAnalysis", () => {
     ]);
     const domainAuthorityFindMany = vi
       .fn()
-      .mockResolvedValue([{ domain: "detik.com", openPageRank: 8.03 }]);
+      .mockResolvedValue([{ domain: "example.com", openPageRank: 8.03 }]);
 
     const result = await buildSourceAnalysis("nl-1", "tk-1", {
       newsletterCitation: { findMany: citationFindMany },
@@ -302,9 +302,9 @@ describe("buildSourceAnalysis", () => {
     });
 
     expect(domainAuthorityFindMany.mock.calls[0]?.[0].where.domain.in).toEqual([
-      "detik.com",
+      "example.com",
     ]);
-    expect(result.assigned[0]?.publisher).toBe("detik.com");
+    expect(result.assigned[0]?.publisher).toBe("example.com");
     expect(result.assigned[0]?.publisherAuthorityLabel).toBe("8.03");
   });
 
@@ -338,7 +338,7 @@ describe("buildSourceAnalysis", () => {
       citationRow({
         dataSourceId: "ds-1",
         title: "Orphan assigned",
-        url: "https://reuters.com/a",
+        url: "https://wire.example.com/a",
         section: "industryPulse",
         sectionScore: 0.5,
         sectionReason: "Sector news.",

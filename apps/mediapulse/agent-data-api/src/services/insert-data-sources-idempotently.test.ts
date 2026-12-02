@@ -54,14 +54,14 @@ describe("insertDataSourcesIdempotently", () => {
     await insertDataSourcesIdempotently(
       [
         {
-          url: "https://finance.detik.com/berita/a?utm_source=x",
-          canonicalUrl: "https://finance.detik.com/berita/a",
+          url: "https://finance.example.com/berita/a?utm_source=x",
+          canonicalUrl: "https://finance.example.com/berita/a",
           title: "A",
           content: "A",
         },
         {
-          url: "https://momsmoney.kontan.co.id/news/b",
-          canonicalUrl: "https://momsmoney.kontan.co.id/news/b",
+          url: "https://money.example.co.id/news/b",
+          canonicalUrl: "https://money.example.co.id/news/b",
           title: "B",
           content: "B",
         },
@@ -70,9 +70,11 @@ describe("insertDataSourcesIdempotently", () => {
     );
 
     // Assert
-    expect(create.mock.calls[0]?.[0].data.registrableDomain).toBe("detik.com");
+    expect(create.mock.calls[0]?.[0].data.registrableDomain).toBe(
+      "example.com",
+    );
     expect(create.mock.calls[1]?.[0].data.registrableDomain).toBe(
-      "kontan.co.id",
+      "example.co.id",
     );
   });
 
@@ -84,11 +86,12 @@ describe("insertDataSourcesIdempotently", () => {
     await insertDataSourcesIdempotently(
       [
         {
-          url: "https://news.google.com/rss/articles/CBMirgFBVV95cUxN",
-          canonicalUrl: "https://news.google.com/rss/articles/CBMirgFBVV95cUxN",
+          url: "https://aggregator.example.com/rss/articles/CBMirgFBVV95cUxN",
+          canonicalUrl:
+            "https://aggregator.example.com/rss/articles/CBMirgFBVV95cUxN",
           title: "A",
           content: "A",
-          registrableDomain: "kontan.co.id",
+          registrableDomain: "example.co.id",
         },
       ],
       { dataSource: { create } },
@@ -96,7 +99,7 @@ describe("insertDataSourcesIdempotently", () => {
 
     // Assert
     expect(create.mock.calls[0]?.[0].data.registrableDomain).toBe(
-      "kontan.co.id",
+      "example.co.id",
     );
   });
 
