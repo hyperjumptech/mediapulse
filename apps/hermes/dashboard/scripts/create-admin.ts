@@ -1,7 +1,7 @@
 /**
  * This is a script to create an admin user in the database. Use it only for development purposes.
  * Usage: pnpm dlx tsx scripts/create-admin.ts <email> <password>
- * Example: pnpm dlx tsx scripts/create-admin.ts kevin@hyperjump.tech password123
+ * Example: pnpm dlx tsx scripts/create-admin.ts someone@example.com password123
  */
 import { config } from "dotenv";
 import path from "path";

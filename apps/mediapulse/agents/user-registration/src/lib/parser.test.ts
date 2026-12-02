@@ -23,8 +23,8 @@ describe("Parser Helpers", () => {
 
   describe("normalizeTickerSymbol", () => {
     it("normalizes ticker symbols correctly", () => {
-      expect(normalizeTickerSymbol(" bbca ")).toBe("BBCA");
-      expect(normalizeTickerSymbol("aapl")).toBe("AAPL");
+      expect(normalizeTickerSymbol(" zzaa ")).toBe("ZZAA");
+      expect(normalizeTickerSymbol("zzab")).toBe("ZZAB");
     });
   });
 
@@ -130,24 +130,24 @@ describe("Parser Helpers", () => {
 
   describe("extractTickerSymbol", () => {
     it("extracts ticker from standard subject", () => {
-      const subject = "[MediaPulse] Newsletter Subscription - BBCA";
-      expect(extractTickerSymbol(subject, null)).toBe("BBCA");
+      const subject = "[MediaPulse] Newsletter Subscription - ZZAA";
+      expect(extractTickerSymbol(subject, null)).toBe("ZZAA");
     });
 
     it("extracts ticker with varying subject white-space", () => {
-      const subject = "Newsletter Subscription -  aapl  ";
-      expect(extractTickerSymbol(subject, undefined)).toBe("AAPL");
+      const subject = "Newsletter Subscription -  zzab  ";
+      expect(extractTickerSymbol(subject, undefined)).toBe("ZZAB");
     });
 
     it("falls back to body structured line if subject is altered", () => {
       const subject = "I want to subscribe";
-      const body = "Hello,\n\nTicker: GOTO - GoTo Gojek Tokopedia\nThanks!";
-      expect(extractTickerSymbol(subject, body)).toBe("GOTO");
+      const body = "Hello,\n\nTicker: ZZAC - Contoh Satu\nThanks!";
+      expect(extractTickerSymbol(subject, body)).toBe("ZZAC");
     });
 
     it("handles loose body match if necessary", () => {
-      const body = "ticker:msft";
-      expect(extractTickerSymbol(null, body)).toBe("MSFT");
+      const body = "ticker:zzad";
+      expect(extractTickerSymbol(null, body)).toBe("ZZAD");
     });
 
     it("returns null if neither subject nor body contains a valid ticker", () => {
@@ -163,16 +163,16 @@ describe("Parser Helpers", () => {
       expect(extractLanguage(undefined)).toBe("en");
       expect(extractLanguage(null)).toBe("en");
       expect(extractLanguage("")).toBe("en");
-      expect(extractLanguage("Name: Jane\nTicker: BBCA")).toBe("en");
+      expect(extractLanguage("Name: Jane\nTicker: ZZAA")).toBe("en");
     });
 
     it("parses the English code", () => {
-      const body = "Name: Jane  |  Ticker: BBCA  |  Language: en  |  ---";
+      const body = "Name: Jane  |  Ticker: ZZAA  |  Language: en  |  ---";
       expect(extractLanguage(body)).toBe("en");
     });
 
     it("parses the Indonesian code", () => {
-      const body = "Name: Jane  |  Ticker: BBCA  |  Language: id  |  ---";
+      const body = "Name: Jane  |  Ticker: ZZAA  |  Language: id  |  ---";
       expect(extractLanguage(body)).toBe("id");
     });
 
@@ -183,7 +183,7 @@ describe("Parser Helpers", () => {
 
     it("parses the language from HTML body content", () => {
       const body =
-        "<div>Ticker: BBCA</div><div>Language: id</div><div>---</div>";
+        "<div>Ticker: ZZAA</div><div>Language: id</div><div>---</div>";
       expect(extractLanguage(body)).toBe("id");
     });
 
@@ -201,60 +201,60 @@ describe("Parser Helpers", () => {
     });
 
     it("parses Name from plain multiline body", () => {
-      const body = "Name: Kevin Hermawan\nTicker: BUMI\n\n---\nFooter";
-      expect(extractSubscriberName(body)).toBe("Kevin Hermawan");
+      const body = "Name: Andi Contoh\nTicker: ZZAF\n\n---\nFooter";
+      expect(extractSubscriberName(body)).toBe("Andi Contoh");
     });
 
     it("prefers Name over Subscriber Name when both appear", () => {
       const body =
-        "Subscriber Name: Legacy\nName: Preferred User\nTicker: BBCA";
+        "Subscriber Name: Legacy\nName: Preferred User\nTicker: ZZAA";
       expect(extractSubscriberName(body)).toBe("Preferred User");
     });
 
     it("parses Subscriber Name line when no Name line exists", () => {
-      const body = "Ticker: TLKM\nSubscriber Name: Jane Smith\n---";
+      const body = "Ticker: ZZAE\nSubscriber Name: Jane Smith\n---";
       expect(extractSubscriberName(body)).toBe("Jane Smith");
     });
 
     it("parses legacy single-line body with Subscriber Name before delimiter", () => {
       const body =
-        "Ticker: BUMI - Bumi Resources Tbk Subscriber Name: Kevin Hermawan --- Please do not modify";
-      expect(extractSubscriberName(body)).toBe("Kevin Hermawan");
+        "Ticker: ZZAF - Contoh Dua Tbk Subscriber Name: Andi Contoh --- Please do not modify";
+      expect(extractSubscriberName(body)).toBe("Andi Contoh");
     });
 
     it("parses Name on same line before Ticker when there are no newlines", () => {
-      const body = "Prefix Name: Pat Lee Ticker: GOTO suffix";
+      const body = "Prefix Name: Pat Lee Ticker: ZZAC suffix";
       expect(extractSubscriberName(body)).toBe("Pat Lee");
     });
 
     it("parses Name from HTML body content", () => {
       const body =
-        "<html><body><div>Name: HTML User</div><br/><div>Ticker: BBCA</div></body></html>";
+        "<html><body><div>Name: HTML User</div><br/><div>Ticker: ZZAA</div></body></html>";
       expect(extractSubscriberName(body)).toBe("HTML User");
     });
 
     it("parses Name when the body uses pipe separators (Gmail-style one line)", () => {
       const body =
-        "Name: Kevin Hermawan  |  Ticker: BBCA  |  ---  |  Please do not modify the subject or content of this email before sending.";
-      expect(extractSubscriberName(body)).toBe("Kevin Hermawan");
+        "Name: Andi Contoh  |  Ticker: ZZAA  |  ---  |  Please do not modify the subject or content of this email before sending.";
+      expect(extractSubscriberName(body)).toBe("Andi Contoh");
     });
 
     it("parses Subscriber Name when the body is one collapsed line with pipes", () => {
       const body =
-        "Ticker: BUMI - PT Bumi Resources Tbk  |  Subscriber Name: Kevin Hermawan  |  ---  |  Please do not modify the subject or content of this email before sending.";
-      expect(extractSubscriberName(body)).toBe("Kevin Hermawan");
+        "Ticker: ZZAF - PT Contoh Dua Tbk  |  Subscriber Name: Andi Contoh  |  ---  |  Please do not modify the subject or content of this email before sending.";
+      expect(extractSubscriberName(body)).toBe("Andi Contoh");
     });
 
     it("parses Subscriber Name from simple HTML body", () => {
       const body =
-        "<div>Ticker: BBCA - Bank</div><div>Subscriber Name:  Jane Doe  </div><div>---</div>";
+        "<div>Ticker: ZZAA - Bank</div><div>Subscriber Name:  Jane Doe  </div><div>---</div>";
       expect(extractSubscriberName(body)).toBe("Jane Doe");
     });
 
     it("stops at Ticker when Subscriber Name appears before Ticker on separate lines", () => {
       const body = [
         "Subscriber Name: Pat Lee",
-        "Ticker: IBM - International Business Machines",
+        "Ticker: ZZAG - Sample Corp",
         "---",
         "Please do not modify the subject or content of this email before sending.",
       ].join("\n");
@@ -263,27 +263,27 @@ describe("Parser Helpers", () => {
 
     it("stops at a pipe that Gmail wraps in non-breaking space entities", () => {
       const body =
-        '<div dir="ltr">Name: Kevin&nbsp; |&nbsp;Ticker: ANTM&nbsp; |&nbsp;Language: id&nbsp; |&nbsp;---</div>';
-      expect(extractSubscriberName(body)).toBe("Kevin");
+        '<div dir="ltr">Name: Andi&nbsp; |&nbsp;Ticker: ZZAH&nbsp; |&nbsp;Language: id&nbsp; |&nbsp;---</div>';
+      expect(extractSubscriberName(body)).toBe("Andi");
     });
 
     it("decodes named and numeric entities inside the name", () => {
       const body =
-        "<div>Name: Ren&#233;e &amp; Jos&#xE9;</div><div>Ticker: BBCA</div>";
+        "<div>Name: Ren&#233;e &amp; Jos&#xE9;</div><div>Ticker: ZZAA</div>";
       expect(extractSubscriberName(body)).toBe("Renée & José");
     });
 
     it("keeps unknown entities as written", () => {
-      const body = "<div>Name: Pat &unknown; Lee</div><div>Ticker: BBCA</div>";
+      const body = "<div>Name: Pat &unknown; Lee</div><div>Ticker: ZZAA</div>";
       expect(extractSubscriberName(body)).toBe("Pat &unknown; Lee");
     });
 
     it("returns null when Name label is empty", () => {
-      expect(extractSubscriberName("Name:\nTicker: BBCA")).toBeNull();
+      expect(extractSubscriberName("Name:\nTicker: ZZAA")).toBeNull();
     });
 
     it("returns null when no name labels are present", () => {
-      expect(extractSubscriberName("Ticker: GOTO - GoTo")).toBeNull();
+      expect(extractSubscriberName("Ticker: ZZAC - Contoh Satu")).toBeNull();
       expect(extractSubscriberName(null)).toBeNull();
       expect(extractSubscriberName("")).toBeNull();
     });
@@ -293,10 +293,10 @@ describe("Parser Helpers", () => {
     it("returns trimmed name when distinct from sender email", () => {
       expect(
         extractUsableFromDisplayName(
-          "  Kevin From Header  ",
-          "kevin@example.com",
+          "  Andi From Header  ",
+          "someone@example.com",
         ),
-      ).toBe("Kevin From Header");
+      ).toBe("Andi From Header");
     });
 
     it("returns null when missing, too short, equals email, or is an email string", () => {
@@ -321,25 +321,25 @@ describe("Parser Helpers", () => {
       const msg = {
         ...baseMsg,
         body: {
-          content: "Name: Kevin Hermawan\nTicker: BUMI",
+          content: "Name: Andi Contoh\nTicker: ZZAF",
           contentType: "text",
         },
         from: {
           emailAddress: {
-            address: "kevin.hermawan@gmail.com",
+            address: "someone@example.com",
             name: "Gmail Name",
           },
         },
       };
-      expect(
-        resolveSubscriberDisplayName(msg, "kevin.hermawan@gmail.com"),
-      ).toBe("Kevin Hermawan");
+      expect(resolveSubscriberDisplayName(msg, "someone@example.com")).toBe(
+        "Andi Contoh",
+      );
     });
 
     it("falls back to from display name when body has no name", () => {
       const msg = {
         ...baseMsg,
-        body: { content: "Ticker: BBCA only", contentType: "text" },
+        body: { content: "Ticker: ZZAA only", contentType: "text" },
         from: {
           emailAddress: {
             address: "john.doe@example.com",
