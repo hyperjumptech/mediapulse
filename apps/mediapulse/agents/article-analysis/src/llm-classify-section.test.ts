@@ -95,8 +95,8 @@ describe("buildSectionClassificationMessages", () => {
         },
       ],
       ticker: {
-        symbol: "FORE",
-        name: "PT Fore Kopi Indonesia Tbk",
+        symbol: "ZZAA",
+        name: "PT MerekSatu Kopi Indonesia Tbk",
         sector: "Barang Konsumen Primer",
         industry: "Minuman",
         subIndustry: "Minuman Ringan",
@@ -109,7 +109,7 @@ describe("buildSectionClassificationMessages", () => {
     const user = messages[1]!;
 
     expect(String(user.content)).toContain(
-      "  - ip-x: Include if it moves Minuman for FORE.",
+      "  - ip-x: Include if it moves Minuman for ZZAA.",
     );
     expect(String(user.content)).not.toContain("{{INDUSTRY}}");
   });
@@ -143,12 +143,12 @@ describe("buildSectionClassificationMessages", () => {
       title: "Rival bank cuts rates",
       content: "A competitor lowered rates.",
       acceptanceCriteria: criteria,
-      tickerContext: "Issuer context: collected for AGRO.",
+      tickerContext: "Issuer context: collected for ZZAB.",
     });
     const user = messages[1]!;
 
     expect(String(user.content)).toContain(
-      "Issuer context: collected for AGRO.",
+      "Issuer context: collected for ZZAB.",
     );
   });
 
@@ -157,7 +157,7 @@ describe("buildSectionClassificationMessages", () => {
       title: "Rival bank cuts rates",
       content: "A competitor lowered rates.",
       acceptanceCriteria: criteria,
-      tickerContext: "Issuer context: collected for AGRO.",
+      tickerContext: "Issuer context: collected for ZZAB.",
     });
     const withoutContext = buildSectionClassificationMessages({
       title: "Rival bank cuts rates",
@@ -178,7 +178,7 @@ describe("buildSectionClassificationMessages", () => {
       title: "Vietnam raises treasury deposit allowance",
       content: "Commercial banks may count half of State Treasury deposits.",
       acceptanceCriteria: criteria,
-      tickerContext: "Issuer context: collected for BMRI.",
+      tickerContext: "Issuer context: collected for ZZAC.",
     });
     const user = String(messages[1]!.content);
     const system = String(messages[0]!.content);
@@ -343,8 +343,8 @@ describe("SECTION_DEFINING_RULE_IDS", () => {
 describe("renderArticleTickerContext", () => {
   it("renders the issuer and its business descriptors", () => {
     const line = renderArticleTickerContext({
-      symbol: "AGRO",
-      name: "PT Bank Raya Indonesia Tbk",
+      symbol: "ZZAB",
+      name: "PT Bank Contoh Dua Tbk",
       sector: "Keuangan",
       industry: "Bank",
       subIndustry: "Bank",
@@ -354,14 +354,14 @@ describe("renderArticleTickerContext", () => {
       regulators: [],
     });
 
-    expect(line).toContain("AGRO (PT Bank Raya Indonesia Tbk)");
+    expect(line).toContain("ZZAB (PT Bank Contoh Dua Tbk)");
     expect(line).toContain("main business Perbankan");
   });
 
   it("states the issuer's home market so foreign coverage is judged against it", () => {
     const line = renderArticleTickerContext({
-      symbol: "BMRI",
-      name: "PT Bank Mandiri (Persero) Tbk",
+      symbol: "ZZAC",
+      name: "PT Bank Contoh Tiga (Persero) Tbk",
       sector: "Keuangan",
       industry: "Bank",
       subIndustry: "Bank",
@@ -377,30 +377,30 @@ describe("renderArticleTickerContext", () => {
 
   it("names the issuer's own brands so they are not read as competitors", () => {
     const line = renderArticleTickerContext({
-      symbol: "TLKM",
-      name: "PT Telkom Indonesia (Persero) Tbk",
+      symbol: "ZZAD",
+      name: "PT Contoh Empat (Persero) Tbk",
       sector: "Infrastruktur",
       industry: "Jasa Telekomunikasi",
       subIndustry: "Jasa Telekomunikasi Terintegrasi",
       businessActivity: "Penyelenggara Jaringan dan Jasa Telekom",
-      aliases: ["Telkomsel", "IndiHome"],
+      aliases: ["Contoh Empat Seluler", "MerekEmpat"],
       competitors: [],
       regulators: [],
     });
 
-    expect(line).toContain("Telkomsel, IndiHome");
+    expect(line).toContain("Contoh Empat Seluler, MerekEmpat");
     expect(line).toContain("not about a competitor");
   });
 
   it("says the brand list is not exhaustive so a group company is still the issuer", () => {
     const line = renderArticleTickerContext({
-      symbol: "TLKM",
-      name: "PT Telkom Indonesia (Persero) Tbk",
+      symbol: "ZZAD",
+      name: "PT Contoh Empat (Persero) Tbk",
       sector: "Infrastruktur",
       industry: "Jasa Telekomunikasi",
       subIndustry: "Jasa Telekomunikasi Terintegrasi",
       businessActivity: "Penyelenggara Jaringan dan Jasa Telekom",
-      aliases: ["Telkomsel"],
+      aliases: ["Contoh Empat Seluler"],
       competitors: [],
       regulators: [],
     });
@@ -415,30 +415,30 @@ describe("renderArticleTickerContext", () => {
 
   it("renders known competitors with the spellings they appear under", () => {
     const line = renderArticleTickerContext({
-      symbol: "TLKM",
-      name: "PT Telkom Indonesia (Persero) Tbk",
+      symbol: "ZZAD",
+      name: "PT Contoh Empat (Persero) Tbk",
       sector: "Infrastruktur",
       industry: "Jasa Telekomunikasi",
       subIndustry: "Jasa Telekomunikasi Terintegrasi",
       businessActivity: "Penyelenggara Jaringan dan Jasa Telekom",
       aliases: [],
       competitors: [
-        { name: "Indosat", aliases: ["ISAT"] },
-        { name: "XLSMART Telecom Sejahtera", aliases: ["EXCL", "XLSmart"] },
-        { name: "Starlink", aliases: [] },
+        { name: "Contoh Lima", aliases: ["ZZAE"] },
+        { name: "Contoh Enam Telekom", aliases: ["ZZAF", "MerekEnam"] },
+        { name: "Sample Corp", aliases: [] },
       ],
       regulators: [],
     });
 
-    expect(line).toContain("Indosat (ISAT)");
-    expect(line).toContain("XLSMART Telecom Sejahtera (EXCL, XLSmart)");
-    expect(line).toContain("Starlink");
+    expect(line).toContain("Contoh Lima (ZZAE)");
+    expect(line).toContain("Contoh Enam Telekom (ZZAF, MerekEnam)");
+    expect(line).toContain("Sample Corp");
   });
 
   it("omits the brand and peer lines when the profile carries neither", () => {
     const line = renderArticleTickerContext({
-      symbol: "AGRO",
-      name: "PT Bank Raya Indonesia Tbk",
+      symbol: "ZZAB",
+      name: "PT Bank Contoh Dua Tbk",
       sector: null,
       industry: null,
       subIndustry: null,
@@ -455,8 +455,8 @@ describe("renderArticleTickerContext", () => {
 
   it("renders the issuer's regulators with the spellings they appear under", () => {
     const line = renderArticleTickerContext({
-      symbol: "DSSA",
-      name: "Dian Swastatika Sentosa Tbk",
+      symbol: "ZZAG",
+      name: "Contoh Tujuh Tbk",
       sector: "Energy",
       industry: "Coal, Power and Telecom Holdings",
       subIndustry: "Coal and Power with Data Centres and Telecom",
@@ -465,15 +465,15 @@ describe("renderArticleTickerContext", () => {
       competitors: [],
       regulators: [
         {
-          name: "Ministry of Energy and Mineral Resources",
-          aliases: ["ESDM", "Kementerian ESDM"],
+          name: "Ministry of Example Affairs",
+          aliases: ["Kemcon", "Kementerian Contoh"],
         },
-        { name: "Indonesia Stock Exchange", aliases: [] },
+        { name: "Bursa Contoh", aliases: [] },
       ],
     });
 
     expect(line).toContain(
-      "Ministry of Energy and Mineral Resources (ESDM, Kementerian ESDM)",
+      "Ministry of Example Affairs (Kemcon, Kementerian Contoh)",
     );
     expect(line).toContain("Indonesia Stock Exchange");
     expect(line).toContain(
@@ -908,7 +908,7 @@ describe("scoreFromEvaluations — issuer-relevance gate", () => {
       {
         id: ISSUER_RELEVANCE_CRITERION_ID,
         matched: false,
-        note: "does not concern FORE or any of its competitors",
+        note: "does not concern ZZAA or any of its competitors",
       },
     ];
 
@@ -922,8 +922,8 @@ describe("scoreFromEvaluations — issuer-relevance gate", () => {
       null,
       {
         kind: "regulator",
-        name: "National Agency of Drug and Food Control",
-        surfaceForm: "BPOM",
+        name: "Otoritas Contoh",
+        surfaceForm: "OKC",
       },
     );
 
@@ -931,8 +931,8 @@ describe("scoreFromEvaluations — issuer-relevance gate", () => {
     expect(result.scoreBreakdown.issuerRelevance?.overridden).toBe(true);
     expect(result.scoreBreakdown.issuerRelevance?.marketParty).toStrictEqual({
       kind: "regulator",
-      name: "National Agency of Drug and Food Control",
-      surfaceForm: "BPOM",
+      name: "Otoritas Contoh",
+      surfaceForm: "OKC",
     });
   });
 
@@ -956,8 +956,8 @@ describe("scoreFromEvaluations — issuer-relevance gate", () => {
       null,
       {
         kind: "regulator",
-        name: "National Agency of Drug and Food Control",
-        surfaceForm: "BPOM",
+        name: "Otoritas Contoh",
+        surfaceForm: "OKC",
       },
     );
 
@@ -986,8 +986,8 @@ describe("scoreFromEvaluations — issuer-relevance gate", () => {
       null,
       {
         kind: "competitor",
-        name: "Tomoro Coffee",
-        surfaceForm: "Tomoro Coffee",
+        name: "MerekTiga Coffee",
+        surfaceForm: "MerekTiga Coffee",
       },
     );
 
@@ -1001,7 +1001,7 @@ describe("scoreFromEvaluations — issuer-relevance gate", () => {
       {
         id: ISSUER_RELEVANCE_CRITERION_ID,
         matched: false,
-        note: "the article is about Telkom's subsidiary Telin, not a direct competitor",
+        note: "the article is about Contoh Empat's subsidiary Contoh Empat Global, not a direct competitor",
       },
     ];
 
@@ -1015,8 +1015,8 @@ describe("scoreFromEvaluations — issuer-relevance gate", () => {
       null,
       {
         kind: "competitor",
-        name: "Telkom Indonesia (Persero)",
-        surfaceForm: "Telkom Indonesia (Persero)",
+        name: "Contoh Empat (Persero)",
+        surfaceForm: "Contoh Empat (Persero)",
       },
     );
 
@@ -1615,7 +1615,7 @@ describe("criteriaHash", () => {
 describe("sectionsClosedToSource", () => {
   it("closes Issuer Performance when the article never names the issuer", () => {
     const closed = sectionsClosedToSource({
-      url: "https://www.cnbcindonesia.com/news/bri-kkb-national-expo",
+      url: "https://news.example.co.id/news/grup-contoh-kkb-national-expo",
       requireIssuerRelevance: true,
       issuerNamedInArticle: false,
     });
@@ -1625,7 +1625,7 @@ describe("sectionsClosedToSource", () => {
 
   it("leaves Issuer Performance open when the article names the issuer", () => {
     const closed = sectionsClosedToSource({
-      url: "https://www.cnbcindonesia.com/news/bank-raya-q2",
+      url: "https://news.example.co.id/news/bank-contoh-dua-q2",
       requireIssuerRelevance: true,
       issuerNamedInArticle: true,
     });
@@ -1635,7 +1635,7 @@ describe("sectionsClosedToSource", () => {
 
   it("stays inert when no issuer context was supplied", () => {
     const closed = sectionsClosedToSource({
-      url: "https://www.cnbcindonesia.com/news/bri-kkb-national-expo",
+      url: "https://news.example.co.id/news/grup-contoh-kkb-national-expo",
       requireIssuerRelevance: false,
       issuerNamedInArticle: false,
     });

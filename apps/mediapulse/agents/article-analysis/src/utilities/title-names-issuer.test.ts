@@ -8,8 +8,8 @@ import { textNamesIssuer, titleNamesIssuer } from "./title-names-issuer.js";
 const ticker = (
   overrides: Partial<AnalysisTickerContext>,
 ): AnalysisTickerContext => ({
-  symbol: "AGRO",
-  name: "PT Bank Raya Indonesia Tbk",
+  symbol: "ZZAA",
+  name: "PT Bank Contoh Satu Tbk",
   sector: null,
   industry: null,
   subIndustry: null,
@@ -22,129 +22,149 @@ const ticker = (
 
 describe("titleNamesIssuer", () => {
   it("matches a brand alias that is not the registered name", () => {
-    const agro = ticker({
-      aliases: ["AGRO", "BRI Agroniaga", "Bank Raya", "Bank Raya Indonesia"],
+    const bankIssuer = ticker({
+      aliases: [
+        "ZZAA",
+        "Grup Contoh Niaga",
+        "Bank Contoh Satu",
+        "Bank Contoh Satu Indonesia",
+      ],
     });
 
     expect(
       titleNamesIssuer(
-        "Dorong Kinerja, Bank Raya Genjot Literasi Keuangan Digital",
-        agro,
+        "Dorong Kinerja, Bank Contoh Satu Genjot Literasi Keuangan Digital",
+        bankIssuer,
       ),
     ).toBe(true);
   });
 
   it("matches a bracketed ticker symbol", () => {
-    const antm = ticker({
-      symbol: "ANTM",
-      name: "Aneka Tambang Tbk.",
-      aliases: ["ANTM", "Antam", "Logam Mulia"],
+    const miningIssuer = ticker({
+      symbol: "ZZAB",
+      name: "Contoh Dua Tambang Tbk.",
+      aliases: ["ZZAB", "Contoh Dua", "MerekDua"],
     });
 
     expect(
       titleNamesIssuer(
-        "Antam (ANTM) Cetak Kinerja Operasional Ciamik di Semester I-2026",
-        antm,
+        "Contoh Dua (ZZAB) Cetak Kinerja Operasional Ciamik di Semester I-2026",
+        miningIssuer,
       ),
     ).toBe(true);
   });
 
   it("matches a bare uppercase symbol in the headline", () => {
-    const fore = ticker({
-      symbol: "FORE",
-      name: "PT Fore Kopi Indonesia Tbk",
-      aliases: ["FORE", "Fore Coffee", "Fore Kopi Indonesia"],
-    });
-
-    expect(
-      titleNamesIssuer("FORE Tunda Ekspansi di Singapura, Ongkos Mahal", fore),
-    ).toBe(true);
-  });
-
-  it("does not match a different company that merely shares the symbol's letters", () => {
-    const aman = ticker({
-      symbol: "AMAN",
-      name: "PT Makmur Berkah Amanda Tbk.",
-      aliases: ["AMAN", "Makmur Berkah Amanda"],
+    const coffeeIssuer = ticker({
+      symbol: "ZZAC",
+      name: "PT MerekSatu Kopi Indonesia Tbk",
+      aliases: ["ZZAC", "MerekSatu Coffee", "MerekSatu Kopi Indonesia"],
     });
 
     expect(
       titleNamesIssuer(
-        "Laba PT Aman Agrindo (GULA) Berbalik Positif, Penjualan Melonjak 121,5 Persen",
-        aman,
+        "ZZAC Tunda Ekspansi di Singapura, Ongkos Mahal",
+        coffeeIssuer,
+      ),
+    ).toBe(true);
+  });
+
+  it("does not match a different company that merely shares the symbol's letters", () => {
+    const lookalikeIssuer = ticker({
+      symbol: "ZZAD",
+      name: "PT Contoh Empat Tbk.",
+      aliases: ["ZZAD", "Contoh Empat"],
+    });
+
+    expect(
+      titleNamesIssuer(
+        "Laba PT Zzad Sampel (ZZAE) Berbalik Positif, Penjualan Melonjak 121,5 Persen",
+        lookalikeIssuer,
       ),
     ).toBe(false);
   });
 
   it("does not match a symbol embedded in a longer word", () => {
-    const agro = ticker({ aliases: ["AGRO"] });
+    const bankIssuer = ticker({ aliases: ["ZZAA"] });
 
-    expect(titleNamesIssuer("AGROINDUSTRI tumbuh pesat tahun ini", agro)).toBe(
-      false,
-    );
+    expect(
+      titleNamesIssuer("ZZAAINDUSTRI tumbuh pesat tahun ini", bankIssuer),
+    ).toBe(false);
   });
 
   it("does not match a competitor headline", () => {
-    const agro = ticker({ aliases: ["AGRO", "Bank Raya"] });
+    const bankIssuer = ticker({ aliases: ["ZZAA", "Bank Contoh Satu"] });
 
     expect(
       titleNamesIssuer(
-        "Net Profit of Bank Neo Commerce Rises to Rp 294.85 Billion",
-        agro,
+        "Net Profit of Bank Contoh Tiga Rises to Rp 294.85 Billion",
+        bankIssuer,
       ),
     ).toBe(false);
   });
 
   it("returns false without ticker context", () => {
-    expect(titleNamesIssuer("Bank Raya posts Q2 profit", null)).toBe(false);
+    expect(titleNamesIssuer("Bank Contoh Satu posts Q2 profit", null)).toBe(
+      false,
+    );
   });
 });
 
 describe("textNamesIssuer", () => {
   it("matches an alias that appears only in the body", () => {
-    const agro = ticker({
-      aliases: ["AGRO", "BRI Agroniaga", "Bank Raya", "Bank Raya Indonesia"],
+    const bankIssuer = ticker({
+      aliases: [
+        "ZZAA",
+        "Grup Contoh Niaga",
+        "Bank Contoh Satu",
+        "Bank Contoh Satu Indonesia",
+      ],
     });
 
     expect(
       textNamesIssuer(
-        "Digital lending grows\nThe report singles out Bank Raya as the fastest grower.",
-        agro,
+        "Digital lending grows\nThe report singles out Bank Contoh Satu as the fastest grower.",
+        bankIssuer,
       ),
     ).toBe(true);
   });
 
   it("does not match a parent company named without the issuer", () => {
-    const agro = ticker({
-      aliases: ["AGRO", "BRI Agroniaga", "Bank Raya", "Bank Raya Indonesia"],
+    const bankIssuer = ticker({
+      aliases: [
+        "ZZAA",
+        "Grup Contoh Niaga",
+        "Bank Contoh Satu",
+        "Bank Contoh Satu Indonesia",
+      ],
     });
 
     expect(
       textNamesIssuer(
-        "Hadir Serentak di 131 Lokasi, BRI KKB National Expo Raih Rekor MURI\nBRI menggelar expo serentak di 131 lokasi dan meraih rekor MURI.",
-        agro,
+        "Hadir Serentak di 131 Lokasi, Grup Contoh KKB National Expo Raih Rekor Nasional\nGrup Contoh menggelar expo serentak di 131 lokasi dan meraih rekor nasional.",
+        bankIssuer,
       ),
     ).toBe(false);
   });
 
   it("does not match a competitor named without the issuer", () => {
-    const tlkm = ticker({
-      symbol: "TLKM",
-      name: "PT Telkom Indonesia (Persero) Tbk",
-      aliases: ["TLKM", "IndiHome", "Telkomsel", "Telkom"],
+    const telecomIssuer = ticker({
+      symbol: "ZZAF",
+      name: "PT Contoh Lima (Persero) Tbk",
+      aliases: ["ZZAF", "MerekLima", "Contoh Lima Seluler", "Contoh Lima"],
     });
 
     expect(
       textNamesIssuer(
-        "Indosat Bidik Pendapatan AI Neocloud US$100 Juta pada 2026",
-        tlkm,
+        "Contoh Enam Bidik Pendapatan AI Neocloud US$100 Juta pada 2026",
+        telecomIssuer,
       ),
     ).toBe(false);
   });
 
   it("returns false for empty text", () => {
-    expect(textNamesIssuer("   ", ticker({ aliases: ["Bank Raya"] }))).toBe(
-      false,
-    );
+    expect(
+      textNamesIssuer("   ", ticker({ aliases: ["Bank Contoh Satu"] })),
+    ).toBe(false);
   });
 });

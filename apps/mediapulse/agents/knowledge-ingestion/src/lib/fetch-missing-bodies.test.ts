@@ -25,15 +25,15 @@ const candidate = (
   tickerId: string,
   content: string | null = null,
 ): OrganonIngestionCandidate => ({
-  canonicalUrl: `https://www.kontan.co.id/news/map-boga-buka-gerai-${index}`,
-  url: `https://www.kontan.co.id/news/map-boga-buka-gerai-${index}`,
+  canonicalUrl: `https://news.example.co.id/news/contoh-dua-buka-gerai-${index}`,
+  url: `https://news.example.co.id/news/contoh-dua-buka-gerai-${index}`,
   title: `Article ${index}`,
   description: null,
   content,
   dataSourceId: `ds-${index}`,
   dataSourceIds: [`ds-${index}`],
   publishedAt: null,
-  registrableDomain: "kontan.co.id",
+  registrableDomain: "example.co.id",
   sectionScore: 0.5,
   tickers: [{ id: tickerId, symbol: tickerId.toUpperCase(), name: tickerId }],
   sentTickerSymbols: [],
@@ -95,9 +95,9 @@ describe("fetchMissingBodies", () => {
 
     const result = await fetchMissingBodies({
       candidates: [
-        candidate(1, "mapb", "Stored body."),
-        candidate(2, "mapb"),
-        candidate(3, "mapi"),
+        candidate(1, "zzab", "Stored body."),
+        candidate(2, "zzab"),
+        candidate(3, "zzac"),
       ],
       config: CONFIG,
       dataApi: dataApi as unknown as BodyDataApi,
@@ -105,26 +105,35 @@ describe("fetchMissingBodies", () => {
     });
 
     expect([...result.bodies.entries()]).toEqual([
-      ["https://www.kontan.co.id/news/map-boga-buka-gerai-1", "Stored body."],
-      ["https://www.kontan.co.id/news/map-boga-buka-gerai-2", "Body of ds-2"],
-      ["https://www.kontan.co.id/news/map-boga-buka-gerai-3", "Body of ds-3"],
+      [
+        "https://news.example.co.id/news/contoh-dua-buka-gerai-1",
+        "Stored body.",
+      ],
+      [
+        "https://news.example.co.id/news/contoh-dua-buka-gerai-2",
+        "Body of ds-2",
+      ],
+      [
+        "https://news.example.co.id/news/contoh-dua-buka-gerai-3",
+        "Body of ds-3",
+      ],
     ]);
     expect(result).toMatchObject({ fetchAttempted: 2, fetched: 2 });
     expect(fetchBodies).toHaveBeenCalledTimes(2);
     expect(fetchBodies.mock.calls[0]?.[0]).toEqual([
       {
         dataSourceId: "ds-2",
-        url: "https://www.kontan.co.id/news/map-boga-buka-gerai-2",
+        url: "https://news.example.co.id/news/contoh-dua-buka-gerai-2",
         title: "Article 2",
         sectionScore: 0.5,
         reason: FETCH_REASON,
       },
     ]);
-    expect(fetchBodies.mock.calls[0]?.[2]).toEqual({ tickerId: "mapb" });
+    expect(fetchBodies.mock.calls[0]?.[2]).toEqual({ tickerId: "zzab" });
     expect(dataApi.contentGenerationFetchEvents.create).toHaveBeenCalledWith([
       {
         dataSourceId: "ds-2",
-        tickerId: "mapb",
+        tickerId: "zzab",
         reason: FETCH_REASON,
         provider: "serper",
         status: "succeeded",
@@ -141,9 +150,9 @@ describe("fetchMissingBodies", () => {
 
     const result = await fetchMissingBodies({
       candidates: [
-        candidate(1, "mapb"),
-        candidate(2, "mapi"),
-        candidate(3, "aces"),
+        candidate(1, "zzab"),
+        candidate(2, "zzac"),
+        candidate(3, "zzaa"),
       ],
       config: { ...CONFIG, maxFetches: 5 },
       dataApi: createDataApi() as unknown as BodyDataApi,
@@ -181,7 +190,7 @@ describe("fetchMissingBodies", () => {
 
     await fetchMissingBodies({
       candidates: Array.from({ length: 120 }, (_, index) =>
-        candidate(index, "mapb"),
+        candidate(index, "zzab"),
       ),
       config: { ...CONFIG, maxFetches: 200 },
       dataApi: dataApi as unknown as BodyDataApi,
@@ -204,7 +213,7 @@ describe("fetchMissingBodies", () => {
     const result = await fetchMissingBodies({
       candidates: [
         {
-          ...candidate(1, "mapb"),
+          ...candidate(1, "zzab"),
           url: "https://news.google.com/rss/articles/CBMiabc?oc=5",
         },
       ],
@@ -214,7 +223,7 @@ describe("fetchMissingBodies", () => {
     });
 
     expect(result.excludedUrls).toEqual([
-      "https://www.kontan.co.id/news/map-boga-buka-gerai-1",
+      "https://news.example.co.id/news/contoh-dua-buka-gerai-1",
     ]);
     expect(fetchBodies).not.toHaveBeenCalled();
   });

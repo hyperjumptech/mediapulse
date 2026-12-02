@@ -9,8 +9,8 @@ const NOW = new Date("2026-12-01T03:10:00.000Z");
 const MP = "https://mediapulse.hyperjump.tech/ontology#";
 
 const emptyRead = (index: number) => ({
-  canonicalUrl: `https://www.kontan.co.id/news/article-${index}`,
-  tickerSymbols: ["MAPB"],
+  canonicalUrl: `https://news.example.co.id/news/article-${index}`,
+  tickerSymbols: ["ZZAB"],
   organonJobId: `job-${index}`,
 });
 
@@ -94,8 +94,8 @@ describe("retryEmptyReads", () => {
     expect(organon.startIngestion).toHaveBeenCalledWith(requestFor("job-1"));
     expect(dataApi.organonIngestionSends.create).toHaveBeenCalledWith([
       {
-        canonicalUrl: "https://www.kontan.co.id/news/article-1",
-        tickerSymbols: ["MAPB"],
+        canonicalUrl: "https://news.example.co.id/news/article-1",
+        tickerSymbols: ["ZZAB"],
         organonJobId: "again-job-1",
         sentAt: NOW.toISOString(),
       },

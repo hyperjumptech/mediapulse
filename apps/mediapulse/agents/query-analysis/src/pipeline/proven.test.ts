@@ -6,7 +6,7 @@ describe("provenCandidates", () => {
   it("keeps proven phrasings in strength order", () => {
     const result = provenCandidates([
       {
-        text: "Kideco produksi batu bara",
+        text: "Contoh Empat produksi batu bara",
         intent: "dealsAndMovements",
         novelArticleCount: 9,
       },
@@ -18,7 +18,7 @@ describe("provenCandidates", () => {
     ]);
 
     expect(result.map((candidate) => candidate.text)).toEqual([
-      "Kideco produksi batu bara",
+      "Contoh Empat produksi batu bara",
       "harga batu bara acuan",
     ]);
     expect(result[0]?.intent).toBe("dealsAndMovements");
@@ -27,7 +27,7 @@ describe("provenCandidates", () => {
   it("drops a proven query that has since become perishable", () => {
     const result = provenCandidates([
       {
-        text: "promo Kopi Kenangan 17 Agustus 2026",
+        text: "promo Kopi MerekDua 17 Agustus 2026",
         intent: "competitiveLandscape",
         novelArticleCount: 12,
       },

@@ -21,35 +21,35 @@ import { ConfigSchema } from "./config-schema.js";
 import { createRunHandler, type RunDependencies } from "./run.js";
 
 const NOW = new Date("2026-11-17T03:00:00.000Z");
-const PUBLISHER_IRI = "https://mediapulse.hyperjump.tech/id/publisher-kontan";
+const PUBLISHER_IRI = "https://mediapulse.hyperjump.tech/id/publisher-example";
 const PLACED_FOR = "https://mediapulse.hyperjump.tech/ontology#placedFor";
-const MAPB_IRI = "https://mediapulse.hyperjump.tech/id/mapb";
-const MAPI_IRI = "https://mediapulse.hyperjump.tech/id/mapi";
-const MAPB = {
-  id: "ticker-mapb",
-  symbol: "MAPB",
-  name: "PT Map Boga Adiperkasa Tbk",
+const ZZAB_IRI = "https://mediapulse.hyperjump.tech/id/zzab";
+const ZZAC_IRI = "https://mediapulse.hyperjump.tech/id/zzac";
+const ZZAB = {
+  id: "ticker-zzab",
+  symbol: "ZZAB",
+  name: "PT Contoh Dua Tbk",
 };
-const MAPI = {
-  id: "ticker-mapi",
-  symbol: "MAPI",
-  name: "PT Mitra Adiperkasa Tbk",
+const ZZAC = {
+  id: "ticker-zzac",
+  symbol: "ZZAC",
+  name: "PT Contoh Satu Tbk",
 };
 
 const candidate = (
   overrides: Partial<OrganonIngestionCandidate> = {},
 ): OrganonIngestionCandidate => ({
-  canonicalUrl: "https://www.kontan.co.id/news/map-boga",
-  url: "https://www.kontan.co.id/news/map-boga?utm_source=google",
-  title: "Map Boga Adiperkasa buka gerai baru",
-  description: "MAPB membuka gerai baru.",
+  canonicalUrl: "https://news.example.co.id/news/contoh-dua",
+  url: "https://news.example.co.id/news/contoh-dua?utm_source=newsletter",
+  title: "Contoh Dua buka gerai baru",
+  description: "ZZAB membuka gerai baru.",
   content: "Isi artikel.",
   dataSourceId: "ds-1",
   dataSourceIds: ["ds-1"],
   publishedAt: "2026-11-14T01:30:00.000Z",
-  registrableDomain: "kontan.co.id",
+  registrableDomain: "example.co.id",
   sectionScore: 0.8,
-  tickers: [MAPB],
+  tickers: [ZZAB],
   sentTickerSymbols: [],
   ...overrides,
 });
@@ -163,8 +163,8 @@ const setup = ({
     listedCompaniesAmong: vi.fn().mockResolvedValue(new Set()),
     listedCompanyIrisByTicker: vi.fn().mockResolvedValue(
       new Map([
-        ["MAPB", MAPB_IRI],
-        ["MAPI", MAPI_IRI],
+        ["ZZAB", ZZAB_IRI],
+        ["ZZAC", ZZAC_IRI],
       ]),
     ),
   };
@@ -208,7 +208,7 @@ describe("knowledge-ingestion run", () => {
 
   it("sends each article as one job for every ticker it is placed for, with the tickers as facts and not in the text the model reads, and records the send", async () => {
     const { deps, dataApi, organon } = setup({
-      candidates: [candidate({ tickers: [MAPB, MAPI] })],
+      candidates: [candidate({ tickers: [ZZAB, ZZAC] })],
     });
 
     const result = await runWith(deps);
@@ -229,13 +229,13 @@ describe("knowledge-ingestion run", () => {
         (fact: { predicate: string }) => fact.predicate === PLACED_FOR,
       ),
     ).toEqual([
-      { predicate: PLACED_FOR, iri: MAPB_IRI },
-      { predicate: PLACED_FOR, iri: MAPI_IRI },
+      { predicate: PLACED_FOR, iri: ZZAB_IRI },
+      { predicate: PLACED_FOR, iri: ZZAC_IRI },
     ]);
     expect(dataApi.organonIngestionSends.create).toHaveBeenCalledWith([
       {
-        canonicalUrl: "https://www.kontan.co.id/news/map-boga",
-        tickerSymbols: ["MAPB", "MAPI"],
+        canonicalUrl: "https://news.example.co.id/news/contoh-dua",
+        tickerSymbols: ["ZZAB", "ZZAC"],
         organonJobId: "job-1",
         sentAt: NOW.toISOString(),
       },
@@ -245,10 +245,10 @@ describe("knowledge-ingestion run", () => {
   it("looks up the listed companies once for every ticker the run's articles are placed for", async () => {
     const { deps, organon } = setup({
       candidates: [
-        candidate({ tickers: [MAPB, MAPI] }),
+        candidate({ tickers: [ZZAB, ZZAC] }),
         candidate({
-          canonicalUrl: "https://www.kontan.co.id/news/mitra-adiperkasa",
-          tickers: [MAPI],
+          canonicalUrl: "https://news.example.co.id/news/contoh-satu",
+          tickers: [ZZAC],
         }),
       ],
     });
@@ -257,31 +257,31 @@ describe("knowledge-ingestion run", () => {
 
     expect(organon.listedCompanyIrisByTicker).toHaveBeenCalledTimes(1);
     expect(organon.listedCompanyIrisByTicker).toHaveBeenCalledWith([
-      "MAPB",
-      "MAPI",
+      "ZZAB",
+      "ZZAC",
     ]);
   });
 
   it("sends an article without a placed ticker the graph has no listed company for, and reports that ticker", async () => {
     const { deps, organon } = setup({
-      candidates: [candidate({ tickers: [MAPB, MAPI] })],
+      candidates: [candidate({ tickers: [ZZAB, ZZAC] })],
     });
     organon.listedCompanyIrisByTicker.mockResolvedValue(
-      new Map([["MAPB", MAPB_IRI]]),
+      new Map([["ZZAB", ZZAB_IRI]]),
     );
 
     const result = await runWith(deps);
 
     expect(result).toMatchObject({
       success: true,
-      details: { sent: 1, unknownTickers: ["MAPI"] },
+      details: { sent: 1, unknownTickers: ["ZZAC"] },
     });
     const request = organon.startIngestion.mock.calls[0]?.[0];
     expect(
       request.metadata.filter(
         (fact: { predicate: string }) => fact.predicate === PLACED_FOR,
       ),
-    ).toEqual([{ predicate: PLACED_FOR, iri: MAPB_IRI }]);
+    ).toEqual([{ predicate: PLACED_FOR, iri: ZZAB_IRI }]);
     expect(request.content).not.toContain("Placed for");
   });
 
@@ -340,12 +340,12 @@ describe("knowledge-ingestion run", () => {
     const { deps, organon, fetchBodies } = setup({
       candidates: [
         candidate({
-          canonicalUrl: "https://www.bisnis.com/read/a",
+          canonicalUrl: "https://media.example.com/read/a",
           dataSourceId: "ds-2",
           content: null,
         }),
         candidate({
-          canonicalUrl: "https://www.bisnis.com/read/b",
+          canonicalUrl: "https://media.example.com/read/b",
           dataSourceId: "ds-3",
           content: null,
         }),
@@ -388,8 +388,8 @@ describe("knowledge-ingestion run", () => {
   it("creates a missing publisher once and reuses it for the run", async () => {
     const { deps, organon } = setup({
       candidates: [
-        candidate({ canonicalUrl: "https://www.kontan.co.id/news/a" }),
-        candidate({ canonicalUrl: "https://www.kontan.co.id/news/b" }),
+        candidate({ canonicalUrl: "https://news.example.co.id/news/a" }),
+        candidate({ canonicalUrl: "https://news.example.co.id/news/b" }),
       ],
       publisherIri: null,
     });
@@ -398,8 +398,8 @@ describe("knowledge-ingestion run", () => {
 
     expect(organon.findPublisherIri).toHaveBeenCalledTimes(1);
     expect(organon.createPublisher).toHaveBeenCalledWith({
-      registrableDomain: "kontan.co.id",
-      label: "kontan.co.id",
+      registrableDomain: "example.co.id",
+      label: "example.co.id",
     });
     expect(organon.createPublisher).toHaveBeenCalledTimes(1);
     expect(result.details).toMatchObject({ sent: 2, publishersCreated: 1 });
@@ -424,8 +424,8 @@ describe("knowledge-ingestion run", () => {
   it("reports a failed send and still sends the rest", async () => {
     const { deps, organon, dataApi } = setup({
       candidates: [
-        candidate({ canonicalUrl: "https://www.kontan.co.id/news/a" }),
-        candidate({ canonicalUrl: "https://www.kontan.co.id/news/b" }),
+        candidate({ canonicalUrl: "https://news.example.co.id/news/a" }),
+        candidate({ canonicalUrl: "https://news.example.co.id/news/b" }),
       ],
     });
     organon.startIngestion
@@ -443,7 +443,7 @@ describe("knowledge-ingestion run", () => {
         failed: 1,
         failures: [
           {
-            canonicalUrl: "https://www.kontan.co.id/news/a",
+            canonicalUrl: "https://news.example.co.id/news/a",
             message: "Organon answered 422 to an ingestion job",
           },
         ],
@@ -526,7 +526,7 @@ describe("knowledge-ingestion run", () => {
       jobsFailed: 1,
       jobFailures: [
         {
-          canonicalUrl: "https://www.kontan.co.id/news/map-boga",
+          canonicalUrl: "https://news.example.co.id/news/contoh-dua",
           error: creditsError,
         },
       ],
@@ -553,7 +553,7 @@ describe("knowledge-ingestion run", () => {
 
   it("only reports what it would send on a dry run", async () => {
     const { deps, createIngestionClient, fetchBodies, dataApi } = setup({
-      candidates: [candidate({ sentTickerSymbols: ["MAPI"] })],
+      candidates: [candidate({ sentTickerSymbols: ["ZZAC"] })],
     });
 
     const result = await runWith(deps, { dryRun: true });
@@ -565,9 +565,9 @@ describe("knowledge-ingestion run", () => {
         dryRun: true,
         candidates: [
           {
-            canonicalUrl: "https://www.kontan.co.id/news/map-boga",
-            tickers: ["MAPB"],
-            sentTickerSymbols: ["MAPI"],
+            canonicalUrl: "https://news.example.co.id/news/contoh-dua",
+            tickers: ["ZZAB"],
+            sentTickerSymbols: ["ZZAC"],
             hasBody: true,
           },
         ],
@@ -583,11 +583,11 @@ describe("knowledge-ingestion run", () => {
     dataApi.organonIngestionSends.get.mockResolvedValue({
       sends: [
         {
-          canonicalUrl: "https://www.kontan.co.id/news/map-boga",
-          tickerSymbols: ["MAPB"],
+          canonicalUrl: "https://news.example.co.id/news/contoh-dua",
+          tickerSymbols: ["ZZAB"],
           organonJobId: "job-earlier",
           sentAt: "2026-11-16T03:05:00.000Z",
-          title: "Map Boga Adiperkasa buka gerai baru",
+          title: "Contoh Dua buka gerai baru",
           description: null,
           content: "Isi artikel.",
         },
@@ -623,8 +623,8 @@ describe("knowledge-ingestion run", () => {
   it("sends an article whose earlier job read nothing again, once, with the request that job had", async () => {
     const { deps, dataApi, organon } = setup({ candidates: [] });
     const earlierRequest = {
-      title: "Map Boga Adiperkasa buka gerai baru",
-      content: "# Map Boga Adiperkasa buka gerai baru",
+      title: "Contoh Dua buka gerai baru",
+      content: "# Contoh Dua buka gerai baru",
       sourceClassIri: "https://mediapulse.hyperjump.tech/ontology#DataSource",
       classIris: ["https://mediapulse.hyperjump.tech/ontology#ArticlePoint"],
       metadata: [],
@@ -632,11 +632,11 @@ describe("knowledge-ingestion run", () => {
     dataApi.organonIngestionSends.get.mockResolvedValue({
       sends: [
         {
-          canonicalUrl: "https://www.kontan.co.id/news/map-boga",
-          tickerSymbols: ["MAPB"],
+          canonicalUrl: "https://news.example.co.id/news/contoh-dua",
+          tickerSymbols: ["ZZAB"],
           organonJobId: "job-empty",
           sentAt: "2026-11-16T03:05:00.000Z",
-          title: "Map Boga Adiperkasa buka gerai baru",
+          title: "Contoh Dua buka gerai baru",
           description: null,
           content: "Isi artikel.",
         },
@@ -660,8 +660,8 @@ describe("knowledge-ingestion run", () => {
     expect(organon.articleEvidence).not.toHaveBeenCalled();
     expect(dataApi.organonIngestionSends.create).toHaveBeenCalledWith([
       {
-        canonicalUrl: "https://www.kontan.co.id/news/map-boga",
-        tickerSymbols: ["MAPB"],
+        canonicalUrl: "https://news.example.co.id/news/contoh-dua",
+        tickerSymbols: ["ZZAB"],
         organonJobId: "job-1",
         sentAt: NOW.toISOString(),
       },

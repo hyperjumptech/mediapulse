@@ -3,19 +3,19 @@ import { describe, expect, it } from "vitest";
 import { spanIsInText } from "./span-is-in-text.js";
 
 const articleText =
-  "Fore Coffee memperluas gerai. Kopi Kenangan bersaing ketat di kelas yang sama.";
+  "MerekSatu Coffee memperluas gerai. Kopi MerekDua bersaing ketat di kelas yang sama.";
 
 describe("spanIsInText", () => {
   it("finds a span copied from the text", () => {
-    expect(spanIsInText(articleText, "Kopi Kenangan bersaing")).toBe(true);
+    expect(spanIsInText(articleText, "Kopi MerekDua bersaing")).toBe(true);
   });
 
   it("ignores differences in whitespace and case", () => {
-    expect(spanIsInText(articleText, "kopi kenangan\n  BERSAING")).toBe(true);
+    expect(spanIsInText(articleText, "kopi merekdua\n  BERSAING")).toBe(true);
   });
 
   it("refuses a paraphrase", () => {
-    expect(spanIsInText(articleText, "Kopi Kenangan is a rival")).toBe(false);
+    expect(spanIsInText(articleText, "Kopi MerekDua is a rival")).toBe(false);
   });
 
   it("refuses an empty span", () => {
@@ -35,13 +35,13 @@ describe("spanIsInText", () => {
   });
 
   it("ignores closing quote marks the text doesn't have", () => {
-    expect(spanIsInText(articleText, "Fore Coffee memperluas gerai.”")).toBe(
-      true,
-    );
+    expect(
+      spanIsInText(articleText, "MerekSatu Coffee memperluas gerai.”"),
+    ).toBe(true);
   });
 
   it("still refuses a reworded span that ends like the text", () => {
-    expect(spanIsInText(articleText, "Fore Coffee menambah gerai.")).toBe(
+    expect(spanIsInText(articleText, "MerekSatu Coffee menambah gerai.")).toBe(
       false,
     );
   });

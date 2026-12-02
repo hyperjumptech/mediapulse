@@ -21,8 +21,8 @@ const TICKER_ID = "11111111-1111-4111-a111-111111111111";
 
 const baseTicker = {
   id: TICKER_ID,
-  symbol: "BBRI",
-  name: "Bank Rakyat Indonesia",
+  symbol: "ZZAA",
+  name: "Bank Contoh Satu",
   metadata: null,
   sector: "Keuangan",
   industry: "Bank",
@@ -43,10 +43,8 @@ const config = queryAnalysisConfigSchema.parse({
   generation: { queriesPerIntent: 1 },
 });
 
-const profileCompetitors = [{ name: "Bank Mandiri", aliases: ["BMRI"] }];
-const profileRegulators = [
-  { name: "Otoritas Jasa Keuangan", aliases: ["OJK"] },
-];
+const profileCompetitors = [{ name: "Bank Contoh Dua", aliases: ["ZZAB"] }];
+const profileRegulators = [{ name: "Otoritas Contoh", aliases: ["OKC"] }];
 
 const baseProfile = {
   companyOverview: "State-owned bank focused on micro lending.",
@@ -58,44 +56,48 @@ const baseProfile = {
     indonesian: "Perbankan Mikro dan Ritel",
     english: "Micro and Retail Banking",
   },
-  aliases: ["BBRI", "BRI"],
+  aliases: ["ZZAA", "BCS"],
   competitors: profileCompetitors,
   regulators: profileRegulators,
-  brands: ["BRImo", "Simpedes"],
-  subsidiaries: ["Bank Raya Indonesia"],
-  ambiguousNames: ["BRI"],
+  brands: ["MerekSatu", "MerekDua"],
+  subsidiaries: ["Bank Contoh Tiga"],
+  ambiguousNames: ["BCS"],
   commodities: [],
   regulations: [
     {
-      name: "POJK 12/2021",
+      name: "POKC 12/2021",
       description:
         "Sets licensing, minimum core capital and digital bank rules for commercial banks. It replaces an older rule.",
-      issuer: "OJK",
+      issuer: "OKC",
       status: "in force",
     },
   ],
 };
 
 const generatedCandidates = [
-  { intent: "dealsAndMovements", language: "id", text: "BBRI" },
+  { intent: "dealsAndMovements", language: "id", text: "ZZAA" },
   {
     intent: "dealsAndMovements",
     language: "id",
-    text: "Bank Rakyat Indonesia",
+    text: "Bank Contoh Satu",
   },
-  { intent: "competitiveLandscape", language: "id", text: "Bank Mandiri" },
-  { intent: "regulatoryPolicyWatch", language: "id", text: "OJK" },
-  { intent: "industryPulse", language: "id", text: "industri Bank Indonesia" },
+  { intent: "competitiveLandscape", language: "id", text: "Bank Contoh Dua" },
+  { intent: "regulatoryPolicyWatch", language: "id", text: "OKC" },
+  {
+    intent: "industryPulse",
+    language: "id",
+    text: "industri perbankan Indonesia",
+  },
   { intent: "disruptorsOrTech", language: "id", text: "fintech Indonesia" },
   {
     intent: "issuerPerformance",
     language: "id",
-    text: "BBRI laba bersih kuartal II 2026",
+    text: "ZZAA laba bersih kuartal II 2026",
   },
   {
     intent: "issuerNews",
     language: "id",
-    text: "BBRI ekspansi layanan digital",
+    text: "ZZAA ekspansi layanan digital",
   },
 ];
 
@@ -138,7 +140,7 @@ const makeContext = (queriesPerIntent?: number) => ({
       ? config
       : { ...config, generation: { queriesPerIntent } },
   token: "Bearer token",
-  contract: { brief: "Track BBRI and Indonesian banking.", version: "1.0" },
+  contract: { brief: "Track ZZAA and Indonesian banking.", version: "1.0" },
 });
 
 let generateQueries: ReturnType<typeof makeGenerateQueries>;
@@ -176,9 +178,11 @@ describe("runQueryAnalysis — with a curated profile", () => {
     expect(body.strategySnapshot.agentVersion).toBe("3.1.0");
     expect(body.strategySnapshot.llmUsage.totalTokens).toBe(110);
     expect(body.strategySnapshot.profile.present).toBe(true);
-    expect(body.strategySnapshot.profile.competitors).toContain("Bank Mandiri");
+    expect(body.strategySnapshot.profile.competitors).toContain(
+      "Bank Contoh Dua",
+    );
     expect(body.strategySnapshot.profile.regulators).toContain(
-      "Otoritas Jasa Keuangan",
+      "Otoritas Contoh",
     );
     expect(body.strategySnapshot.generation.attempts).toBe(1);
     expect(body.strategySnapshot.contractVersion).toBe("1.0");
@@ -211,7 +215,7 @@ describe("runQueryAnalysis — with a curated profile", () => {
     expect(prompt).toContain(
       "Lends to micro and small businesses across Indonesia.",
     );
-    expect(prompt).toContain("Bank Mandiri (aka BMRI)");
+    expect(prompt).toContain("Bank Contoh Dua (aka ZZAB)");
     expect(prompt).toContain("Financials");
     expect(prompt).toContain("Micro and Retail Banking");
   });
@@ -229,13 +233,13 @@ describe("runQueryAnalysis — with a curated profile", () => {
 
     // Assert
     const prompt = generateQueries.mock.calls[0]?.[0].prompt;
-    expect(prompt).toContain("Brands: BRImo, Simpedes");
-    expect(prompt).toContain("Subsidiaries: Bank Raya Indonesia");
+    expect(prompt).toContain("Brands: MerekSatu, MerekDua");
+    expect(prompt).toContain("Subsidiaries: Bank Contoh Tiga");
     expect(prompt).toContain(
-      "Names that also mean something else (a query that uses one needs a disambiguator): BRI",
+      "Names that also mean something else (a query that uses one needs a disambiguator): BCS",
     );
     expect(prompt).toContain(
-      "- POJK 12/2021 (OJK, in force): Sets licensing, minimum core capital and digital bank rules for commercial banks.",
+      "- POKC 12/2021 (OKC, in force): Sets licensing, minimum core capital and digital bank rules for commercial banks.",
     );
     expect(prompt).not.toContain("It replaces an older rule.");
   });
@@ -246,7 +250,7 @@ describe("runQueryAnalysis — with a curated profile", () => {
     const reconSearch = vi.fn(async () => [
       {
         url: "https://example.test/1",
-        title: "Bank Mandiri raises lending target",
+        title: "Bank Contoh Dua raises lending target",
         snippet: "s",
       },
     ]);
@@ -264,11 +268,11 @@ describe("runQueryAnalysis — with a curated profile", () => {
       (call) => call[0],
     );
     expect(reconQueries).toContain("Bank Umum Indonesia latest news");
-    expect(reconQueries).toContain("Bank Mandiri news");
+    expect(reconQueries).toContain("Bank Contoh Dua news");
 
     const prompt = generateQueries.mock.calls[0]?.[0].prompt;
     expect(prompt).toContain("Recent signals");
-    expect(prompt).toContain("Bank Mandiri raises lending target");
+    expect(prompt).toContain("Bank Contoh Dua raises lending target");
   });
 
   it("assigns contiguous ranks in generation order", async () => {
@@ -287,19 +291,19 @@ describe("runQueryAnalysis — with a curated profile", () => {
     const ranks = body.queries.map((query: { rank: number }) => query.rank);
     expect(ranks).toEqual([...ranks].sort((a: number, b: number) => a - b));
     // The bare symbol is demoted behind the full name for the same intent. With a
-    // budget of one query per intent, "Bank Rakyat Indonesia" takes the slot.
-    expect(body.queries[0]?.text).toBe("Bank Rakyat Indonesia");
+    // budget of one query per intent, "Bank Contoh Satu" takes the slot.
+    expect(body.queries[0]?.text).toBe("Bank Contoh Satu");
     expect(body.queries[0]?.rank).toBe(1);
     expect(
       body.queries.map((query: { text: string }) => query.text),
-    ).not.toContain("BBRI");
+    ).not.toContain("ZZAA");
   });
 
   it("carries a proven query into the new set ahead of a fresh one", async () => {
     // Setup
     const { client, create } = makeClient(baseProfile, [
       {
-        text: "kredit mikro Bank Rakyat Indonesia tumbuh",
+        text: "kredit mikro Bank Contoh Satu tumbuh",
         intent: "industryPulse",
         novelArticleCount: 11,
       },
@@ -320,10 +324,8 @@ describe("runQueryAnalysis — with a curated profile", () => {
       (query: { intent: string }) => query.intent === "industryPulse",
     );
 
-    expect(texts).toContain("kredit mikro Bank Rakyat Indonesia tumbuh");
-    expect(industryPulse[0]?.text).toBe(
-      "kredit mikro Bank Rakyat Indonesia tumbuh",
-    );
+    expect(texts).toContain("kredit mikro Bank Contoh Satu tumbuh");
+    expect(industryPulse[0]?.text).toBe("kredit mikro Bank Contoh Satu tumbuh");
   });
 
   it("does not carry a proven query that has expired", async () => {
@@ -375,7 +377,7 @@ describe("runQueryAnalysis — with a curated profile", () => {
 });
 
 describe("runQueryAnalysis — without a curated profile", () => {
-  it("still generates queries, falling back to the IDX classification", async () => {
+  it("still generates queries, falling back to the exchange classification", async () => {
     // Setup
     const { client, create } = makeClient(null);
     const deps: RunQueryAnalysisDeps = {

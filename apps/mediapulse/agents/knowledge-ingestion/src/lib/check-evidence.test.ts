@@ -12,15 +12,15 @@ import type { OrganonIngestionSentArticle } from "@workspace/agent-data-api-cont
 
 import { MAX_EVIDENCE_EXAMPLES, checkEvidence } from "./check-evidence.js";
 
-const ARTICLE_URL = "https://www.kontan.co.id/news/map-boga";
+const ARTICLE_URL = "https://news.example.co.id/news/contoh-dua";
 const SENT_AFTER = new Date("2026-11-16T03:00:00.000Z");
 const SENT_BEFORE = new Date("2026-11-17T03:00:00.000Z");
 const MP = "https://mediapulse.hyperjump.tech/ontology#";
 const ID = "https://mediapulse.hyperjump.tech/id/";
-const MAPI = `${ID}mapi`;
-const MAPB = `${ID}mapb`;
-const STARBUCKS = `${ID}starbucks`;
-const SHOPEE = `${ID}shopee`;
+const ZZAC = `${ID}zzac`;
+const ZZAB = `${ID}zzab`;
+const SAMPLE_CORP = `${ID}sample-corp`;
+const EXAMPLE_HOLDINGS = `${ID}example-holdings`;
 const RELATIONS: MarketRelations = new Map([
   [`${MP}partnersWith`, new Set([`${MP}partnersWith`])],
   [`${MP}parentOf`, new Set([`${MP}parentOf`, `${MP}subsidiaryOf`])],
@@ -31,19 +31,19 @@ const sent = (
   overrides: Partial<OrganonIngestionSentArticle> = {},
 ): OrganonIngestionSentArticle => ({
   canonicalUrl: ARTICLE_URL,
-  tickerSymbols: ["MAPB", "MAPI"],
+  tickerSymbols: ["ZZAB", "ZZAC"],
   organonJobId: "job-1",
   sentAt: "2026-11-16T03:05:00.000Z",
-  title: "Rugi MAP Boga membengkak",
-  description: "MAPB merugi pada sembilan bulan pertama.",
-  content: "MAPB merupakan anak usaha PT Mitra Adiperkasa Tbk (MAPI).",
+  title: "Rugi Contoh Dua membengkak",
+  description: "ZZAB merugi pada sembilan bulan pertama.",
+  content: "ZZAB merupakan anak usaha PT Contoh Satu Tbk (ZZAC).",
   ...overrides,
 });
 
 const point = (overrides: Partial<ArticlePoint> = {}): ArticlePoint => ({
   iri: "https://mediapulse.hyperjump.tech/id/p-1",
-  tickerSymbols: ["MAPB", "MAPI"],
-  quote: "MAPB merupakan anak usaha PT Mitra Adiperkasa Tbk (MAPI)",
+  tickerSymbols: ["ZZAB", "ZZAC"],
+  quote: "ZZAB merupakan anak usaha PT Contoh Satu Tbk (ZZAC)",
   about: [],
   relationObjects: [],
   statesRelation: null,
@@ -168,7 +168,7 @@ describe("checkEvidence", () => {
     expect(emptyReads).toEqual([
       {
         canonicalUrl: ARTICLE_URL,
-        tickerSymbols: ["MAPB", "MAPI"],
+        tickerSymbols: ["ZZAB", "ZZAC"],
         organonJobId: "job-1",
       },
     ]);
@@ -183,10 +183,10 @@ describe("checkEvidence", () => {
       sends: [sent()],
       evidence: evidenceOf({
         points: [
-          point({ quote: "MAPB is a subsidiary of MAPI" }),
+          point({ quote: "ZZAB is a subsidiary of ZZAC" }),
           point({
             iri: "https://mediapulse.hyperjump.tech/id/p-2",
-            quote: "Rugi MAP Boga membengkak",
+            quote: "Rugi Contoh Dua membengkak",
           }),
         ],
       }),
@@ -197,7 +197,7 @@ describe("checkEvidence", () => {
     expect(result.quotesNotInText).toEqual({
       count: 1,
       examples: [
-        { canonicalUrl: ARTICLE_URL, quote: "MAPB is a subsidiary of MAPI" },
+        { canonicalUrl: ARTICLE_URL, quote: "ZZAB is a subsidiary of ZZAC" },
       ],
     });
   });
@@ -205,7 +205,7 @@ describe("checkEvidence", () => {
   it("flags a point filed under fewer tickers than the article was sent for", async () => {
     const { run } = setup({
       sends: [sent()],
-      evidence: evidenceOf({ points: [point({ tickerSymbols: ["MAPB"] })] }),
+      evidence: evidenceOf({ points: [point({ tickerSymbols: ["ZZAB"] })] }),
     });
 
     const result = await run();
@@ -216,7 +216,7 @@ describe("checkEvidence", () => {
         {
           canonicalUrl: ARTICLE_URL,
           point: "https://mediapulse.hyperjump.tech/id/p-1",
-          missingTickerSymbols: ["MAPI"],
+          missingTickerSymbols: ["ZZAC"],
         },
       ],
     });
@@ -226,7 +226,7 @@ describe("checkEvidence", () => {
     const { run } = setup({
       sends: [sent()],
       evidence: evidenceOf({
-        points: [point({ tickerSymbols: ["MAPB", "MAPI", "MAPA"] })],
+        points: [point({ tickerSymbols: ["ZZAB", "ZZAC", "ZZAA"] })],
       }),
     });
 
@@ -238,7 +238,7 @@ describe("checkEvidence", () => {
         {
           canonicalUrl: ARTICLE_URL,
           point: "https://mediapulse.hyperjump.tech/id/p-1",
-          extraTickerSymbols: ["MAPA"],
+          extraTickerSymbols: ["ZZAA"],
         },
       ],
     });
@@ -251,7 +251,7 @@ describe("checkEvidence", () => {
       evidence: evidenceOf({
         points: [
           point({
-            quote: "MAPB merupakan anak usaha PT Mitra Adiperkasa Tbk (MAPI).”",
+            quote: "ZZAB merupakan anak usaha PT Contoh Satu Tbk (ZZAC).”",
           }),
         ],
       }),
@@ -270,7 +270,7 @@ describe("checkEvidence", () => {
         figuresWithoutPoint: [
           {
             iri: "https://mediapulse.hyperjump.tech/id/f-1",
-            label: "MAPB net loss 9M 2026",
+            label: "ZZAB net loss 9M 2026",
           },
           { iri: "https://mediapulse.hyperjump.tech/id/f-2", label: null },
         ],
@@ -284,7 +284,7 @@ describe("checkEvidence", () => {
       examples: [{ canonicalUrl: ARTICLE_URL }],
     });
     expect(result.figuresWithoutPoint.examples).toEqual([
-      { canonicalUrl: ARTICLE_URL, figure: "MAPB net loss 9M 2026" },
+      { canonicalUrl: ARTICLE_URL, figure: "ZZAB net loss 9M 2026" },
       {
         canonicalUrl: ARTICLE_URL,
         figure: "https://mediapulse.hyperjump.tech/id/f-2",
@@ -358,24 +358,28 @@ describe("checkEvidence", () => {
   });
   it("flags a market relation an article added to a listed company with no point stating it", async () => {
     const unsupported = {
-      subject: MAPB,
+      subject: ZZAB,
       predicate: `${MP}partnersWith`,
-      object: SHOPEE,
+      object: EXAMPLE_HOLDINGS,
     };
     const { organon, run } = setup({
       sends: [sent()],
       writtenLinks: [
         unsupported,
-        { subject: MAPI, predicate: `${MP}parentOf`, object: MAPB },
-        { subject: STARBUCKS, predicate: `${MP}partnersWith`, object: SHOPEE },
-        { subject: `${ID}p-1`, predicate: `${MP}forTicker`, object: MAPI },
+        { subject: ZZAC, predicate: `${MP}parentOf`, object: ZZAB },
+        {
+          subject: SAMPLE_CORP,
+          predicate: `${MP}partnersWith`,
+          object: EXAMPLE_HOLDINGS,
+        },
+        { subject: `${ID}p-1`, predicate: `${MP}forTicker`, object: ZZAC },
       ],
-      listedCompanies: new Set([MAPI, MAPB]),
+      listedCompanies: new Set([ZZAC, ZZAB]),
       evidence: evidenceOf({
         points: [
           point({
-            about: [MAPB],
-            relationObjects: [MAPI],
+            about: [ZZAB],
+            relationObjects: [ZZAC],
             statesRelation: `${MP}subsidiaryOf`,
           }),
         ],
@@ -386,21 +390,21 @@ describe("checkEvidence", () => {
 
     expect(organon.marketRelations).toHaveBeenCalledTimes(1);
     expect(organon.listedCompaniesAmong).toHaveBeenCalledWith([
-      MAPB,
-      SHOPEE,
-      MAPI,
-      MAPB,
-      STARBUCKS,
-      SHOPEE,
+      ZZAB,
+      EXAMPLE_HOLDINGS,
+      ZZAC,
+      ZZAB,
+      SAMPLE_CORP,
+      EXAMPLE_HOLDINGS,
     ]);
     expect(result.listedCompanyValuesWithoutPoint).toEqual({
       count: 1,
       examples: [
         {
           canonicalUrl: ARTICLE_URL,
-          company: MAPB,
+          company: ZZAB,
           relation: `${MP}partnersWith`,
-          value: SHOPEE,
+          value: EXAMPLE_HOLDINGS,
         },
       ],
     });
@@ -413,7 +417,7 @@ describe("checkEvidence", () => {
         figuresInCurrency: [
           {
             iri: "https://mediapulse.hyperjump.tech/id/f-1",
-            label: "ADES Holding revenue 1H 2026 SAR 2.5 billion",
+            label: "Example Drilling revenue 1H 2026 SAR 2.5 billion",
             currency: "SAR",
           },
           {
@@ -432,7 +436,7 @@ describe("checkEvidence", () => {
       examples: [
         {
           canonicalUrl: ARTICLE_URL,
-          figure: "ADES Holding revenue 1H 2026 SAR 2.5 billion",
+          figure: "Example Drilling revenue 1H 2026 SAR 2.5 billion",
           currency: "SAR",
         },
         {

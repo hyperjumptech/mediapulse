@@ -7,8 +7,8 @@ const ticker = (
   overrides: Partial<AnalysisTickerContext> = {},
 ): AnalysisTickerContext =>
   ({
-    symbol: "CCSI",
-    name: "PT Communication Cable Systems Indonesia Tbk",
+    symbol: "ZZAA",
+    name: "PT Contoh Satu Indonesia Tbk",
     aliases: [],
     ...overrides,
   }) as AnalysisTickerContext;
@@ -16,54 +16,54 @@ const ticker = (
 describe("namesForeignSymbolHomonym", () => {
   it("flags a symbol qualified by a foreign exchange", () => {
     const text =
-      "CCSI officer exercises PSUs, withholds shares for tax. Consensus Cloud (NASDAQ: CCSI) officer vests performance units.";
+      "ZZAA officer exercises PSUs, withholds shares for tax. Sample Cloud (NASDAQ: ZZAA) officer vests performance units.";
 
     expect(namesForeignSymbolHomonym(text, ticker())).toBe(true);
   });
 
   it("flags a symbol qualified by a foreign exchange with no space", () => {
     const text =
-      "Consensus Cloud Solutions (NASDAQ:CCSI) Given New $45.00 Price Target at BTIG Research";
+      "Sample Cloud Solutions (NASDAQ:ZZAA) Given New $45.00 Price Target at Example Research";
 
     expect(namesForeignSymbolHomonym(text, ticker())).toBe(true);
   });
 
   it("flags a symbol bound to a name carrying a foreign corporate designator", () => {
     const text =
-      "CCSI Q1 2026 Earnings: EPS Beats Estimates by 7.4%. Consensus Cloud Solutions Inc. (CCSI) reported first-quarter 2026 earnings per share of $1.52.";
+      "ZZAA Q1 2026 Earnings: EPS Beats Estimates by 7.4%. Sample Cloud Solutions Inc. (ZZAA) reported first-quarter 2026 earnings per share of $1.52.";
 
     expect(namesForeignSymbolHomonym(text, ticker())).toBe(true);
   });
 
   it("does not flag the issuer's own Indonesian name binding", () => {
     const text =
-      "PT Communication Cable Systems Indonesia Tbk (CCSI) mencatat kenaikan penjualan kabel serat optik pada semester I 2026.";
+      "PT Contoh Satu Indonesia Tbk (ZZAA) mencatat kenaikan penjualan kabel serat optik pada semester I 2026.";
 
     expect(namesForeignSymbolHomonym(text, ticker())).toBe(false);
   });
 
   it("does not flag a bare symbol mention with no company binding", () => {
     const text =
-      "Produsen alat kelistrikan lokal termasuk CCSI menghadapi tekanan impor dari kawasan ekonomi khusus.";
+      "Produsen alat kelistrikan lokal termasuk ZZAA menghadapi tekanan impor dari kawasan ekonomi khusus.";
 
     expect(namesForeignSymbolHomonym(text, ticker())).toBe(false);
   });
 
   it("does not flag the issuer's own exchange", () => {
-    const text = "Saham IDX: CCSI ditutup menguat pada perdagangan hari ini.";
+    const text = "Saham IDX: ZZAA ditutup menguat pada perdagangan hari ini.";
 
     expect(namesForeignSymbolHomonym(text, ticker())).toBe(false);
   });
 
   it("does not flag a foreign exchange qualifying some other symbol", () => {
     const text =
-      "Nvidia (NASDAQ: NVDA) memasok GPU untuk pusat data baru, sementara CCSI memasok kabelnya.";
+      "Example Chips (NASDAQ: ZZAB) memasok GPU untuk pusat data baru, sementara ZZAA memasok kabelnya.";
 
     expect(namesForeignSymbolHomonym(text, ticker())).toBe(false);
   });
 
   it("does not flag when the ticker context is absent", () => {
-    const text = "Consensus Cloud Solutions Inc. (CCSI) reported earnings.";
+    const text = "Sample Cloud Solutions Inc. (ZZAA) reported earnings.";
 
     expect(namesForeignSymbolHomonym(text, null)).toBe(false);
   });
@@ -72,7 +72,7 @@ describe("namesForeignSymbolHomonym", () => {
     expect(namesForeignSymbolHomonym("   ", ticker())).toBe(false);
   });
 
-  it("ignores a symbol too short or too long to be an IDX listing", () => {
+  it("ignores a symbol too short or too long to be a home-exchange listing", () => {
     const text = "Something Inc. (VERYLONGSYM) reported earnings.";
 
     expect(
@@ -81,9 +81,9 @@ describe("namesForeignSymbolHomonym", () => {
   });
 
   it("flags a Group designator binding for a four-letter issuer symbol", () => {
-    const text = "Antam Holdings Group (ASX: ANTM) lifted its dividend.";
+    const text = "Example Holdings Group (XYZ: ZZAC) lifted its dividend.";
 
-    expect(namesForeignSymbolHomonym(text, ticker({ symbol: "ANTM" }))).toBe(
+    expect(namesForeignSymbolHomonym(text, ticker({ symbol: "ZZAC" }))).toBe(
       true,
     );
   });

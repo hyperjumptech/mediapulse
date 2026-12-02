@@ -7,15 +7,15 @@ import { gatherReconSignals } from "./gather-signals";
 
 const baseInput = {
   ticker: {
-    symbol: "FORE",
-    name: "PT Fore Kopi Indonesia Tbk",
-    aliases: ["Fore Coffee"],
+    symbol: "ZZAA",
+    name: "PT MerekSatu Kopi Indonesia Tbk",
+    aliases: ["MerekSatu Coffee"],
   },
   classification: { sector: "Barang Konsumen Primer", industry: "Minuman" },
   homeMarket: "Indonesia",
   competitors: [
-    { name: "Kopi Kenangan", aliases: [], searchKeywords: [] },
-    { name: "Tomoro Coffee", aliases: [], searchKeywords: [] },
+    { name: "Kopi MerekDua", aliases: [], searchKeywords: [] },
+    { name: "MerekTiga Coffee", aliases: [], searchKeywords: [] },
   ],
   providers: [{ provider: "serper" as const, apiKey: "k" }],
   locale: { gl: "id", hl: "id" },
@@ -52,17 +52,17 @@ describe("gatherReconSignals", () => {
     });
 
     // Assert
-    expect(search.mock.calls.some((call) => call[0].includes("Fore"))).toBe(
-      false,
-    );
+    expect(
+      search.mock.calls.some((call) => call[0].includes("MerekSatu")),
+    ).toBe(false);
     expect(search.mock.calls.some((call) => call[0].includes("Minuman"))).toBe(
       true,
     );
     expect(
-      search.mock.calls.some((call) => call[0].includes("Kopi Kenangan")),
+      search.mock.calls.some((call) => call[0].includes("Kopi MerekDua")),
     ).toBe(true);
     expect(
-      search.mock.calls.some((call) => call[0].includes("Tomoro Coffee")),
+      search.mock.calls.some((call) => call[0].includes("MerekTiga Coffee")),
     ).toBe(true);
     expect(signals.filter((signal) => signal === "Shared headline")).toEqual([
       "Shared headline",
@@ -105,7 +105,7 @@ describe("gatherReconSignals", () => {
     // Assert
     expect(signals).toEqual([]);
     expect(warn).toHaveBeenCalledWith(
-      expect.objectContaining({ tickerSymbol: "FORE" }),
+      expect.objectContaining({ tickerSymbol: "ZZAA" }),
       expect.stringContaining("recon failed"),
     );
   });
