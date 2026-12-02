@@ -21,10 +21,10 @@ import { prisma, Prisma } from "@mediapulse/database";
 
 import { publishersRoutes } from "./routes";
 
-const batamPosRow = {
+const publisherRow = {
   id: "publisher-1",
-  domain: "batampos.co.id",
-  displayName: "Metropolis",
+  domain: "example.co.id",
+  displayName: "Rubrik Kota",
   nameSource: "site_metadata" as const,
   lastSeenAt: new Date("2026-10-03T17:53:42.000Z"),
   createdAt: new Date("2026-09-09T00:00:00.000Z"),
@@ -52,7 +52,7 @@ describe("publishersRoutes", () => {
   });
 
   it("lists publishers with a readable name source", async () => {
-    vi.mocked(prisma.publisher.findMany).mockResolvedValue([batamPosRow]);
+    vi.mocked(prisma.publisher.findMany).mockResolvedValue([publisherRow]);
     vi.mocked(prisma.publisher.count).mockResolvedValue(1);
 
     const response = await publishersRoutes.request("http://localhost/");
@@ -64,7 +64,7 @@ describe("publishersRoutes", () => {
     expect(response.status).toBe(200);
     expect(body.total).toBe(1);
     expect(body.items[0]).toMatchObject({
-      domain: "batampos.co.id",
+      domain: "example.co.id",
       nameSourceLabel: "Site metadata",
     });
   });
@@ -96,26 +96,26 @@ describe("publishersRoutes", () => {
 
   it("saves an edited name at manual rank so no agent overwrites it", async () => {
     vi.mocked(prisma.publisher.update).mockResolvedValue({
-      ...batamPosRow,
-      displayName: "Batam Pos",
+      ...publisherRow,
+      displayName: "Berita Contoh",
       nameSource: "manual",
     });
 
     const response = await patchDisplayName("publisher-1", {
-      displayName: "  Batam   Pos ",
+      displayName: "  Berita   Contoh ",
     });
 
     expect(response.status).toBe(200);
     expect(prisma.publisher.update).toHaveBeenCalledWith({
       where: { id: "publisher-1" },
-      data: { displayName: "Batam Pos", nameSource: "manual" },
+      data: { displayName: "Berita Contoh", nameSource: "manual" },
     });
   });
 
   it("rejects a blank name and any field other than the name", async () => {
     const blank = await patchDisplayName("publisher-1", { displayName: " " });
     const extraField = await patchDisplayName("publisher-1", {
-      displayName: "Batam Pos",
+      displayName: "Berita Contoh",
       nameSource: "llm",
     });
 
@@ -133,7 +133,7 @@ describe("publishersRoutes", () => {
     );
 
     const response = await patchDisplayName("missing", {
-      displayName: "Batam Pos",
+      displayName: "Berita Contoh",
     });
 
     expect(response.status).toBe(404);

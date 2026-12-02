@@ -36,30 +36,30 @@ describe("lookupStalePublisherAuthorityDomains", () => {
 
     // Act
     const stale = await lookupStalePublisherAuthorityDomains(
-      ["detik.com"],
+      ["example.com"],
       30,
       { findMany, upsert: vi.fn() },
       NOW,
     );
 
     // Assert
-    expect(stale).toEqual(["detik.com"]);
+    expect(stale).toEqual(["example.com"]);
   });
 
   it("excludes a domain refreshed inside the ttl", async () => {
     // Setup
-    const findMany = vi.fn().mockResolvedValue([{ domain: "detik.com" }]);
+    const findMany = vi.fn().mockResolvedValue([{ domain: "example.com" }]);
 
     // Act
     const stale = await lookupStalePublisherAuthorityDomains(
-      ["detik.com", "kontan.co.id"],
+      ["example.com", "example.co.id"],
       30,
       { findMany, upsert: vi.fn() },
       NOW,
     );
 
     // Assert
-    expect(stale).toEqual(["kontan.co.id"]);
+    expect(stale).toEqual(["example.co.id"]);
   });
 
   it("scopes the freshness window to the requested ttl", async () => {
@@ -68,7 +68,7 @@ describe("lookupStalePublisherAuthorityDomains", () => {
 
     // Act
     await lookupStalePublisherAuthorityDomains(
-      ["detik.com"],
+      ["example.com"],
       30,
       { findMany, upsert: vi.fn() },
       NOW,
@@ -86,14 +86,14 @@ describe("lookupStalePublisherAuthorityDomains", () => {
 
     // Act
     const stale = await lookupStalePublisherAuthorityDomains(
-      ["detik.com", "detik.com"],
+      ["example.com", "example.com"],
       30,
       { findMany, upsert: vi.fn() },
       NOW,
     );
 
     // Assert
-    expect(stale).toEqual(["detik.com"]);
+    expect(stale).toEqual(["example.com"]);
   });
 });
 
@@ -110,7 +110,7 @@ describe("recordPublisherAuthority", () => {
     const recorded = await recordPublisherAuthority(
       [
         {
-          domain: "detik.com",
+          domain: "example.com",
           openPageRank: 8.03,
           globalRank: 10915,
           referringDomains: 3738,
@@ -122,7 +122,7 @@ describe("recordPublisherAuthority", () => {
 
     // Assert
     expect(recorded).toBe(1);
-    expect(upsert.mock.calls[0]?.[0].where).toEqual({ domain: "detik.com" });
+    expect(upsert.mock.calls[0]?.[0].where).toEqual({ domain: "example.com" });
     expect(upsert.mock.calls[0]?.[0].update.openPageRank).toBe(8.03);
     expect(upsert.mock.calls[0]?.[0].update.refreshedAt).toEqual(NOW);
   });
@@ -158,7 +158,7 @@ describe("recordPublisherAuthority", () => {
     await recordPublisherAuthority(
       [
         {
-          domain: "detik.com",
+          domain: "example.com",
           openPageRank: 8.03,
           globalRank: 1,
           referringDomains: 1,

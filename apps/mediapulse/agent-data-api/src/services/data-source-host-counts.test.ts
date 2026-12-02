@@ -22,8 +22,8 @@ describe("getDataSourceHostCountsForTicker", () => {
   it("returns hostname counts for stored data sources", async () => {
     // Setup
     vi.mocked(prisma.dataSource.findMany).mockResolvedValueOnce([
-      { url: "https://www.reuters.com/a" },
-      { url: "https://www.reuters.com/b" },
+      { url: "https://www.media.example.com/a" },
+      { url: "https://www.media.example.com/b" },
       { url: "https://example.com/c" },
     ] as never);
 
@@ -32,7 +32,7 @@ describe("getDataSourceHostCountsForTicker", () => {
 
     // Assert
     expect(hostCounts).toEqual({
-      "www.reuters.com": 2,
+      "www.media.example.com": 2,
       "example.com": 1,
     });
   });

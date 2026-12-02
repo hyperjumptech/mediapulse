@@ -677,7 +677,7 @@ describe("fetchSourceBodies", () => {
     expect(result.counters.retried).toBe(0);
   });
 
-  it("fetches a TIMES Indonesia article through its AMP page and records failures against the original URL", async () => {
+  it("fetches an article on an AMP-rewrite host through its AMP page and records failures against the original URL", async () => {
     // Arrange
     const original =
       "https://timesindonesia.co.id/ekonomi/512345/okc-dorong-sektor-jasa-keuangan";

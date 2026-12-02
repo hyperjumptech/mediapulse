@@ -4,7 +4,7 @@ import { sanitizeSourceContentMarkdownUrls } from "./sanitize-source-content-mar
 
 describe("sanitizeSourceContentMarkdownUrls", () => {
   it("preserves absolute https links on public hosts", () => {
-    const input = "Read [Reuters](https://www.reuters.com/world/).";
+    const input = "Read [Berita Contoh](https://news.example.com/world/).";
     expect(sanitizeSourceContentMarkdownUrls(input)).toBe(input);
   });
 

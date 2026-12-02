@@ -115,7 +115,7 @@ describe("Day1WelcomeEmail", () => {
     expect(html).toContain(">Contoso Mobile</span>");
     expect(html).toContain(">Northwind Net</span>");
     expect(html).toContain(">Regulators</p>");
-    expect(html).toContain(">Financial Services Authority (OJK)</span>");
+    expect(html).toContain(">Otoritas Contoh (OKC)</span>");
   });
 
   it("lists the stories in order without singling one out", async () => {
@@ -209,7 +209,7 @@ describe("Day1WelcomeEmail", () => {
       businessOperation: "Sells mobile plans.",
       classification: ["", "  "],
       competitors: [" "],
-      regulators: [" OJK "],
+      regulators: [" OKC "],
     });
     const onlyOverviewAndCompetitors = await renderWelcome({
       ...MINIMAL_PROPS,
@@ -223,7 +223,7 @@ describe("Day1WelcomeEmail", () => {
 
     expect(onlyBusinessAndRegulators.html).toContain(">The company</h2>");
     expect(onlyBusinessAndRegulators.html).toContain("Sells mobile plans.");
-    expect(onlyBusinessAndRegulators.html).toContain(">OJK</span>");
+    expect(onlyBusinessAndRegulators.html).toContain(">OKC</span>");
     expect(onlyBusinessAndRegulators.html).not.toContain(">Competitors</p>");
     expect(onlyBusinessAndRegulators.html).not.toContain(" · ");
     expect(onlyOverviewAndCompetitors.html).toContain("Telecom operator.");

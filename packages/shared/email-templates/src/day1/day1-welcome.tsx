@@ -362,10 +362,7 @@ Day1WelcomeEmail.PreviewProps = {
     "Integrated Telecom",
   ],
   competitors: ["Contoso Mobile", "Fabrikam Cellular", "Northwind Net"],
-  regulators: [
-    "Ministry of Communication and Digital Affairs",
-    "Financial Services Authority (OJK)",
-  ],
+  regulators: ["Kementerian Contoh", "Otoritas Contoh (OKC)"],
   recentStories: [
     {
       title: "Acme extends home-fiber lead",

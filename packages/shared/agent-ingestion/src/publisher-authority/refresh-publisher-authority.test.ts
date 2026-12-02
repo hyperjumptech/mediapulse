@@ -47,7 +47,7 @@ describe("refreshPublisherAuthority", () => {
 
     // Act
     const result = await refreshPublisherAuthority({
-      domains: ["detik.com"],
+      domains: ["example.com"],
       apiKey: "   ",
       ttlDays: 30,
       lookupStale,
@@ -62,16 +62,18 @@ describe("refreshPublisherAuthority", () => {
 
   it("asks only for domains the cache reports stale", async () => {
     // Setup
-    const lookupStale = vi.fn().mockResolvedValue({ domains: ["detik.com"] });
+    const lookupStale = vi.fn().mockResolvedValue({ domains: ["example.com"] });
     const recordAuthority = vi.fn().mockResolvedValue({
       message: "ok",
       recordedCount: 1,
     });
-    const fetchImpl = vi.fn().mockResolvedValue(scoredResponse(["detik.com"]));
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(scoredResponse(["example.com"]));
 
     // Act
     const result = await refreshPublisherAuthority({
-      domains: ["detik.com", "kontan.co.id", "detik.com"],
+      domains: ["example.com", "example.co.id", "example.com"],
       apiKey: "key",
       ttlDays: 30,
       lookupStale,
@@ -81,11 +83,11 @@ describe("refreshPublisherAuthority", () => {
 
     // Assert
     expect(lookupStale).toHaveBeenCalledWith({
-      domains: ["detik.com", "kontan.co.id"],
+      domains: ["example.com", "example.co.id"],
       ttlDays: 30,
     });
     expect(JSON.parse(fetchImpl.mock.calls[0]?.[1].body).domains).toEqual([
-      "detik.com",
+      "example.com",
     ]);
     expect(result.scored).toBe(1);
   });
@@ -132,7 +134,7 @@ describe("refreshPublisherAuthority", () => {
 
     // Act
     const result = await refreshPublisherAuthority({
-      domains: ["detik.com"],
+      domains: ["example.com"],
       apiKey: "key",
       ttlDays: 30,
       lookupStale,
@@ -148,13 +150,13 @@ describe("refreshPublisherAuthority", () => {
 
   it("swallows a provider failure instead of throwing at the caller", async () => {
     // Setup
-    const lookupStale = vi.fn().mockResolvedValue({ domains: ["detik.com"] });
+    const lookupStale = vi.fn().mockResolvedValue({ domains: ["example.com"] });
     const recordAuthority = vi.fn();
     const fetchImpl = vi.fn().mockRejectedValue(new Error("network"));
 
     // Act
     const result = await refreshPublisherAuthority({
-      domains: ["detik.com"],
+      domains: ["example.com"],
       apiKey: "key",
       ttlDays: 30,
       lookupStale,

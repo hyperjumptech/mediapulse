@@ -5,7 +5,7 @@ import { mapRowToListItem } from "./list-mapper";
 
 const buildRow = (overrides: Partial<CuratedSource>): CuratedSource => ({
   id: "source-1",
-  name: "Kontan",
+  name: "Berita Contoh",
   listingUrl: "https://example.com/rss",
   linkType: "listing",
   enabled: true,

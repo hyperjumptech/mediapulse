@@ -12,19 +12,19 @@ describe("buildPublisherListWhere", () => {
   });
 
   it("searches the name and the domain case-insensitively", () => {
-    const where = buildPublisherListWhere({ q: " batam " });
+    const where = buildPublisherListWhere({ q: " sampel " });
 
     expect(where).toEqual({
       OR: [
-        { displayName: { contains: "batam", mode: "insensitive" } },
-        { domain: { contains: "batam", mode: "insensitive" } },
+        { displayName: { contains: "sampel", mode: "insensitive" } },
+        { domain: { contains: "sampel", mode: "insensitive" } },
       ],
     });
   });
 
   it("combines search with the name source filter", () => {
     const where = buildPublisherListWhere({
-      q: "kontan",
+      q: "contoh",
       nameSource: "site_metadata",
     });
 
@@ -32,8 +32,8 @@ describe("buildPublisherListWhere", () => {
       AND: [
         {
           OR: [
-            { displayName: { contains: "kontan", mode: "insensitive" } },
-            { domain: { contains: "kontan", mode: "insensitive" } },
+            { displayName: { contains: "contoh", mode: "insensitive" } },
+            { domain: { contains: "contoh", mode: "insensitive" } },
           ],
         },
         { nameSource: "site_metadata" },

@@ -12,7 +12,7 @@ const article = (
   overrides: Record<string, unknown> = {},
 ): Record<string, unknown> => ({
   title: `Story ${slug}`,
-  source: "Kontan",
+  source: "Berita Contoh",
   url: `https://example.com/${slug}`,
   points: [`${slug} point one`, `${slug} point two`, `${slug} point three`],
   ...overrides,
@@ -43,20 +43,20 @@ describe("selectWelcomeStories", () => {
       {
         title: "Story a",
         url: "https://example.com/a",
-        source: "Kontan",
+        source: "Berita Contoh",
         points: ["a point one", "a point two"],
       },
       {
         title: "Story b",
         url: "https://example.com/b",
-        source: "Kontan",
+        source: "Berita Contoh",
         publishedAt: "2026-10-13T02:00:00.000Z",
         points: ["b point one", "b point two"],
       },
       {
         title: "Story c",
         url: "https://example.com/c",
-        source: "Kontan",
+        source: "Berita Contoh",
         points: ["c point one", "c point two"],
       },
     ]);
