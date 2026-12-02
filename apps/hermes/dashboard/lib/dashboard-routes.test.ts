@@ -444,16 +444,16 @@ describe("buildDashboardBreadcrumbs", () => {
     });
 
     it("looks up entity labels by the decoded segment and keeps the encoded href", () => {
-      const entityLabels = new Map([["BBCA JK", "Bank Central Asia"]]);
+      const entityLabels = new Map([["item a", "Example Org"]]);
 
       const breadcrumbs = build(
-        "/dashboard/mediapulse/articles/BBCA%20JK/edit",
+        "/dashboard/mediapulse/articles/item%20a/edit",
         entityLabels,
       );
 
       expect(breadcrumbs[2]).toEqual({
-        label: "Bank Central Asia",
-        href: "/dashboard/mediapulse/articles/BBCA%20JK",
+        label: "Example Org",
+        href: "/dashboard/mediapulse/articles/item%20a",
       });
     });
 

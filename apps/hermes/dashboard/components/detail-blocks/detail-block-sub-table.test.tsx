@@ -43,7 +43,7 @@ describe("DetailBlockSubTableView", () => {
         }}
         data={{
           entities: [
-            { name: "Bank Indonesia", lastSeenAt: "2025-12-31T23:30:00.000Z" },
+            { name: "Example Org", lastSeenAt: "2025-12-31T23:30:00.000Z" },
           ],
         }}
       />,
@@ -603,7 +603,7 @@ describe("DetailBlockSubTableView", () => {
           rows: [
             {
               label: "The board approved a record payout.",
-              title: "Telkom declares dividend",
+              title: "Sample Org declares dividend",
               url: "https://example.com/d",
               isSection: false,
             },
@@ -616,7 +616,7 @@ describe("DetailBlockSubTableView", () => {
       table().getByText("The board approved a record payout."),
     ).toBeInTheDocument();
     expect(
-      table().getByRole("link", { name: "Telkom declares dividend" }),
+      table().getByRole("link", { name: "Sample Org declares dividend" }),
     ).toHaveAttribute("href", "https://example.com/d");
   });
 
@@ -916,8 +916,8 @@ describe("DetailBlockSubTableView", () => {
               title: "Alpha",
               reason: "https://example.com/a/very/long/path/that/never/breaks",
               kind: "Regulator",
-              names: "BPOM",
-              namesDetail: "Badan Pengawas Obat dan Makanan",
+              names: "EOO",
+              namesDetail: "Example Oversight Office",
             },
           ],
         }}
@@ -950,7 +950,7 @@ describe("DetailBlockSubTableView", () => {
             { field: "code", label: "Code", type: "text", noWrap: true },
           ],
         }}
-        data={{ rows: [{ entity: "BPOM", articles: 16, code: "X-1" }] }}
+        data={{ rows: [{ entity: "EOO", articles: 16, code: "X-1" }] }}
       />,
     );
 

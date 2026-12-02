@@ -199,7 +199,7 @@ const { domains } = await dataApiClient.publisherAuthorityStale.create({
 
 await dataApiClient.publisherAuthority.create([
   {
-    domain: "detik.com",
+    domain: "news.example.co.id",
     openPageRank: 8.03,
     globalRank: 10915,
     referringDomains: 3738,
@@ -439,7 +439,7 @@ Implemented in `apps/mediapulse/agent-data-api/src/routes/ticker-relevance-terms
 
 - **GET** — No query parameters. Returns **`{ tickers }`**, one entry per **active** ticker as **`{ id, symbol, terms, issuerTerms, competitorTerms, industryTerms, ambiguousTerms }`**. A ticker counts as active when it has an active `SearchQuerySet` (`search_query_set.is_active = true`); the `ticker` table has no `isActive` column.
 - **`terms`** is the deduplicated, trimmed, non-empty union of the ticker's `symbol` and `name` and, when the ticker has a profile, the profile's aliases, each competitor's name and aliases of at least three characters, and the Indonesian sector, sub-sector, industry and sub-industry labels with the business terms split out of them. Deduplication is case-insensitive and keeps the first-seen casing. A ticker without a profile gets only its symbol and name. No peers are guessed.
-- **`issuerTerms`** is the part of `terms` that names the issuer itself: its symbol, name and profile aliases. **`competitorTerms`** names its competitors. **`industryTerms`** holds the taxonomy terms without the sector-wide nouns (such as "keuangan", "data" or "infrastruktur") that `terms` keeps for search collection. Function words such as "dalam" or "tetap" are never indexed. Page-collection admits a curated article on issuer, competitor and industry terms only and stores it without an owning ticker, and analysis pairs it with every ticker those same terms match. Terms written like a symbol (capitals and digits, six characters or fewer) match only in capitals, so `AMAN` does not match the word "aman", and a name that differs from the symbol only by case, such as `GoTo`, is kept as its own term. **`ambiguousTerms`** lists the issuer and competitor terms the knowledge graph marks as also meaning something else, such as "Mitra" or "Mandiri". Curated routing leaves them out, so they count only when another term of the same ticker also matches. Search collection still uses them, because the ticker's own query gives the context.
+- **`issuerTerms`** is the part of `terms` that names the issuer itself: its symbol, name and profile aliases. **`competitorTerms`** names its competitors. **`industryTerms`** holds the taxonomy terms without the sector-wide nouns (such as "keuangan", "data" or "infrastruktur") that `terms` keeps for search collection. Function words such as "dalam" or "tetap" are never indexed. Page-collection admits a curated article on issuer, competitor and industry terms only and stores it without an owning ticker, and analysis pairs it with every ticker those same terms match. Terms written like a symbol (capitals and digits, six characters or fewer) match only in capitals, so `ZZAA` does not match the word "zzaa", and a name that differs from the symbol only by case, such as `Zzab` for `ZZAB`, is kept as its own term. **`ambiguousTerms`** lists the issuer and competitor terms the knowledge graph marks as also meaning something else, such as "Mitra" or "Sejahtera". Curated routing leaves them out, so they count only when another term of the same ticker also matches. Search collection still uses them, because the ticker's own query gives the context.
 - `GET /api/v1/query-analysis` also returns **`provenQueries`**: distinct query texts for that ticker that produced novel articles in the last 30 days, ranked by novel count and capped at 12. Query sets are regenerated every run, so without this a phrasing that worked is discarded and has to be reinvented; the agent seeds its candidate pool with these so `finalizeQueries` can keep them. Proven queries that have since become perishable (dated, one-off event, embedded figure) are dropped rather than carried forward.
 
 From agents, use the SDK namespace **`tickerRelevanceTerms`**.
@@ -472,7 +472,7 @@ await dataApiClient.tickerDiscoveryRecord.create({
     { name: "Rival Co", aliases: ["Rival"], searchKeywords: ["rival co"] },
   ],
   regulators: [
-    { name: "OJK", aliases: [], searchKeywords: ["otoritas jasa keuangan"] },
+    { name: "OKC", aliases: [], searchKeywords: ["otoritas keuangan contoh"] },
   ],
   model: "gpt-test",
   ttlSeconds: 86_400,
@@ -499,7 +499,7 @@ The source loads every listed company in one pass, using the two queries on Orga
 Organon values have no order, so the source orders them itself:
 
 - Competitors: primary competitors first, then the ones the most issuers list, listed companies before unlisted ones, then by name.
-- Regulators: the most specific first (the fewest issuers covered), so a sector regulator comes before OJK and IDX.
+- Regulators: the most specific first (the fewest issuers covered), so a sector regulator comes before OKC and Bursa Contoh.
 
 Aliases follow the developer page: the ticker, the label, the legal name, other names, then the names of the brands and subsidiaries the company operates.
 

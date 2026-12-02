@@ -1,15 +1,15 @@
 ---
 name: knowledge-graph-duplicates
-description: Find and fix duplicate instances in the MediaPulse knowledge graph in Organon, such as OJK and Otoritas Jasa Keuangan, one ministry stored as a Regulator and as a Government body, or one deal read twice under two labels. Use when the nightly report shows a duplicate party, when the user asks to audit or clean up duplicates, or after a Concepts change to label forms.
+description: Find and fix duplicate instances in the MediaPulse knowledge graph in Organon, such as OKC and Otoritas Keuangan Contoh, one ministry stored as a Regulator and as a Government body, or one deal read twice under two labels. Use when the nightly report shows a duplicate party, when the user asks to audit or clean up duplicates, or after a Concepts change to label forms.
 ---
 
 # Knowledge graph duplicates
 
 Ingestion matches a new item to an existing one by a key such as a ticker, its label or an alternative title, ignoring case, spaces and punctuation, and only within the same class or a narrower one. So duplicates keep appearing:
 
-- **Another form of the name.** A name the existing record doesn't carry as its label or an alternative title finds nothing. Legal names are never compared, so "Kementerian Ketenagakerjaan" made a second Kemnaker, and "PT Bank Mandiri (Persero) Tbk." a second Bank Mandiri, although both are those records' legal names.
-- **A sibling class.** A Regulator "Kemenperin" doesn't match a Government body "Kemenperin". Since knowledge-ingestion 2.1.0 every state body is read as a Regulator, so new pairs of this kind should stop. The Government body records from before then stay, linked to their Regulator as the same.
-- **A new label form.** A Concepts change or a second article gives the same deal or event a different label, such as "Era Media Sejahtera rights issue, 2026" and "Era Media Sejahtera rights issue PMHMETD I, 2026".
+- **Another form of the name.** A name the existing record doesn't carry as its label or an alternative title finds nothing. Legal names are never compared, so "Kementerian Contoh Kerja" made a second Kemcon, and "PT Contoh Satu (Persero) Tbk." a second Contoh Satu, although both are those records' legal names.
+- **A sibling class.** A Regulator "Badan Contoh" doesn't match a Government body "Badan Contoh". Since knowledge-ingestion 2.1.0 every state body is read as a Regulator, so new pairs of this kind should stop. The Government body records from before then stay, linked to their Regulator as the same.
+- **A new label form.** A Concepts change or a second article gives the same deal or event a different label, such as "Contoh Dua rights issue, 2026" and "Contoh Dua rights issue PMHMETD I, 2026".
 
 This skill finds them across the whole graph and links them. The `knowledge-graph-maintenance` skill covers the nightly report and single articles. The safety rules there apply here too.
 
@@ -35,7 +35,7 @@ The rules:
 | Rule                         | Finds                                                                                                                                                                              |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Same name                    | A shared label, alternative title or legal name once `PT`, `Tbk`, `Persero` and similar words are dropped. A short acronym that both hold only as an alternative title is skipped. |
-| Acronym                      | A public body's initials matching another public body's label, such as OJK, or a company whose own alternative titles hold the acronym.                                            |
+| Acronym                      | A public body's initials matching another public body's label, such as OKC, or a company whose own alternative titles hold the acronym.                                            |
 | Same regulation              | The same kind and number however it's written, so "UU No. 4 Tahun 2023" matches "Undang-Undang Nomor 4 Tahun 2023".                                                                |
 | Name inside name             | Two people where the shorter name has at least two words, all inside the longer one.                                                                                               |
 | Same person and organization | Two memberships of one person at one organization, counting organizations already linked as the same.                                                                              |
@@ -48,22 +48,22 @@ Look at the values when the label doesn't settle it: `get_instance` with stated 
 
 **The same thing:**
 
-- One body under its acronym and its full name: OJK and Otoritas Jasa Keuangan, BI and Bank Indonesia, IDX and Bursa Efek Indonesia.
-- One ministry stored as a Regulator and as a Government body: Kemenpar and Kementerian Pariwisata, the two BKPM, the Komdigi entries.
-- A renamed company: Indofood Fritolay Makmur and Indofood Fortuna Makmur, Aneka Gas and Samator Indo Gas.
-- A company record for a listed company, made by an article or a competitor list: Indosat Ooredoo and Indosat, IBS and Inti Bangun Sejahtera.
-- A brand under a short and a long name: EMC and EMC Healthcare, NICE and Nusantara International Convention Exhibition.
-- A person with and without a middle name: Raffi Ahmad and Raffi Farid Ahmad.
-- A short and a long form of one provincial government: Pemprov DKI Jakarta and Pemerintah Provinsi DKI Jakarta.
+- One body under its acronym and its full name: OKC and Otoritas Keuangan Contoh, BSC and Bank Sentral Contoh, BC and Bursa Contoh.
+- One ministry stored as a Regulator and as a Government body: Kemsam and Kementerian Sampel, the two Badan Sampel, the Komsampel entries.
+- A renamed company: Contoh Tiga Sampel Makmur and Contoh Tiga Fortuna Makmur, Contoh Empat Gas and Sampel Indo Gas.
+- A company record for a listed company, made by an article or a competitor list: Contoh Lima Digital and Contoh Lima, KCS and Karya Contoh Sejahtera.
+- A brand under a short and a long name: MerekSatu and MerekSatu Healthcare, SICE and Sampel International Convention Exhibition.
+- A person with and without a middle name: Andi Contoh and Andi Sampel Contoh.
+- A short and a long form of one provincial government: Pemprov Contoh and Pemerintah Provinsi Contoh.
 - One deal or event under two label forms, such as the same general meeting read as "EGM approves name change" and "RUPSLB approves all nine agenda items".
 
 **Not the same thing:**
 
-- A parent and its subsidiary: Falmaco owns Falmaco Nonwoven Industri, Oona Indonesia owns Asuransi Bina Dana Arta, Sea Group and Shopee, Pertamina and Pertamina Patra Niaga.
-- A business group and a company in it, or the company record a competitor list uses for the group, such as Wings Group and Kompas Gramedia as Companies.
-- A foreign branch: Arsy Buana Travelindo LLC.
-- Two products of one company: RCTI and RCTI+.
-- One-word person names such as Santoso or Solihin, unless their memberships show they're one person.
+- A parent and its subsidiary: Contoh Enam owns Contoh Enam Nonwoven Industri, Sampel Indonesia owns Asuransi Contoh Arta, Example Holdings and Sample Corp, Contoh Tujuh and Contoh Tujuh Niaga.
+- A business group and a company in it, or the company record a competitor list uses for the group, such as Grup Contoh and Grup Sampel as Companies.
+- A foreign branch: Contoh Delapan Travelindo LLC.
+- Two products of one company: MerekDua and MerekDua+.
+- One-word person names such as Budi or Citra, unless their memberships show they're one person.
 - A province and a city with one name, such as DKI Jakarta and Jakarta, because a place holds only one place kind.
 
 When you can't tell, leave the pair for the user and say why.

@@ -201,7 +201,7 @@ describe("ListPagination", () => {
         pageSize={15}
         total={30}
         ariaLabel="Tickers list pagination"
-        searchQuery="AAPL"
+        searchQuery="item-a"
         sortBy="symbol"
         sortDir="asc"
       />,
@@ -212,7 +212,7 @@ describe("ListPagination", () => {
       screen.getByRole("link", { name: "Go to next page" }),
     ).toHaveAttribute(
       "href",
-      "/dashboard/mediapulse/tickers?page=2&size=15&q=AAPL&sort=symbol&dir=asc",
+      "/dashboard/mediapulse/tickers?page=2&size=15&q=item-a&sort=symbol&dir=asc",
     );
   });
 

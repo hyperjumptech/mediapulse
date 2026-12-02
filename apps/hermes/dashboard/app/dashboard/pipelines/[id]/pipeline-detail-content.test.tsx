@@ -197,7 +197,7 @@ const createMockPipeline = (overrides?: Partial<PipelineRow>): PipelineRow => ({
   executionConfig: null,
   steps: [createMockStep()],
   createdById: "u1",
-  createdBy: { id: "u1", name: "Kevin", email: "kevin@example.com" },
+  createdBy: { id: "u1", name: "Andi Contoh", email: "someone@example.com" },
   createdAt: new Date("2026-09-25T12:00:00Z"),
   updatedAt: new Date("2026-09-28T10:00:00Z"),
   ...overrides,

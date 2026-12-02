@@ -66,9 +66,9 @@ After the content quality gate, each page is checked for mentions of the target 
 | `relevanceGate.headChars` | `3000` | Scan window in the page body (title always included) |
 | `relevanceGate.minMatches` | `1` | Minimum distinct alias hits required across company or industry aliases |
 
-Pages with no company or industry alias match in the scan window are dropped with reason `no_alias_match`. This lets competitor and sector-wide articles through when they mention the subscribed ticker's industry (e.g. TLKM subscribers can collect XL Axiata news that mentions `Telekomunikasi`). The run summary and persisted run counters include `droppedByRelevance` so operators can spot overly aggressive gates.
+Pages with no company or industry alias match in the scan window are dropped with reason `no_alias_match`. This lets competitor and sector-wide articles through when they mention the subscribed ticker's industry (e.g. ZZAA subscribers can collect Contoh Dua news that mentions `Telekomunikasi`). The run summary and persisted run counters include `droppedByRelevance` so operators can spot overly aggressive gates.
 
-Word-boundary matching prevents short symbols from matching inside unrelated words (e.g. `AAPL` vs `snapple`, `BBRI` vs `abbreviation`). Implementation lives in `src/utilities/ticker-relevance-gate.ts` (`isRelevant`).
+Word-boundary matching prevents short symbols from matching inside unrelated words (e.g. `ZZAS` vs `pizzas`, `ZZER` vs `buzzer`). Implementation lives in `src/utilities/ticker-relevance-gate.ts` (`isRelevant`).
 
 ## Bounded parallelism and adaptive backoff
 

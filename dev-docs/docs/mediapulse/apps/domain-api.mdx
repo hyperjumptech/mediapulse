@@ -86,7 +86,7 @@ The page has two custom actions:
 
 Hermes **Publishers** lists the `publisher` table, which holds the name shown in each newsletter byline, one row per registrable domain. Collection creates the rows, so the page has no create or delete. You can search by name or domain and filter by name source.
 
-Editing a row changes only its display name and sets `nameSource` to `manual`. Agents write names at lower ranks (`derived`, `llm`, `site_metadata`) and never overwrite a `manual` one, so this is how you correct a name for good. The Hermes MCP server edits the same row with `hermes_mutate_update_domain_row` and a body of `{ "displayName": "Batam Pos" }`.
+Editing a row changes only its display name and sets `nameSource` to `manual`. Agents write names at lower ranks (`derived`, `llm`, `site_metadata`) and never overwrite a `manual` one, so this is how you correct a name for good. The Hermes MCP server edits the same row with `hermes_mutate_update_domain_row` and a body of `{ "displayName": "Berita Contoh" }`.
 
 ## Key environment variables
 

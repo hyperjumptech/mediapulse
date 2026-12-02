@@ -59,7 +59,7 @@ const createMockTrigger = (overrides?: Partial<TriggerRow>): TriggerRow => ({
   updatedAt: new Date("2026-09-25T12:00:00Z"),
   lastTriggeredAt: new Date("2026-09-28T11:30:00Z"),
   createdById: "u1",
-  createdBy: { id: "u1", name: "Kevin", email: "kevin@example.com" },
+  createdBy: { id: "u1", name: "Andi Contoh", email: "someone@example.com" },
   pipeline: {
     id: "p1",
     name: "Main",

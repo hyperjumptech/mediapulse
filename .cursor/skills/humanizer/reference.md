@@ -14,11 +14,11 @@ Based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia
 
 **Before:**
 
-> The Statistical Institute of Catalonia was officially established in 1989, marking a pivotal moment in the evolution of regional statistics in Spain. This initiative was part of a broader movement across Spain to decentralize administrative functions and enhance regional governance.
+> The Example Statistical Institute was officially established in 1989, marking a pivotal moment in the evolution of regional statistics in Spain. This initiative was part of a broader movement across Spain to decentralize administrative functions and enhance regional governance.
 
 **After:**
 
-> The Statistical Institute of Catalonia was established in 1989 to collect and publish regional statistics independently from Spain's national statistics office.
+> The Example Statistical Institute was established in 1989 to collect and publish regional statistics independently from Spain's national statistics office.
 
 ---
 
@@ -30,11 +30,11 @@ Based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia
 
 **Before:**
 
-> Her views have been cited in The New York Times, BBC, Financial Times, and The Hindu. She maintains an active social media presence with over 500,000 followers.
+> Her views have been cited in The Example Times, Sample News, The Example Financial Daily, and The Sample Herald. She maintains an active social media presence with over 500,000 followers.
 
 **After:**
 
-> In a 2024 New York Times interview, she argued that AI regulation should focus on outcomes rather than methods.
+> In a 2024 Example Times interview, she argued that AI regulation should focus on outcomes rather than methods.
 
 ---
 
@@ -82,7 +82,7 @@ Based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia
 
 **After:**
 
-> The Haolai River supports several endemic fish species, according to a 2019 survey by the Chinese Academy of Sciences.
+> The Haolai River supports several endemic fish species, according to a 2019 survey by the Example Academy of Sciences.
 
 ---
 
@@ -128,11 +128,11 @@ Based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia
 
 **Before:**
 
-> Gallery 825 serves as LAAA's exhibition space for contemporary art. The gallery features four separate spaces and boasts over 3,000 square feet.
+> Example Gallery serves as the Sample Art Association's exhibition space for contemporary art. The gallery features four separate spaces and boasts over 3,000 square feet.
 
 **After:**
 
-> Gallery 825 is LAAA's exhibition space for contemporary art. The gallery has four rooms totaling 3,000 square feet.
+> Example Gallery is the Sample Art Association's exhibition space for contemporary art. The gallery has four rooms totaling 3,000 square feet.
 
 ---
 

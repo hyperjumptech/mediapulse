@@ -161,8 +161,8 @@ describe("renderUrlTemplate", () => {
 
   it("passes through absolute http(s) URLs without re-encoding", () => {
     expect(
-      renderUrlTemplate("{url}", { url: "https://example.com/aapl?q=1" }),
-    ).toBe("https://example.com/aapl?q=1");
+      renderUrlTemplate("{url}", { url: "https://example.com/item-a?q=1" }),
+    ).toBe("https://example.com/item-a?q=1");
   });
 });
 
