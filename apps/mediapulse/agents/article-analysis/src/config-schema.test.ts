@@ -11,19 +11,19 @@ import {
   substituteTickerPlaceholders,
 } from "./config-schema.js";
 
-const foreTicker: AnalysisTickerContext = {
-  symbol: "FORE",
-  name: "PT Fore Kopi Indonesia Tbk",
+const sampleTicker: AnalysisTickerContext = {
+  symbol: "ZZAA",
+  name: "PT MerekSatu Kopi Indonesia Tbk",
   sector: "Barang Konsumen Primer",
   industry: "Minuman",
   subIndustry: "Minuman Ringan",
   businessActivity: "Bisnis Kedai Kopi",
-  aliases: ["Fore Coffee"],
+  aliases: ["MerekSatu Coffee"],
   competitors: [
-    { name: "Kopi Kenangan", aliases: ["Kenangan Brands"] },
-    { name: "Tomoro Coffee", aliases: [] },
+    { name: "Kopi MerekDua", aliases: ["MerekDua Brands"] },
+    { name: "MerekTiga Coffee", aliases: [] },
   ],
-  regulators: [{ name: "BPOM", aliases: ["Badan POM"] }],
+  regulators: [{ name: "OKC", aliases: ["Otoritas Contoh"] }],
 };
 
 describe("articleAnalysisConfigSchema", () => {
@@ -200,18 +200,18 @@ describe("substituteTickerPlaceholders", () => {
   it("substitutes every placeholder from a fully populated ticker", () => {
     const resolved = substituteTickerPlaceholders(
       "{{TICKER}} ({{TICKER_NAME}}) in {{INDUSTRY}}/{{SUB_INDUSTRY}} under {{SECTOR}}, doing {{BUSINESS_ACTIVITY}}",
-      foreTicker,
+      sampleTicker,
     );
 
     expect(resolved).toBe(
-      "FORE (PT Fore Kopi Indonesia Tbk) in Minuman/Minuman Ringan under Barang Konsumen Primer, doing Bisnis Kedai Kopi",
+      "ZZAA (PT MerekSatu Kopi Indonesia Tbk) in Minuman/Minuman Ringan under Barang Konsumen Primer, doing Bisnis Kedai Kopi",
     );
   });
 
   it("falls back to a generic phrase for a null field", () => {
     const resolved = substituteTickerPlaceholders(
       "specific to {{INDUSTRY}}, not the broad {{SECTOR}} sector",
-      { ...foreTicker, industry: null, sector: null },
+      { ...sampleTicker, industry: null, sector: null },
     );
 
     expect(resolved).toBe(
@@ -233,14 +233,14 @@ describe("substituteTickerPlaceholders", () => {
   it("substitutes repeated occurrences of the same placeholder", () => {
     const resolved = substituteTickerPlaceholders(
       "{{TICKER}} and {{TICKER}} again",
-      foreTicker,
+      sampleTicker,
     );
 
-    expect(resolved).toBe("FORE and FORE again");
+    expect(resolved).toBe("ZZAA and ZZAA again");
   });
 
   it("maps every placeholder field to a real ticker-context key", () => {
-    const tickerKeys = new Set(Object.keys(foreTicker));
+    const tickerKeys = new Set(Object.keys(sampleTicker));
 
     for (const placeholder of ACCEPTANCE_CRITERIA_PLACEHOLDERS) {
       expect(tickerKeys.has(placeholder.field)).toBe(true);
@@ -250,27 +250,27 @@ describe("substituteTickerPlaceholders", () => {
   it("renders aliases as a plain list", () => {
     const resolved = substituteTickerPlaceholders(
       "brands: {{ALIASES}}",
-      foreTicker,
+      sampleTicker,
     );
 
-    expect(resolved).toBe("brands: Fore Coffee");
+    expect(resolved).toBe("brands: MerekSatu Coffee");
   });
 
   it("renders competitors with the spellings they appear under", () => {
     const resolved = substituteTickerPlaceholders(
       "peers: {{COMPETITORS}}",
-      foreTicker,
+      sampleTicker,
     );
 
     expect(resolved).toBe(
-      "peers: Kopi Kenangan (Kenangan Brands), Tomoro Coffee",
+      "peers: Kopi MerekDua (MerekDua Brands), MerekTiga Coffee",
     );
   });
 
   it("falls back when the profile carries no aliases or competitors", () => {
     const resolved = substituteTickerPlaceholders(
       "brands: {{ALIASES}}; peers: {{COMPETITORS}}",
-      { ...foreTicker, aliases: [], competitors: [] },
+      { ...sampleTicker, aliases: [], competitors: [] },
     );
 
     expect(resolved).toBe(

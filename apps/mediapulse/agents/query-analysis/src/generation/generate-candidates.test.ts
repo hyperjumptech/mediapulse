@@ -11,16 +11,17 @@ const ai = {
 
 const baseInput = {
   ticker: {
-    symbol: "FORE",
-    name: "PT Fore Kopi Indonesia Tbk",
-    aliases: ["Fore Coffee"],
+    symbol: "ZZAA",
+    name: "PT MerekSatu Kopi Indonesia Tbk",
+    aliases: ["MerekSatu Coffee"],
   },
   classification: { sector: "Barang Konsumen Primer", industry: "Minuman" },
-  market: { homeMarket: "Indonesia", anchors: ["Indonesia", "IDX"] },
-  contractBrief: "Track FORE and the Indonesian beverage industry.",
-  competitors: [{ name: "Kopi Kenangan", aliases: ["Kenangan"] }],
-  regulators: [{ name: "BPOM", aliases: [] }],
-  companyOverview: "Indonesian grab-and-go coffee chain listed on the IDX.",
+  market: { homeMarket: "Indonesia", anchors: ["Indonesia", "Bursa Contoh"] },
+  contractBrief: "Track ZZAA and the Indonesian beverage industry.",
+  competitors: [{ name: "Kopi MerekDua", aliases: ["MerekDua"] }],
+  regulators: [{ name: "OKC", aliases: [] }],
+  companyOverview:
+    "Indonesian grab-and-go coffee chain listed on the Bursa Contoh.",
   businessOperation:
     "Sells brewed coffee through outlets and delivery apps in major cities.",
   languages: ["id", "en"] as const,
@@ -45,17 +46,17 @@ describe("generateQueryCandidates", () => {
         {
           intent: "dealsAndMovements",
           language: "id",
-          text: "saham FORE dividen tunai",
+          text: "saham ZZAA dividen tunai",
         },
         {
           intent: "competitiveLandscape",
           language: "id",
-          text: "Kopi Kenangan ekspansi gerai",
+          text: "Kopi MerekDua ekspansi gerai",
         },
         {
           intent: "industryPulse",
           language: "id",
-          text: "suku bunga BI dampak konsumsi ritel",
+          text: "suku bunga BSC dampak konsumsi ritel",
         },
       ]),
     );
@@ -70,17 +71,17 @@ describe("generateQueryCandidates", () => {
     // Assert
     expect(result).toEqual([
       {
-        text: "saham FORE dividen tunai",
+        text: "saham ZZAA dividen tunai",
         intent: "dealsAndMovements",
         language: "id",
       },
       {
-        text: "Kopi Kenangan ekspansi gerai",
+        text: "Kopi MerekDua ekspansi gerai",
         intent: "competitiveLandscape",
         language: "id",
       },
       {
-        text: "suku bunga BI dampak konsumsi ritel",
+        text: "suku bunga BSC dampak konsumsi ritel",
         intent: "industryPulse",
         language: "id",
       },
@@ -100,7 +101,7 @@ describe("generateQueryCandidates", () => {
         {
           intent: "competitiveLandscape",
           language: "id",
-          text: "Kopi Kenangan",
+          text: "Kopi MerekDua",
         },
         {
           intent: "breaking",
@@ -120,7 +121,7 @@ describe("generateQueryCandidates", () => {
 
     // Assert
     expect(result).toEqual([
-      { text: "Kopi Kenangan", intent: "competitiveLandscape", language: "id" },
+      { text: "Kopi MerekDua", intent: "competitiveLandscape", language: "id" },
     ]);
   });
 
@@ -140,7 +141,7 @@ describe("generateQueryCandidates", () => {
     expect(call.output).toBe("array");
     expect(call.system).toContain("<product_contract>");
     expect(call.system).toContain(
-      "Track FORE and the Indonesian beverage industry.",
+      "Track ZZAA and the Indonesian beverage industry.",
     );
     expect(call.system).toContain("Use the actual company");
     expect(call.system).toContain("Bank Rakyat Indonesia (BBRI)");
@@ -180,14 +181,14 @@ describe("generateQueryCandidates", () => {
 
     // Assert
     const prompt = generate.mock.calls[0]?.[0].prompt;
-    expect(prompt).toContain("also known as Fore Coffee");
+    expect(prompt).toContain("also known as MerekSatu Coffee");
     expect(prompt).toContain(
-      "Overview: Indonesian grab-and-go coffee chain listed on the IDX.",
+      "Overview: Indonesian grab-and-go coffee chain listed on the Bursa Contoh.",
     );
     expect(prompt).toContain(
       "Business operation: Sells brewed coffee through outlets and delivery apps in major cities.",
     );
-    expect(prompt).toContain("Kopi Kenangan (aka Kenangan)");
+    expect(prompt).toContain("Kopi MerekDua (aka MerekDua)");
   });
 
   it("strips trailing commas, semicolons, and periods but keeps question marks", async () => {
@@ -202,17 +203,17 @@ describe("generateQueryCandidates", () => {
         {
           intent: "dealsAndMovements",
           language: "id",
-          text: "saham FORE IDX.",
+          text: "saham ZZAA Bursa Contoh.",
         },
         {
           intent: "competitiveLandscape",
           language: "id",
-          text: "berita kopi kenangan;",
+          text: "berita kopi merekdua;",
         },
         {
           intent: "regulatoryPolicyWatch",
           language: "id",
-          text: "apa itu RUPS FORE?",
+          text: "apa itu RUPS ZZAA?",
         },
       ]),
     );
@@ -223,9 +224,9 @@ describe("generateQueryCandidates", () => {
     // Assert
     expect(result.map((candidate) => candidate.text)).toEqual([
       "Perkembangan ekonomi Indonesia",
-      "saham FORE IDX",
-      "berita kopi kenangan",
-      "apa itu RUPS FORE?",
+      "saham ZZAA Bursa Contoh",
+      "berita kopi merekdua",
+      "apa itu RUPS ZZAA?",
     ]);
   });
 
@@ -245,14 +246,14 @@ describe("generateQueryCandidates", () => {
     await generateQueryCandidates({
       ...baseInput,
       generate,
-      reconSignals: ["Kopi Kenangan raises Series C", "Arabica prices spike"],
+      reconSignals: ["Kopi MerekDua raises Series C", "Arabica prices spike"],
     });
     const withSignals = generate.mock.calls[0]?.[0].prompt;
 
     // Assert
     expect(withoutSignals).not.toContain("Recent signals");
     expect(withSignals).toContain("Recent signals");
-    expect(withSignals).toContain("- Kopi Kenangan raises Series C");
+    expect(withSignals).toContain("- Kopi MerekDua raises Series C");
   });
 
   it("includes excludeQueries steering text only when provided", async () => {
@@ -271,15 +272,15 @@ describe("generateQueryCandidates", () => {
     await generateQueryCandidates({
       ...baseInput,
       generate,
-      excludeQueries: ["FORE", "fore news"],
+      excludeQueries: ["ZZAA", "zzaa news"],
     });
     const withExclude = generate.mock.calls[0]?.[0].prompt;
 
     // Assert
     expect(withoutExclude).not.toContain("zero results");
     expect(withExclude).toContain("zero results");
-    expect(withExclude).toContain("- FORE");
-    expect(withExclude).toContain("- fore news");
+    expect(withExclude).toContain("- ZZAA");
+    expect(withExclude).toContain("- zzaa news");
   });
 
   it("salvages valid candidates from the raw output when strict validation throws", async () => {
@@ -292,13 +293,13 @@ describe("generateQueryCandidates", () => {
             intent: "dealsAndMovements",
             language: "id",
             reasoning: "a reasoning string the model wrongly wrote here",
-            text: "saham FORE laporan keuangan",
+            text: "saham ZZAA laporan keuangan",
           },
           {
             intent: "competitiveLandscape",
             language: "id",
             reasoning: null,
-            text: "Kopi Kenangan ekspansi gerai",
+            text: "Kopi MerekDua ekspansi gerai",
           },
           {
             intent: "notAnIntent",
@@ -321,12 +322,12 @@ describe("generateQueryCandidates", () => {
     // Assert
     expect(result).toEqual([
       {
-        text: "saham FORE laporan keuangan",
+        text: "saham ZZAA laporan keuangan",
         intent: "dealsAndMovements",
         language: "id",
       },
       {
-        text: "Kopi Kenangan ekspansi gerai",
+        text: "Kopi MerekDua ekspansi gerai",
         intent: "competitiveLandscape",
         language: "id",
       },
@@ -352,7 +353,7 @@ describe("generateQueryCandidates", () => {
     // Assert
     expect(result).toEqual([]);
     expect(warn).toHaveBeenCalledWith(
-      expect.objectContaining({ tickerSymbol: "FORE" }),
+      expect.objectContaining({ tickerSymbol: "ZZAA" }),
       expect.stringContaining("returning no candidates"),
     );
   });

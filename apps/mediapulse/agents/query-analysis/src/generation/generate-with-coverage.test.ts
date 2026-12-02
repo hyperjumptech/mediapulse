@@ -12,10 +12,10 @@ const ai = {
 };
 
 const baseInput = {
-  ticker: { symbol: "FORE", name: "PT Fore Kopi Indonesia Tbk" },
+  ticker: { symbol: "ZZAA", name: "PT MerekSatu Kopi Indonesia Tbk" },
   classification: { sector: "Barang Konsumen Primer", industry: "Minuman" },
-  market: { homeMarket: "Indonesia", anchors: ["Indonesia", "IDX"] },
-  contractBrief: "Track FORE and the Indonesian beverage industry.",
+  market: { homeMarket: "Indonesia", anchors: ["Indonesia", "Bursa Contoh"] },
+  contractBrief: "Track ZZAA and the Indonesian beverage industry.",
   competitors: [],
   regulators: [],
   languages: ["id"] as const,
@@ -79,7 +79,7 @@ describe("generateCandidatesWithCoverage", () => {
         {
           intent: "regulatoryPolicyWatch",
           language: "id",
-          text: "saham FORE IDX",
+          text: "saham ZZAA Bursa Contoh",
         },
       ],
       onePerIntent("q"),
@@ -103,7 +103,7 @@ describe("generateCandidatesWithCoverage", () => {
         {
           intent: "regulatoryPolicyWatch",
           language: "id",
-          text: "saham FORE IDX",
+          text: "saham ZZAA Bursa Contoh",
         },
       ],
       onePerIntent("q"),
@@ -127,14 +127,14 @@ describe("generateCandidatesWithCoverage", () => {
         {
           intent: "regulatoryPolicyWatch",
           language: "id",
-          text: "saham FORE IDX",
+          text: "saham ZZAA Bursa Contoh",
         },
       ],
       [
         {
           intent: "regulatoryPolicyWatch",
           language: "id",
-          text: "saham FORE IDX",
+          text: "saham ZZAA Bursa Contoh",
         },
         ...onePerIntent("q"),
       ],
@@ -148,7 +148,7 @@ describe("generateCandidatesWithCoverage", () => {
 
     // Assert: the repeated query appears once.
     const occurrences = result.candidates.filter(
-      (candidate) => candidate.text === "saham FORE IDX",
+      (candidate) => candidate.text === "saham ZZAA Bursa Contoh",
     );
 
     expect(occurrences).toHaveLength(1);

@@ -4,7 +4,7 @@ import { isPerishableQuery, perishableReason } from "./perishable";
 
 describe("perishableReason", () => {
   it("flags a query pinned to a day and month", () => {
-    expect(perishableReason("Kopi Kenangan promo 17 Agustus 2026")).toBe(
+    expect(perishableReason("Kopi MerekDua promo 17 Agustus 2026")).toBe(
       "dated",
     );
   });
@@ -15,7 +15,7 @@ describe("perishableReason", () => {
     ).toBe("dated");
     expect(
       perishableReason(
-        "Bank Indonesia policy rate impact on loan growth August 2026",
+        "Bank Sentral Contoh policy rate impact on loan growth August 2026",
       ),
     ).toBe("dated");
   });
@@ -23,7 +23,7 @@ describe("perishableReason", () => {
   it("flags a query pinned to a quarter or half year", () => {
     expect(
       perishableReason(
-        "Matahari Department Store performance analysis Q3 2026",
+        "Contoh Tiga Department Store performance analysis Q3 2026",
       ),
     ).toBe("dated");
     expect(perishableReason("laba emiten kuartal II 2026")).toBe("dated");
@@ -31,7 +31,7 @@ describe("perishableReason", () => {
   });
 
   it("flags a query tied to a single-day event", () => {
-    expect(perishableReason("FORE Coffee promo HUT RI 2026")).toBe(
+    expect(perishableReason("MerekSatu Coffee promo HUT RI 2026")).toBe(
       "one_off_event",
     );
     expect(perishableReason("promo diskon Lebaran ritel")).toBe(
@@ -40,11 +40,13 @@ describe("perishableReason", () => {
   });
 
   it("flags a query carrying the figure it is searching for", () => {
+    expect(perishableReason("Contoh Dua kredit perbankan tumbuh 13.58%")).toBe(
+      "embedded_figure",
+    );
     expect(
-      perishableReason("Bank Mandiri kredit perbankan tumbuh 13.58%"),
-    ).toBe("embedded_figure");
-    expect(
-      perishableReason("Haji Isam beli 62 persen saham BYAN dampak pada IHSG"),
+      perishableReason(
+        "Andi Contoh beli 62 persen saham ZZAB dampak pada Indeks Contoh",
+      ),
     ).toBe("embedded_figure");
     expect(perishableReason("laba bersih naik Rp2,73 triliun")).toBe(
       "embedded_figure",
@@ -63,8 +65,8 @@ describe("perishableReason", () => {
       perishableReason("aplikasi pengantaran kopi di Indonesia"),
     ).toBeNull();
     expect(
-      perishableReason("OJK kebijakan terbaru perbankan Indonesia"),
+      perishableReason("OKC kebijakan terbaru perbankan Indonesia"),
     ).toBeNull();
-    expect(isPerishableQuery("Kideco produksi batu bara")).toBe(false);
+    expect(isPerishableQuery("Contoh Empat produksi batu bara")).toBe(false);
   });
 });

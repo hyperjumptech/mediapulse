@@ -11,14 +11,14 @@ import {
 
 const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}/;
 
-const subject = { symbol: "TLKM", name: "Telkom Indonesia" };
+const subject = { symbol: "ZZAA", name: "Contoh Satu" };
 
 describe("narrativeRunStart", () => {
   it("names the ticker and its company", () => {
     const [title, description] = narrativeRunStart(subject);
 
-    expect(title).toContain("TLKM");
-    expect(description).toContain("Telkom Indonesia");
+    expect(title).toContain("ZZAA");
+    expect(description).toContain("Contoh Satu");
   });
 });
 

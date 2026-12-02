@@ -9,24 +9,24 @@ describe("buildQueryDecisions", () => {
     // Setup
     const candidates: Candidate[] = [
       {
-        text: "Fore Coffee ekspansi gerai",
+        text: "MerekSatu Coffee ekspansi gerai",
         intent: "dealsAndMovements",
         language: "id",
       },
       {
-        text: "Fore Coffee kinerja kuartal",
+        text: "MerekSatu Coffee kinerja kuartal",
         intent: "dealsAndMovements",
         language: "id",
       },
       {
-        text: "Fore Coffee obscure query",
+        text: "MerekSatu Coffee obscure query",
         intent: "industryPulse",
         language: "id",
       },
     ];
     const finalized: FinalizedQuery[] = [
       {
-        text: "Fore Coffee ekspansi gerai",
+        text: "MerekSatu Coffee ekspansi gerai",
         intent: "dealsAndMovements",
         rank: 1,
       },
@@ -38,17 +38,17 @@ describe("buildQueryDecisions", () => {
     // Assert
     expect(decisions).toEqual([
       {
-        text: "Fore Coffee ekspansi gerai",
+        text: "MerekSatu Coffee ekspansi gerai",
         included: true,
         reason: "included — selected for its section",
       },
       {
-        text: "Fore Coffee kinerja kuartal",
+        text: "MerekSatu Coffee kinerja kuartal",
         included: false,
         reason: "rejected — not selected (over quota)",
       },
       {
-        text: "Fore Coffee obscure query",
+        text: "MerekSatu Coffee obscure query",
         included: false,
         reason: "rejected — not selected (over quota)",
       },
@@ -59,14 +59,14 @@ describe("buildQueryDecisions", () => {
     // Setup
     const candidates: Candidate[] = [
       {
-        text: "Bank Mandiri kredit korporasi",
+        text: "Contoh Dua kredit korporasi",
         intent: "competitiveLandscape",
         language: "id",
       },
     ];
     const finalized: FinalizedQuery[] = [
       {
-        text: "  bank   mandiri   kredit korporasi ",
+        text: "  contoh   dua   kredit korporasi ",
         intent: "competitiveLandscape",
         rank: 1,
       },

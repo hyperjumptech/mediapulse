@@ -55,8 +55,8 @@ import { classifyArticleSection } from "./llm-classify-section.js";
 const config = articleAnalysisConfigSchema.parse({});
 
 const TICKER: AnalysisTickerContext = {
-  symbol: "BBCA",
-  name: "Bank Central Asia",
+  symbol: "ZZAA",
+  name: "Bank Contoh Satu",
   sector: null,
   industry: null,
   subIndustry: null,
@@ -82,7 +82,7 @@ const DESCRIBED_SOURCE = {
   tickerId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   url: "https://example.com/described",
   title: "Described",
-  description: "Bank Central Asia posts record profit",
+  description: "Bank Contoh Satu posts record profit",
   content: null,
   createdAt: new Date("2026-01-02T00:00:00Z"),
   ticker: TICKER,
@@ -351,7 +351,7 @@ describe("article-analysis run — empty-source skip and description classificat
     const call = (classifyArticleSection as ReturnType<typeof vi.fn>).mock
       .calls[0]![0];
 
-    expect(call.content).toBe("Bank Central Asia posts record profit");
+    expect(call.content).toBe("Bank Contoh Satu posts record profit");
     expect(call.brief).toBe("Focus on banks.");
 
     const posted = analysisCreate.mock.calls[0]![0];

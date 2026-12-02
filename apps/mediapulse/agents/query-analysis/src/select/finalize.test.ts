@@ -59,14 +59,14 @@ describe("finalizeQueries", () => {
   it("dedupes candidates by normalized text across intents", () => {
     const result = finalizeQueries({
       candidates: [
-        candidate("Bank Mandiri", "competitiveLandscape"),
-        candidate("  bank   mandiri  ", "industryPulse"),
+        candidate("Contoh Dua", "competitiveLandscape"),
+        candidate("  contoh   dua  ", "industryPulse"),
       ],
       queriesPerIntent: 5,
     });
 
     expect(result.queries).toHaveLength(1);
-    expect(result.queries[0]?.text).toBe("Bank Mandiri");
+    expect(result.queries[0]?.text).toBe("Contoh Dua");
   });
 
   it("returns an empty set when there is nothing to finalize", () => {
@@ -139,8 +139,8 @@ describe("finalizeQueries", () => {
 
 describe("finalizeQueries vague-query demotion", () => {
   const subject = {
-    symbol: "MAPI",
-    name: "PT Mitra Adiperkasa Tbk",
+    symbol: "ZZAA",
+    name: "PT Mitra Contoh Satu Tbk",
     aliases: [],
     sectorTerms: ["Ritel Khusus"],
   };
@@ -148,14 +148,14 @@ describe("finalizeQueries vague-query demotion", () => {
   it("drops a bare symbol and a themeless phrase out of the budget", () => {
     const result = finalizeQueries({
       candidates: [
-        { text: "MAPI", intent: "industryPulse", language: "en" },
+        { text: "ZZAA", intent: "industryPulse", language: "en" },
         {
           text: "Cultural Resurgence",
           intent: "industryPulse",
           language: "en",
         },
         {
-          text: "PT Mitra Adiperkasa Tbk industry trend",
+          text: "PT Mitra Contoh Satu Tbk industry trend",
           intent: "industryPulse",
           language: "en",
         },
@@ -170,7 +170,7 @@ describe("finalizeQueries vague-query demotion", () => {
     });
 
     expect(result.queries.map((query) => query.text)).toStrictEqual([
-      "PT Mitra Adiperkasa Tbk industry trend",
+      "PT Mitra Contoh Satu Tbk industry trend",
       "ritel pakaian Indonesia konsolidasi",
     ]);
   });
@@ -178,7 +178,7 @@ describe("finalizeQueries vague-query demotion", () => {
   it("still fills the budget when every candidate is vague", () => {
     const result = finalizeQueries({
       candidates: [
-        { text: "MAPI", intent: "industryPulse", language: "en" },
+        { text: "ZZAA", intent: "industryPulse", language: "en" },
         { text: "Cultural Titans", intent: "industryPulse", language: "en" },
       ],
       queriesPerIntent: 2,
@@ -191,9 +191,9 @@ describe("finalizeQueries vague-query demotion", () => {
   it("changes nothing when no subject is supplied", () => {
     const result = finalizeQueries({
       candidates: [
-        { text: "MAPI", intent: "industryPulse", language: "en" },
+        { text: "ZZAA", intent: "industryPulse", language: "en" },
         {
-          text: "PT Mitra Adiperkasa Tbk deals",
+          text: "PT Mitra Contoh Satu Tbk deals",
           intent: "industryPulse",
           language: "en",
         },
@@ -201,6 +201,6 @@ describe("finalizeQueries vague-query demotion", () => {
       queriesPerIntent: 1,
     });
 
-    expect(result.queries[0]?.text).toBe("MAPI");
+    expect(result.queries[0]?.text).toBe("ZZAA");
   });
 });
