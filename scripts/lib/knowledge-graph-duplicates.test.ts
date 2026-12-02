@@ -54,18 +54,18 @@ const pairsOf = (candidates: ReturnType<typeof findDuplicateCandidates>) =>
 describe("name helpers", () => {
   it("drops legal words so a company matches its legal name", () => {
     // Act
-    const name = coreName("PT Mitra Adiperkasa Tbk.");
+    const name = coreName("PT Contoh Satu Tbk.");
 
     // Assert
-    expect(name).toBe("mitra adiperkasa");
+    expect(name).toBe("contoh satu");
   });
 
   it("builds an acronym from the words that carry meaning", () => {
     // Act
-    const acronym = acronymOf("Otoritas Jasa Keuangan");
+    const acronym = acronymOf("Otoritas Keuangan Contoh");
 
     // Assert
-    expect(acronym).toBe("ojk");
+    expect(acronym).toBe("okc");
   });
 
   it("gives a regulation the same key however its number is written", () => {
@@ -83,14 +83,14 @@ describe("findDuplicateCandidates", () => {
   it("pairs a regulator with its acronym and a government body sharing a label", () => {
     // Arrange
     const instances = graphOf([
-      { id: "ojk", label: "OJK", classes: ["Regulator"] },
+      { id: "okc", label: "OKC", classes: ["Regulator"] },
       {
-        id: "ojk-long",
-        label: "Otoritas Jasa Keuangan",
+        id: "okc-long",
+        label: "Otoritas Keuangan Contoh",
         classes: ["Regulator"],
       },
-      { id: "bkpm-r", label: "BKPM", classes: ["Regulator"] },
-      { id: "bkpm-g", label: "BKPM", classes: ["GovernmentBody"] },
+      { id: "badan-r", label: "Badan Contoh", classes: ["Regulator"] },
+      { id: "badan-g", label: "Badan Contoh", classes: ["GovernmentBody"] },
     ]);
 
     // Act
@@ -98,8 +98,8 @@ describe("findDuplicateCandidates", () => {
 
     // Assert
     expect(pairsOf(candidates)).toEqual([
-      "BKPM = BKPM",
-      "OJK = Otoritas Jasa Keuangan",
+      "Badan Contoh = Badan Contoh",
+      "OKC = Otoritas Keuangan Contoh",
     ]);
   });
 
@@ -108,18 +108,18 @@ describe("findDuplicateCandidates", () => {
     const instances = graphOf([
       {
         id: "a",
-        label: "Bumi Suksesindo",
+        label: "Contoh Tiga",
         classes: ["Company"],
-        names: ["BSI"],
+        names: ["KCS"],
       },
       {
         id: "b",
-        label: "Bhumi Simanggaris Indah",
+        label: "Karya Contoh Sejahtera",
         classes: ["Company"],
-        names: ["BSI"],
+        names: ["KCS"],
       },
-      { id: "c", label: "Bridgestone Indonesia", classes: ["Company"] },
-      { id: "d", label: "BI", classes: ["Regulator"] },
+      { id: "c", label: "Bintang Sinar Contoh", classes: ["Company"] },
+      { id: "d", label: "BSC", classes: ["Regulator"] },
     ]);
 
     // Act
@@ -133,44 +133,44 @@ describe("findDuplicateCandidates", () => {
     // Arrange
     const instances = graphOf([
       {
-        id: "isat",
-        label: "Indosat",
+        id: "zzaa",
+        label: "Contoh Dua",
         classes: ["ListedCompany"],
-        names: ["Indosat Ooredoo"],
-        ticker: "ISAT",
+        names: ["Contoh Dua Digital"],
+        ticker: "ZZAA",
       },
-      { id: "stub", label: "Indosat Ooredoo", classes: ["Company"] },
+      { id: "stub", label: "Contoh Dua Digital", classes: ["Company"] },
     ]);
 
     // Act
     const candidates = findDuplicateCandidates({ instances });
 
     // Assert
-    expect(pairsOf(candidates)).toEqual(["Indosat = Indosat Ooredoo"]);
-    expect(candidates[0]?.reasons).toEqual(["same name: indosat ooredoo"]);
+    expect(pairsOf(candidates)).toEqual(["Contoh Dua = Contoh Dua Digital"]);
+    expect(candidates[0]?.reasons).toEqual(["same name: contoh dua digital"]);
   });
 
   it("never pairs two listed companies, a brand with a company, or a group with a company", () => {
     // Arrange
     const instances = graphOf([
       {
-        id: "adro",
-        label: "Alamtri Resources Indonesia",
+        id: "zzab",
+        label: "Contoh Empat Resources",
         classes: ["ListedCompany"],
-        names: ["Adaro"],
-        ticker: "ADRO",
+        names: ["Sumber Contoh"],
+        ticker: "ZZAB",
       },
       {
-        id: "aadi",
-        label: "Adaro Andalan Indonesia",
+        id: "zzac",
+        label: "Sumber Contoh Andalan",
         classes: ["ListedCompany"],
-        names: ["Adaro"],
-        ticker: "AADI",
+        names: ["Sumber Contoh"],
+        ticker: "ZZAC",
       },
-      { id: "brand", label: "Avian", classes: ["Brand"] },
-      { id: "company", label: "Avian", classes: ["Company"] },
-      { id: "group", label: "Djarum", classes: ["BusinessGroup"] },
-      { id: "djarum", label: "Djarum", classes: ["Company"] },
+      { id: "brand", label: "MerekSatu", classes: ["Brand"] },
+      { id: "company", label: "MerekSatu", classes: ["Company"] },
+      { id: "group", label: "Grup Contoh", classes: ["BusinessGroup"] },
+      { id: "grup-contoh", label: "Grup Contoh", classes: ["Company"] },
     ]);
 
     // Act
@@ -183,30 +183,30 @@ describe("findDuplicateCandidates", () => {
   it("leaves out pairs already linked as the same or as different things", () => {
     // Arrange
     const instances = graphOf([
-      { id: "bi", label: "BI", classes: ["Regulator"] },
+      { id: "bsc", label: "BSC", classes: ["Regulator"] },
       {
         id: "bank",
-        label: "Bank Indonesia",
+        label: "Bank Sentral Contoh",
         classes: ["Regulator"],
-        names: ["BI"],
+        names: ["BSC"],
       },
       {
         id: "kemen",
-        label: "Kemenperin",
+        label: "Kemcon",
         classes: ["Regulator"],
-        names: ["Kementerian Perindustrian"],
+        names: ["Kementerian Contoh"],
       },
       {
         id: "kementerian",
-        label: "Kementerian Perindustrian",
+        label: "Kementerian Contoh",
         classes: ["GovernmentBody"],
       },
-      { id: "shopee", label: "Shopee", classes: ["Company"] },
+      { id: "sample", label: "Sample Corp", classes: ["Company"] },
       {
-        id: "sea",
-        label: "Sea Group",
+        id: "example",
+        label: "Example Holdings",
         classes: ["Company"],
-        names: ["Shopee"],
+        names: ["Sample Corp"],
       },
     ]);
 
@@ -214,10 +214,10 @@ describe("findDuplicateCandidates", () => {
     const candidates = findDuplicateCandidates({
       instances,
       sameAsPairs: [
-        [`${ID}bi`, `${ID}bank`],
+        [`${ID}bsc`, `${ID}bank`],
         [`${ID}kemen`, `${ID}kementerian`],
       ],
-      differentFromPairs: [[`${ID}sea`, `${ID}shopee`]],
+      differentFromPairs: [[`${ID}example`, `${ID}sample`]],
     });
 
     // Assert
@@ -227,12 +227,12 @@ describe("findDuplicateCandidates", () => {
   it("pairs people when the shorter name has at least two words inside the longer", () => {
     // Arrange
     const instances = graphOf([
-      { id: "raffi", label: "Raffi Ahmad", classes: ["Person"] },
-      { id: "raffi-full", label: "Raffi Farid Ahmad", classes: ["Person"] },
-      { id: "solihin", label: "Solihin", classes: ["Person"] },
+      { id: "andi", label: "Andi Contoh", classes: ["Person"] },
+      { id: "andi-full", label: "Andi Sampel Contoh", classes: ["Person"] },
+      { id: "budi", label: "Budi", classes: ["Person"] },
       {
-        id: "solihin-kalla",
-        label: "Solihin Jusuf Kalla",
+        id: "budi-full",
+        label: "Budi Citra Sampel",
         classes: ["Person"],
       },
     ]);
@@ -241,7 +241,7 @@ describe("findDuplicateCandidates", () => {
     const candidates = findDuplicateCandidates({ instances });
 
     // Assert
-    expect(pairsOf(candidates)).toEqual(["Raffi Ahmad = Raffi Farid Ahmad"]);
+    expect(pairsOf(candidates)).toEqual(["Andi Contoh = Andi Sampel Contoh"]);
   });
 
   it("pairs two roles of one person at organizations linked as the same", () => {
@@ -249,12 +249,12 @@ describe("findDuplicateCandidates", () => {
     const instances = graphOf([
       {
         id: "m1",
-        label: "Muhammad Sarmuji, Minister at Kemenperin",
+        label: "Citra Contoh, Minister at Kemcon",
         classes: ["Membership"],
       },
       {
         id: "m2",
-        label: "Muhammad Sarmuji, Minister at Kementerian Perindustrian",
+        label: "Citra Contoh, Minister at Kementerian Contoh",
         classes: ["Membership"],
       },
     ]);
@@ -264,10 +264,10 @@ describe("findDuplicateCandidates", () => {
       instances,
       sameAsPairs: [[`${ID}kemen`, `${ID}kementerian`]],
       memberships: [
-        { iri: `${ID}m1`, member: `${ID}sarmuji`, organization: `${ID}kemen` },
+        { iri: `${ID}m1`, member: `${ID}citra`, organization: `${ID}kemen` },
         {
           iri: `${ID}m2`,
-          member: `${ID}sarmuji`,
+          member: `${ID}citra`,
           organization: `${ID}kementerian`,
         },
       ],
@@ -284,29 +284,29 @@ describe("findEventGroups", () => {
     // Arrange
     const instances = graphOf([
       {
-        id: "ems",
-        label: "Era Media Sejahtera",
+        id: "zzad",
+        label: "Contoh Enam",
         classes: ["ListedCompany"],
-        ticker: "DOOH",
+        ticker: "ZZAD",
       },
       {
         id: "rights",
-        label: "Era Media Sejahtera rights issue, 2026",
+        label: "Contoh Enam rights issue, 2026",
         classes: ["CorporateAction"],
       },
       {
         id: "rights-2",
-        label: "Era Media Sejahtera rights issue PMHMETD I, 2026",
+        label: "Contoh Enam rights issue PMHMETD I, 2026",
         classes: ["CorporateAction"],
       },
       {
         id: "loan",
-        label: "Era Media Sejahtera loan, 2026",
+        label: "Contoh Enam loan, 2026",
         classes: ["CorporateAction"],
       },
       {
         id: "loan-2",
-        label: "Era Media Sejahtera shareholder loan facility, 2026",
+        label: "Contoh Enam shareholder loan facility, 2026",
         classes: ["CorporateAction"],
       },
     ]);
@@ -320,11 +320,11 @@ describe("findEventGroups", () => {
     // Assert
     expect(groups).toEqual([
       {
-        key: "Era Media Sejahtera, 2026",
+        key: "Contoh Enam, 2026",
         labels: [
-          "Era Media Sejahtera loan, 2026",
-          "Era Media Sejahtera rights issue PMHMETD I, 2026 (+1 linked)",
-          "Era Media Sejahtera shareholder loan facility, 2026",
+          "Contoh Enam loan, 2026",
+          "Contoh Enam rights issue PMHMETD I, 2026 (+1 linked)",
+          "Contoh Enam shareholder loan facility, 2026",
         ],
       },
     ]);

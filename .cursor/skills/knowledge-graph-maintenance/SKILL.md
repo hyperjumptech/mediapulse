@@ -188,7 +188,7 @@ The morning reports keep finding these. Each row says how the cause shows, what 
 
 Each fix should leave one of these behind, and the report to the user should say which:
 
-- **An eval case** in `scripts/lib/knowledge-graph.cases.json` (see step 5).
+- **An eval case** in `reports/knowledge-graph/eval/cases.json` (see step 5).
 - **A Concepts change**, when the model keeps making the same mistake. Draft it with `save_concept_file` on the prod MCP. Publishing happens in the Organon dashboard, by the user.
 - **A ticker profile change**, when a name collides, for example an ambiguous name, so article analysis asks for more context.
 - **An article analysis issue**, when placement keeps picking the wrong company. Open it with the `create-github-issue` skill, and call it "the knowledge graph" in the text, never by product name.
@@ -221,8 +221,8 @@ The eval is done by the agent running this skill, not by a script that sends art
 
    Then list the facts a careful reader would expect and the graph doesn't have, as `missed`.
 
-5. **Record the case** in `scripts/lib/knowledge-graph.cases.json`: canonical URL, tickers, the date it was judged, the Concepts version, each item's label and verdict, and the missed facts. Don't put IRIs in it.
-6. **Report** per ticker and overall: share of correct items, counts per verdict, and the worst cases with their fixes. Keep the summary in `scripts/lib/knowledge-graph-eval.md` so each pass can be compared with the last.
+5. **Record the case** in `reports/knowledge-graph/eval/cases.json`: canonical URL, tickers, the date it was judged, the Concepts version, each item's label and verdict, and the missed facts. Don't put IRIs in it. The `reports/` folder is local and git ignores it, because the cases keep real article URLs. Never commit it.
+6. **Report** per ticker and overall: share of correct items, counts per verdict, and the worst cases with their fixes. Keep the summary in `reports/knowledge-graph/eval/README.md`, also local, so each pass can be compared with the last.
 
 Run a pass after a Concepts publish, judging the next night's articles, and whenever the user asks. Fix wrong items only as in step 3, with approval.
 

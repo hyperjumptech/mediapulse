@@ -83,3 +83,6 @@ ACCEPTANCE_CRITERIA*.md
 # Eval response caches
 .eval-cache
 summarizer-eval.json
+
+# Local reports and eval cases that hold real article URLs
+/reports/

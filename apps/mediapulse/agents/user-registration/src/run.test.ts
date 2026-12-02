@@ -66,10 +66,10 @@ vi.mock("resend", () => ({
  */
 const makeMessage = (overrides: Record<string, unknown> = {}) => ({
   id: "msg-1",
-  subject: "Newsletter Subscription - AAPL",
+  subject: "Newsletter Subscription - ZZAB",
   receivedDateTime: "2024-01-01T10:00:00Z",
   isRead: false,
-  body: { content: "Ticker: AAPL", contentType: "text" },
+  body: { content: "Ticker: ZZAB", contentType: "text" },
   from: { emailAddress: { address: "user@run-test.example", name: "User" } },
   ...overrides,
 });
@@ -303,9 +303,9 @@ describe("createRunHandler", () => {
         listMessages: async () =>
           makeListResult([
             makeMessage({
-              subject: "[MediaPulse] Newsletter Subscription - BBCA",
+              subject: "[MediaPulse] Newsletter Subscription - ZZAA",
               body: {
-                content: "Name: Kevin Hermawan\nTicker: BBCA",
+                content: "Name: Andi Contoh\nTicker: ZZAA",
                 contentType: "text",
               },
               from: { emailAddress: { address: "k@run-test.example" } },
@@ -332,8 +332,8 @@ describe("createRunHandler", () => {
     expect(registerCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         email: "k@run-test.example",
-        tickerSymbol: "BBCA",
-        name: "Kevin Hermawan",
+        tickerSymbol: "ZZAA",
+        name: "Andi Contoh",
         language: "en",
       }),
     );
@@ -350,10 +350,10 @@ describe("createRunHandler", () => {
         listMessages: async () =>
           makeListResult([
             makeMessage({
-              subject: "[MediaPulse] Newsletter Subscription - BBCA",
+              subject: "[MediaPulse] Newsletter Subscription - ZZAA",
               body: {
                 content:
-                  "Name: Kevin Hermawan  |  Ticker: BBCA  |  Language: id  |  ---",
+                  "Name: Andi Contoh  |  Ticker: ZZAA  |  Language: id  |  ---",
                 contentType: "text",
               },
               from: { emailAddress: { address: "k@run-test.example" } },
@@ -380,7 +380,7 @@ describe("createRunHandler", () => {
     expect(registerCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         email: "k@run-test.example",
-        tickerSymbol: "BBCA",
+        tickerSymbol: "ZZAA",
         language: "id",
       }),
     );
@@ -392,14 +392,14 @@ describe("createRunHandler", () => {
       isNewSubscription: false,
     });
     const oneLineBody =
-      "Ticker: AAPL  |  Subscriber Name: Kevin Hermawan  |  ---  |  Please do not modify the subject or content of this email before sending.";
+      "Ticker: ZZAB  |  Subscriber Name: Andi Contoh  |  ---  |  Please do not modify the subject or content of this email before sending.";
 
     const run = createRunHandler({
       createInbox: () => ({
         listMessages: async () =>
           makeListResult([
             makeMessage({
-              subject: "Newsletter Subscription - AAPL",
+              subject: "Newsletter Subscription - ZZAB",
               body: { content: oneLineBody, contentType: "text" },
               from: { emailAddress: { address: "blob@run-test.example" } },
             }),
@@ -425,8 +425,8 @@ describe("createRunHandler", () => {
     expect(registerCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         email: "blob@run-test.example",
-        name: "Kevin Hermawan",
-        tickerSymbol: "AAPL",
+        name: "Andi Contoh",
+        tickerSymbol: "ZZAB",
       }),
     );
   });
