@@ -2,6 +2,16 @@ import { z } from "zod";
 
 import { NEWSLETTER_SECTION_IDS } from "./newsletter-sections.js";
 
+export const ARTICLE_SUBJECT_KINDS = [
+  "issuer",
+  "competitor",
+  "industry",
+  "regulation",
+  "unrelated",
+] as const;
+
+export type ArticleSubjectKind = (typeof ARTICLE_SUBJECT_KINDS)[number];
+
 /**
  * Max `limit` on analysis GET (query param). The article consumer
  * (`analysisGetDataSourceLimitMax` in Hermes config) should cap at this value so requests stay valid.
@@ -84,24 +94,12 @@ export const postAnalysisScoreBreakdownSchema = z.object({
       qualified: z.boolean().default(false),
     }),
   ),
-  /**
-   * The global issuer-relevance gate judgment, which belongs to no section and so cannot live in
-   * `criteria`. Absent when the caller ran without issuer context.
-   *
-   * `marketAnchors` counts the per-section rules that independently place the article in the
-   * issuer's market. Two or more of them override a `matched: false` gate, so recording both the
-   * raw judgment and the count is what makes an override auditable after the fact.
-   *
-   * `marketParty` names the competitor or regulator from the issuer's stored profile that the
-   * article named, when that is what overrode the gate. Recorded for the same reason: an override
-   * that cannot be traced to its cause cannot be reviewed.
-   */
   issuerRelevance: z
     .object({
       matched: z.boolean(),
       note: z.string(),
-      marketAnchors: z.number().int().nonnegative(),
-      /** Whether market anchors or a named market party overrode a gate judgment of `false`. */
+      subject: z.enum(ARTICLE_SUBJECT_KINDS).optional(),
+      marketAnchors: z.number().int().nonnegative().optional(),
       overridden: z.boolean().default(false),
       marketParty: z
         .object({

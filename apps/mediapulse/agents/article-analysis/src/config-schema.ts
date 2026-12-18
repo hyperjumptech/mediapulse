@@ -118,6 +118,13 @@ const acceptanceSchema = z
     model: z.string().default("{{ARTICLE_ANALYSIS_MODEL}}"),
     apiKey: z.string().default("{{AI_API_KEY}}"),
     baseUrl: z.string().min(1).default("{{AI_BASE_URL}}"),
+    relevanceModel: z
+      .string()
+      .min(1)
+      .default("openrouter/openai/gpt-6-luna")
+      .describe(
+        "Model that decides whether the article is about the issuer's business, before the section rules are judged.",
+      ),
   })
   .prefault({})
   .describe("LLM (OpenAI-compatible) credentials used to classify articles.");
@@ -249,7 +256,7 @@ const DEFAULT_ACCEPTANCE_CRITERIA: readonly {
     criteria: [
       {
         id: "cl-peer-named",
-        text: "Include if the article names a company that competes with {{TICKER}} in {{INDUSTRY}} ({{SUB_INDUSTRY}}). Known peers: {{COMPETITORS}}. Any other operator in that market also counts. {{TICKER_NAME}}'s own trading names, brands, and subsidiaries ({{ALIASES}}) are the issuer itself, never a peer.",
+        text: "Include if the article's main subject is a company that competes with {{TICKER}} in {{INDUSTRY}} ({{SUB_INDUSTRY}}), not a story about something else that mentions one in passing. Known peers: {{COMPETITORS}}. Any other operator in that market also counts. {{TICKER_NAME}}'s own trading names, brands, and subsidiaries ({{ALIASES}}) are the issuer itself, never a peer.",
         qualifying: true,
       },
       {
@@ -327,6 +334,7 @@ const DEFAULT_ACCEPTANCE_CRITERIA: readonly {
       {
         id: "rp-market-scope",
         text: "Include if the rule, programme, or decision governs how companies operating in {{INDUSTRY}} ({{SUB_INDUSTRY}}) may operate: it reaches the products they sell, the services they provide, the customers they serve, or the conduct of that business. Judge the market from the issuer's business ({{BUSINESS_ACTIVITY}}), not from whether the article uses that exact wording. The article need not name {{TICKER}} or any competitor. A body with authority over that market ({{REGULATORS}}) taking the action supports this, but does not settle it on its own: these regulators supervise several industries each, and a rule they issue for a different one does not govern {{INDUSTRY}}. Answer false when the action falls squarely in another industry the same authority happens to oversee.",
+        qualifying: true,
       },
     ],
   },

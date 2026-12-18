@@ -1,3 +1,7 @@
+import {
+  ARTICLE_SUBJECT_KINDS,
+  type ArticleSubjectKind,
+} from "@workspace/agent-data-api-contract";
 import { describe, expect, it } from "vitest";
 
 import type { AcceptanceCriteriaRule } from "./config-schema.js";
@@ -6,18 +10,20 @@ import {
   flattenAcceptanceCriteria,
 } from "./config-schema.js";
 import {
+  ARTICLE_SUBJECT_GATE_TEXT,
+  articleSubjectSchema,
   buildEvaluationSchema,
   buildSectionClassificationMessages,
+  buildSubjectMessages,
   criteriaHash,
-  ISSUER_RELEVANCE_CRITERION_ID,
   ISSUER_RELEVANCE_RULE_IDS,
-  MARKET_ANCHOR_RULE_IDS,
   SECTION_DEFINING_RULE_IDS,
   MAX_CONTENT_CHARS,
   rejectEmptySource,
   renderArticleTickerContext,
   scoreFromEvaluations,
   sectionsClosedToSource,
+  type ArticleSubjectJudgment,
   type CriterionEvaluation,
 } from "./llm-classify-section.js";
 
@@ -56,6 +62,11 @@ const evaluate = (matchedIds: string[]): CriterionEvaluation[] =>
     matched: matchedIds.includes(id),
     note: matchedIds.includes(id) ? "evidence present" : "absent",
   }));
+
+const subjectOf = (
+  kind: ArticleSubjectKind,
+  note = `about the ${kind}`,
+): ArticleSubjectJudgment => ({ kind, note });
 
 describe("buildSectionClassificationMessages", () => {
   it("includes the grouped rules, labels, title, and content", () => {
@@ -152,43 +163,19 @@ describe("buildSectionClassificationMessages", () => {
     );
   });
 
-  it("includes the mandatory issuer-relevance gate only when tickerContext is provided", () => {
-    const withContext = buildSectionClassificationMessages({
+  it("leaves the main-subject question to its own call, even with issuer context", () => {
+    const messages = buildSectionClassificationMessages({
       title: "Rival bank cuts rates",
       content: "A competitor lowered rates.",
       acceptanceCriteria: criteria,
       tickerContext: "Issuer context: collected for ZZAB.",
     });
-    const withoutContext = buildSectionClassificationMessages({
-      title: "Rival bank cuts rates",
-      content: "A competitor lowered rates.",
-      acceptanceCriteria: criteria,
-    });
-
-    expect(String(withContext[1]!.content)).toContain(
-      ISSUER_RELEVANCE_CRITERION_ID,
-    );
-    expect(String(withoutContext[1]!.content)).not.toContain(
-      ISSUER_RELEVANCE_CRITERION_ID,
-    );
-  });
-
-  it("tells the gate to exclude another country's market", () => {
-    const messages = buildSectionClassificationMessages({
-      title: "Vietnam raises treasury deposit allowance",
-      content: "Commercial banks may count half of State Treasury deposits.",
-      acceptanceCriteria: criteria,
-      tickerContext: "Issuer context: collected for ZZAC.",
-    });
     const user = String(messages[1]!.content);
     const system = String(messages[0]!.content);
 
-    expect(user).toContain("Exclude too when the article is about another");
-    expect(user).toContain(
-      "A same-industry company abroad is a coincidental match",
-    );
-    expect(user).toContain("World prices for a commodity the issuer produces");
-    expect(system).toContain("another country's market with no stated tie");
+    expect(user).not.toContain(ARTICLE_SUBJECT_GATE_TEXT);
+    expect(user).not.toContain("decide what the article is mainly about");
+    expect(system).not.toContain("mainly about");
   });
 
   it("appends the product_contract block to the system prompt when a brief is present", () => {
@@ -223,6 +210,92 @@ describe("buildSectionClassificationMessages", () => {
     expect(String(user.content)).not.toContain(
       "x".repeat(MAX_CONTENT_CHARS + 1),
     );
+  });
+});
+
+describe("buildSubjectMessages", () => {
+  it("asks the main-subject question with the issuer context, title, and content", () => {
+    const messages = buildSubjectMessages({
+      title: "Rival bank cuts rates",
+      content: "A competitor lowered rates.",
+      tickerContext: "Issuer context: collected for ZZAB.",
+    });
+    const user = String(messages[1]!.content);
+
+    expect(messages.map((message) => message.role)).toEqual(["system", "user"]);
+    expect(user).toContain("Issuer context: collected for ZZAB.");
+    expect(user).toContain(ARTICLE_SUBJECT_GATE_TEXT);
+    expect(user).toContain("Article title: Rival bank cuts rates");
+    expect(user).toContain("A competitor lowered rates.");
+  });
+
+  it("puts the issuer context before the question and the article after it", () => {
+    const user = String(
+      buildSubjectMessages({
+        title: "Rival bank cuts rates",
+        content: "A competitor lowered rates.",
+        tickerContext: "Issuer context: collected for ZZAB.",
+      })[1]!.content,
+    );
+
+    expect(user.indexOf("Issuer context")).toBeLessThan(
+      user.indexOf(ARTICLE_SUBJECT_GATE_TEXT),
+    );
+    expect(user.indexOf(ARTICLE_SUBJECT_GATE_TEXT)).toBeLessThan(
+      user.indexOf("Article title:"),
+    );
+  });
+
+  it("truncates long content to MAX_CONTENT_CHARS", () => {
+    const user = String(
+      buildSubjectMessages({
+        title: "t",
+        content: "x".repeat(MAX_CONTENT_CHARS + 500),
+        tickerContext: "Issuer context: collected for ZZAB.",
+      })[1]!.content,
+    );
+
+    expect(user).toContain("x".repeat(MAX_CONTENT_CHARS));
+    expect(user).not.toContain("x".repeat(MAX_CONTENT_CHARS + 1));
+  });
+});
+
+describe("ARTICLE_SUBJECT_GATE_TEXT", () => {
+  it("offers every subject kind as a choice", () => {
+    for (const kind of ARTICLE_SUBJECT_KINDS) {
+      expect(ARTICLE_SUBJECT_GATE_TEXT).toContain(`- ${kind}:`);
+    }
+  });
+
+  it("counts another country's market as unrelated", () => {
+    expect(ARTICLE_SUBJECT_GATE_TEXT).toContain(
+      "another country's market with no stated tie to Indonesia",
+    );
+  });
+});
+
+describe("articleSubjectSchema", () => {
+  it("accepts every subject kind", () => {
+    for (const kind of ARTICLE_SUBJECT_KINDS) {
+      expect(
+        articleSubjectSchema.parse({ subject: { kind, note: "a subject" } })
+          .subject.kind,
+      ).toBe(kind);
+    }
+  });
+
+  it("rejects an unknown kind", () => {
+    expect(() =>
+      articleSubjectSchema.parse({
+        subject: { kind: "market", note: "a subject" },
+      }),
+    ).toThrow();
+  });
+
+  it("rejects a blank note", () => {
+    expect(() =>
+      articleSubjectSchema.parse({ subject: { kind: "issuer", note: "  " } }),
+    ).toThrow();
   });
 });
 
@@ -268,46 +341,6 @@ describe("ISSUER_RELEVANCE_RULE_IDS", () => {
       "cl-peer-action",
       "cl-market-overlap",
     ]);
-  });
-});
-
-describe("MARKET_ANCHOR_RULE_IDS", () => {
-  it("references only ids that exist in the seeded criteria", () => {
-    const config = articleAnalysisConfigSchema.parse({});
-    const seededIds = new Set(
-      flattenAcceptanceCriteria(config.acceptanceCriteria).map(
-        (criterion) => criterion.id,
-      ),
-    );
-
-    for (const ruleId of MARKET_ANCHOR_RULE_IDS) {
-      expect(seededIds.has(ruleId)).toBe(true);
-    }
-  });
-
-  it("excludes cl-issuer-side, which measures closeness rather than market membership", () => {
-    expect(MARKET_ANCHOR_RULE_IDS.has("cl-issuer-side")).toBe(false);
-  });
-
-  it("includes rp-market-scope, the only anchor a company-free policy story can match", () => {
-    expect(MARKET_ANCHOR_RULE_IDS.has("rp-market-scope")).toBe(true);
-  });
-
-  it("gives every seeded section an anchor, so no section is unreachable through the override", () => {
-    const config = articleAnalysisConfigSchema.parse({});
-    const criteria = flattenAcceptanceCriteria(config.acceptanceCriteria);
-    const anchoredSections = new Set(
-      criteria
-        .filter((criterion) => MARKET_ANCHOR_RULE_IDS.has(criterion.id))
-        .map((criterion) => criterion.section),
-    );
-
-    for (const section of new Set(criteria.map((c) => c.section))) {
-      expect(
-        anchoredSections.has(section),
-        `section '${section}' has no MARKET_ANCHOR_RULE_IDS entry`,
-      ).toBe(true);
-    }
   });
 });
 
@@ -476,7 +509,28 @@ describe("renderArticleTickerContext", () => {
       "Ministry of Example Affairs (Kemcon, Kementerian Contoh)",
     );
     expect(line).toContain("Indonesia Stock Exchange");
+  });
+
+  it("counts a regulator's rule only when it governs the issuer's own industry", () => {
+    const line = renderArticleTickerContext({
+      symbol: "ZZAG",
+      name: "Contoh Tujuh Tbk",
+      sector: "Energy",
+      industry: "Coal Mining",
+      subIndustry: "Coal Production",
+      businessActivity: "Coal mining",
+      aliases: [],
+      competitors: [],
+      regulators: [{ name: "Ministry of Example Affairs", aliases: [] }],
+    });
+
     expect(line).toContain(
+      "counts only when it governs how companies in ZZAG's own industry operate",
+    );
+    expect(line).toContain(
+      "or for another industry the same body supervises, does not count",
+    );
+    expect(line).not.toContain(
       "even when the article never names the issuer or a competitor",
     );
   });
@@ -504,8 +558,7 @@ describe("issuer-title fallback and section-defining rules", () => {
     const result = scoreFromEvaluations(
       judge(["pf-issuer-subject", "pf-period-stated"]),
       realCriteria(),
-      false,
-      true,
+      { issuerNamedInTitle: true },
     );
 
     expect(result.section).toBeNull();
@@ -515,8 +568,7 @@ describe("issuer-title fallback and section-defining rules", () => {
     const result = scoreFromEvaluations(
       judge(["pf-reported-result", "pf-period-stated", "pf-direction-given"]),
       realCriteria(),
-      false,
-      true,
+      { issuerNamedInTitle: true },
     );
 
     expect(result.section).toBe("issuerPerformance");
@@ -526,8 +578,7 @@ describe("issuer-title fallback and section-defining rules", () => {
     const result = scoreFromEvaluations(
       judge(["dm-parties-named", "dm-terms-stated", "dm-confirmed"]),
       realCriteria(),
-      false,
-      true,
+      { issuerNamedInTitle: true },
     );
 
     expect(result.section).not.toBe("dealsAndMovements");
@@ -553,8 +604,21 @@ describe("issuer-title fallback and section-defining rules", () => {
         { id: "x4", matched: false, note: "n" },
       ],
       custom,
-      false,
-      true,
+      { issuerNamedInTitle: true },
+    );
+
+    expect(result.section).toBe("issuerPerformance");
+  });
+
+  it("keeps the fallback open when the main subject is the issuer", () => {
+    const result = scoreFromEvaluations(
+      judge(["pf-reported-result", "pf-period-stated", "pf-direction-given"]),
+      realCriteria(),
+      {
+        subject: subjectOf("issuer"),
+        issuerNamedInArticle: true,
+        issuerNamedInTitle: true,
+      },
     );
 
     expect(result.section).toBe("issuerPerformance");
@@ -562,6 +626,12 @@ describe("issuer-title fallback and section-defining rules", () => {
 });
 
 describe("buildEvaluationSchema", () => {
+  it("asks only for the rule judgments, not for a main subject", () => {
+    expect(Object.keys(buildEvaluationSchema(allIds).shape)).toEqual([
+      "evaluations",
+    ]);
+  });
+
   it("accepts judgments referencing configured ids", () => {
     const schema = buildEvaluationSchema(allIds);
     const parsed = schema.parse({
@@ -827,34 +897,81 @@ describe("scoreFromEvaluations — qualifying gates and precedence", () => {
     const rejected = scoreFromEvaluations(
       evaluateGated(["ip1", "ip3", "ip4"]),
       gated,
-      false,
-      false,
+      { issuerNamedInTitle: false },
     );
     const kept = scoreFromEvaluations(
       evaluateGated(["ip1", "ip3", "ip4"]),
       gated,
-      false,
-      true,
+      { issuerNamedInTitle: true },
     );
 
     expect(rejected.section).toBeNull();
     expect(kept.section).toBe("industryPulse");
   });
 
-  it("rejects an issuer-named article matching too few of a section's rules", () => {
+  it("keeps the headline fallback when the main subject is the issuer", () => {
     const result = scoreFromEvaluations(
-      evaluateGated(["ip3", "cl3"]),
+      evaluateGated(["ip1", "ip3", "ip4"]),
       gated,
-      false,
-      true,
+      {
+        subject: subjectOf("issuer"),
+        issuerNamedInArticle: true,
+        issuerNamedInTitle: true,
+      },
     );
+
+    expect(result.section).toBe("industryPulse");
+  });
+
+  it.each([
+    ["competitor", "competitiveLandscape", ["cl1", "cl3", "ip3"]],
+    ["industry", "industryPulse", ["ip1", "ip3", "cl3"]],
+  ] as const)(
+    "routes a %s story that clears no gate to its home section",
+    (kind, home, matched) => {
+      const result = scoreFromEvaluations(evaluateGated([...matched]), gated, {
+        subject: subjectOf(kind),
+      });
+
+      expect(result.section).toBe(home);
+      expect(result.reason).toContain(
+        "No section met its qualifying rules; chosen on matched fraction.",
+      );
+    },
+  );
+
+  it("rejects a relevant story whose home section matched no rule", () => {
+    const result = scoreFromEvaluations(evaluateGated(["cl3"]), gated, {
+      subject: subjectOf("industry"),
+    });
+
+    expect(result.section).toBeNull();
+  });
+
+  it("rejects a regulation story when its home section is not configured", () => {
+    const result = scoreFromEvaluations(evaluateGated(["ip3", "cl3"]), gated, {
+      subject: subjectOf("regulation"),
+    });
+
+    expect(result.section).toBeNull();
+    expect(result.reason).toBe(
+      "No section met its qualifying rules; rejected.",
+    );
+  });
+
+  it("rejects an issuer-named article matching too few of a section's rules", () => {
+    const result = scoreFromEvaluations(evaluateGated(["ip3", "cl3"]), gated, {
+      issuerNamedInTitle: true,
+    });
 
     expect(result.section).toBeNull();
     expect(result.reason).toContain("No section met its qualifying rules");
   });
 
   it("still rejects an issuer-named article when no rule matched anywhere", () => {
-    const result = scoreFromEvaluations(evaluateGated([]), gated, false, true);
+    const result = scoreFromEvaluations(evaluateGated([]), gated, {
+      issuerNamedInTitle: true,
+    });
 
     expect(result.section).toBeNull();
     expect(result.score).toBe(0);
@@ -885,278 +1002,339 @@ describe("scoreFromEvaluations — qualifying gates and precedence", () => {
   });
 });
 
-describe("scoreFromEvaluations — issuer-relevance gate", () => {
-  it("does not reject on a failed gate when the headline names the issuer", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "does not mention the issuer",
-      },
-    ];
-
-    const result = scoreFromEvaluations(evaluations, criteria, true, true);
-
-    expect(result.section).not.toBeNull();
-    expect(result.scoreBreakdown.issuerRelevance?.overridden).toBe(true);
-  });
-
-  it("does not reject on a failed gate when the article names a listed regulator", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "does not concern ZZAA or any of its competitors",
-      },
-    ];
-
-    const result = scoreFromEvaluations(
-      evaluations,
-      criteria,
-      true,
-      false,
-      false,
-      new Set(),
-      null,
-      {
-        kind: "regulator",
-        name: "Otoritas Contoh",
-        surfaceForm: "OKC",
-      },
-    );
-
-    expect(result.section).not.toBeNull();
-    expect(result.scoreBreakdown.issuerRelevance?.overridden).toBe(true);
-    expect(result.scoreBreakdown.issuerRelevance?.marketParty).toStrictEqual({
-      kind: "regulator",
-      name: "Otoritas Contoh",
-      surfaceForm: "OKC",
+describe("scoreFromEvaluations — main-subject verdict", () => {
+  it("rejects an article whose main subject is unrelated, quoting the note", () => {
+    const result = scoreFromEvaluations(evaluate(allIds), criteria, {
+      subject: subjectOf("unrelated", "A football league final"),
+      issuerNamedInArticle: true,
+      issuerNamedInTitle: true,
     });
-  });
-
-  it("caps the fit score when relevance rests only on a regulator", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip2", "ip3", "ip4", "ip5"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "does not concern the issuer",
-      },
-    ];
-
-    const result = scoreFromEvaluations(
-      evaluations,
-      criteria,
-      true,
-      false,
-      false,
-      new Set(),
-      null,
-      {
-        kind: "regulator",
-        name: "Otoritas Contoh",
-        surfaceForm: "OKC",
-      },
-    );
-
-    expect(result.section).not.toBeNull();
-    expect(result.score).toBeLessThanOrEqual(0.4);
-    expect(result.reason).toContain("rests only on the regulator");
-  });
-
-  it("does not cap the fit score when a competitor carries the relevance", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip2", "ip3", "ip4", "ip5"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "does not mention the issuer",
-      },
-    ];
-
-    const result = scoreFromEvaluations(
-      evaluations,
-      criteria,
-      true,
-      false,
-      false,
-      new Set(),
-      null,
-      {
-        kind: "competitor",
-        name: "MerekTiga Coffee",
-        surfaceForm: "MerekTiga Coffee",
-      },
-    );
-
-    expect(result.score).toBeGreaterThan(0.4);
-    expect(result.reason).not.toContain("rests only on the regulator");
-  });
-
-  it("does not reject on a failed gate when the article names a listed competitor", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "the article is about Contoh Empat's subsidiary Contoh Empat Global, not a direct competitor",
-      },
-    ];
-
-    const result = scoreFromEvaluations(
-      evaluations,
-      criteria,
-      true,
-      false,
-      false,
-      new Set(),
-      null,
-      {
-        kind: "competitor",
-        name: "Contoh Empat (Persero)",
-        surfaceForm: "Contoh Empat (Persero)",
-      },
-    );
-
-    expect(result.section).not.toBeNull();
-    expect(result.scoreBreakdown.issuerRelevance?.overridden).toBe(true);
-  });
-
-  it("still rejects a failed gate when the article names no listed party", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "unrelated topic",
-      },
-    ];
-
-    const result = scoreFromEvaluations(
-      evaluations,
-      criteria,
-      true,
-      false,
-      false,
-      new Set(),
-      null,
-      null,
-    );
-
-    expect(result.section).toBeNull();
-    expect(result.reason).toContain("not relevant to issuer context");
-  });
-
-  it("rejects when the gate is not matched, even though other criteria matched (quickHits-style false win)", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "unrelated topic",
-      },
-    ];
-
-    const result = scoreFromEvaluations(evaluations, criteria, true);
 
     expect(result.section).toBeNull();
     expect(result.score).toBe(0);
-    expect(result.reason).toContain("not relevant to issuer context");
-    expect(result.reason).toContain("unrelated topic");
+    expect(result.reason).toBe(
+      "Rejected — not about the issuer's business: A football league final.",
+    );
   });
 
-  it("proceeds with normal argmax scoring when the gate is matched", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3", "ip4"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: true,
-        note: "about the issuer",
-      },
-    ];
+  it("does not double the closing period of a note that already has one", () => {
+    const result = scoreFromEvaluations(evaluate(["ip1"]), criteria, {
+      subject: subjectOf("unrelated", "A celebrity's wedding. "),
+    });
 
-    const result = scoreFromEvaluations(evaluations, criteria, true);
+    expect(result.reason).toBe(
+      "Rejected — not about the issuer's business: A celebrity's wedding.",
+    );
+  });
+
+  it("records an unrelated verdict as unmatched in the breakdown", () => {
+    const result = scoreFromEvaluations(evaluate(["ip1"]), criteria, {
+      subject: subjectOf("unrelated", "A football league final"),
+    });
+
+    expect(result.scoreBreakdown.issuerRelevance).toEqual({
+      matched: false,
+      note: "A football league final",
+      subject: "unrelated",
+      overridden: false,
+    });
+  });
+
+  it("fails closed when a verdict was required but is missing", () => {
+    const result = scoreFromEvaluations(evaluate(allIds), criteria, {
+      subject: null,
+      issuerNamedInArticle: true,
+      issuerNamedInTitle: true,
+    });
+
+    expect(result.section).toBeNull();
+    expect(result.reason.startsWith("Rejected — no main-subject verdict")).toBe(
+      true,
+    );
+    expect(result.scoreBreakdown.issuerRelevance).toEqual({
+      matched: false,
+      note: "No judgment returned; treated as not matched.",
+      overridden: false,
+    });
+  });
+
+  it("scores normally and records no verdict when no issuer context was given", () => {
+    const result = scoreFromEvaluations(
+      evaluate(["ip1", "ip3", "ip4"]),
+      criteria,
+    );
 
     expect(result.section).toBe("industryPulse");
     expect(result.score).toBeCloseTo(0.6);
+    expect(result.scoreBreakdown.issuerRelevance).toBeUndefined();
+    expect(result.reason).not.toContain("Main subject");
   });
 
-  it("fails closed when the gate judgment is omitted entirely", () => {
+  it("rejects an issuer verdict when the article never names the issuer", () => {
+    const result = scoreFromEvaluations(evaluate(allIds), criteria, {
+      subject: subjectOf("issuer", "The issuer's new plant"),
+      issuerNamedInArticle: false,
+    });
+
+    expect(result.section).toBeNull();
+    expect(result.reason).toContain(
+      "the article never names the issuer or its known names",
+    );
+    expect(result.scoreBreakdown.issuerRelevance).toEqual({
+      matched: false,
+      note: "The issuer's new plant",
+      subject: "issuer",
+      overridden: false,
+    });
+  });
+
+  it("keeps an issuer verdict when the caller did not check the article for the issuer's name", () => {
     const result = scoreFromEvaluations(
-      evaluate(["ip1", "ip3"]),
+      evaluate(["ip1", "ip3", "ip4"]),
       criteria,
+      { subject: subjectOf("issuer") },
+    );
+
+    expect(result.section).toBe("industryPulse");
+  });
+
+  it.each(["competitor", "industry", "regulation"] as const)(
+    "keeps a %s verdict even when the article never names the issuer",
+    (kind) => {
+      const result = scoreFromEvaluations(
+        evaluate(["ip1", "ip3", "ip4"]),
+        criteria,
+        { subject: subjectOf(kind), issuerNamedInArticle: false },
+      );
+
+      expect(result.section).toBe("industryPulse");
+    },
+  );
+
+  it.each(["issuer", "competitor", "industry", "regulation"] as const)(
+    "records a %s verdict as matched and names it in the reason",
+    (kind) => {
+      const result = scoreFromEvaluations(
+        evaluate(["ip1", "ip3", "ip4"]),
+        criteria,
+        {
+          subject: subjectOf(kind, `about the ${kind}`),
+          issuerNamedInArticle: true,
+        },
+      );
+
+      expect(result.section).toBe("industryPulse");
+      expect(result.score).toBeCloseTo(0.6);
+      expect(result.reason).toContain(` Main subject: ${kind}.`);
+      expect(result.scoreBreakdown.issuerRelevance).toEqual({
+        matched: true,
+        note: `about the ${kind}`,
+        subject: kind,
+        overridden: false,
+      });
+    },
+  );
+
+  it("clamps a long subject note in the breakdown", () => {
+    const result = scoreFromEvaluations(evaluate(["ip1"]), criteria, {
+      subject: subjectOf("industry", "y".repeat(500)),
+    });
+    const note = result.scoreBreakdown.issuerRelevance?.note ?? "";
+
+    expect(note).toHaveLength(240);
+    expect(note.endsWith("…")).toBe(true);
+  });
+});
+
+describe("scoreFromEvaluations — sections closed to the main subject", () => {
+  const subjectCriteria: AcceptanceCriteriaRule[] = [
+    {
+      section: "issuerPerformance",
+      criteria: [
+        { id: "pf1", text: "Include if a result.", qualifying: false },
+      ],
+    },
+    {
+      section: "issuerNews",
+      criteria: [
+        { id: "in1", text: "Include if a development.", qualifying: false },
+      ],
+    },
+    {
+      section: "competitiveLandscape",
+      criteria: [
+        { id: "cl1", text: "Include if a peer acted.", qualifying: false },
+      ],
+    },
+    {
+      section: "industryPulse",
+      criteria: [
+        { id: "ip1", text: "Include if a macro move.", qualifying: false },
+      ],
+    },
+  ];
+
+  const everyRuleMatched: CriterionEvaluation[] = [
+    "pf1",
+    "in1",
+    "cl1",
+    "ip1",
+  ].map((id) => ({ id, matched: true, note: "evidence present" }));
+
+  const openSections = (subject: ArticleSubjectJudgment): string[] =>
+    scoreFromEvaluations(everyRuleMatched, subjectCriteria, {
+      subject,
+      issuerNamedInArticle: true,
+    }).scoreBreakdown.sections.map((section) => section.section);
+
+  it("closes Competitive Landscape to an article about the issuer", () => {
+    expect(openSections(subjectOf("issuer"))).toEqual([
+      "issuerPerformance",
+      "issuerNews",
+      "industryPulse",
+    ]);
+  });
+
+  it.each(["competitor", "industry", "regulation"] as const)(
+    "closes both issuer sections to an article about a %s",
+    (kind) => {
+      expect(openSections(subjectOf(kind))).toEqual([
+        "competitiveLandscape",
+        "industryPulse",
+      ]);
+    },
+  );
+
+  it("sends a competitor story to Competitive Landscape though issuer rules matched", () => {
+    const result = scoreFromEvaluations(everyRuleMatched, subjectCriteria, {
+      subject: subjectOf("competitor"),
+      issuerNamedInArticle: true,
+    });
+
+    expect(result.section).toBe("competitiveLandscape");
+  });
+
+  it("adds the subject's closed sections to the source's", () => {
+    const result = scoreFromEvaluations(everyRuleMatched, subjectCriteria, {
+      subject: subjectOf("competitor"),
+      issuerNamedInArticle: true,
+      excludedSections: new Set(["competitiveLandscape"]),
+    });
+
+    expect(result.section).toBe("industryPulse");
+    expect(
+      result.scoreBreakdown.sections.map((section) => section.section),
+    ).toEqual(["industryPulse"]);
+  });
+
+  it("closes nothing when no issuer context was given", () => {
+    const result = scoreFromEvaluations(everyRuleMatched, subjectCriteria);
+
+    expect(result.section).toBe("issuerPerformance");
+    expect(result.scoreBreakdown.sections).toHaveLength(4);
+  });
+});
+
+describe("scoreFromEvaluations — rejection reason precedence", () => {
+  it("names a non-news article first", () => {
+    const result = scoreFromEvaluations([], criteria, {
+      subject: null,
+      nonNewsClass: "recruitment",
+      foreignSymbolHomonym: true,
+    });
+
+    expect(result.reason).toContain(
+      "carries no news: the article is a recruitment notice",
+    );
+  });
+
+  it("names a symbol collision before a missing verdict", () => {
+    const result = scoreFromEvaluations([], criteria, {
+      subject: null,
+      foreignSymbolHomonym: true,
+    });
+
+    expect(result.reason).toContain("ticker symbol collision");
+    expect(result.reason).not.toContain("main-subject");
+  });
+
+  it("names a missing verdict before an empty rule response", () => {
+    const result = scoreFromEvaluations([], criteria, { subject: null });
+
+    expect(result.reason.startsWith("Rejected — no main-subject verdict")).toBe(
       true,
+    );
+  });
+
+  it("names an unnamed issuer before an empty rule response", () => {
+    const result = scoreFromEvaluations([], criteria, {
+      subject: subjectOf("issuer"),
+      issuerNamedInArticle: false,
+    });
+
+    expect(result.reason).toContain("never names the issuer");
+  });
+
+  it("names an unrelated subject before an empty rule response", () => {
+    const result = scoreFromEvaluations([], criteria, {
+      subject: subjectOf("unrelated", "A film premiere"),
+    });
+
+    expect(result.reason).toBe(
+      "Rejected — not about the issuer's business: A film premiere.",
+    );
+  });
+
+  it("names an empty rule response before a failed gate", () => {
+    const gated: AcceptanceCriteriaRule[] = [
+      {
+        section: "industryPulse",
+        criteria: [{ id: "ip1", text: "Include if macro.", qualifying: true }],
+      },
+    ];
+    const result = scoreFromEvaluations([], gated, {
+      subject: subjectOf("industry"),
+    });
+
+    expect(result.reason).toBe(
+      "Model returned no rule judgments; rejected without a verdict.",
+    );
+  });
+
+  it("names a failed gate before an article that matched nothing", () => {
+    const gated: AcceptanceCriteriaRule[] = [
+      {
+        section: "industryPulse",
+        criteria: [
+          { id: "ip1", text: "Include if macro.", qualifying: true },
+          { id: "ip2", text: "Include if driver named.", qualifying: false },
+        ],
+      },
+    ];
+    const result = scoreFromEvaluations(
+      [
+        { id: "ip1", matched: false, note: "absent" },
+        { id: "ip2", matched: false, note: "absent" },
+      ],
+      gated,
+      { subject: subjectOf("industry") },
     );
 
     expect(result.section).toBeNull();
-    expect(result.reason).toContain("no issuer-relevance verdict");
-  });
-
-  it("does not report an omitted gate judgment as a relevance decision", () => {
-    const result = scoreFromEvaluations(
-      evaluate(["ip1", "ip3"]),
-      criteria,
-      true,
+    expect(result.reason).toBe(
+      "No inclusion rule matched in any section; rejected.",
     );
-
-    expect(result.reason).not.toContain("not relevant to issuer context");
-    expect(result.reason).not.toContain("No judgment returned");
-  });
-
-  it("still reports a judged-false gate as a relevance decision", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "about a different market",
-      },
-    ];
-
-    const result = scoreFromEvaluations(evaluations, criteria, true);
-
-    expect(result.reason).toContain("not relevant to issuer context");
-    expect(result.reason).toContain("about a different market");
-    expect(result.reason).not.toContain("no issuer-relevance verdict");
-  });
-
-  it("is a no-op when requireIssuerRelevance is false, even if a gate id happens to be present", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3", "ip4"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: false,
-        note: "unrelated",
-      },
-    ];
-
-    const result = scoreFromEvaluations(evaluations, criteria);
-
-    expect(result.section).toBe("industryPulse");
-    expect(result.score).toBeCloseTo(0.6);
   });
 });
 
 describe("scoreFromEvaluations — foreign symbol homonym", () => {
-  it("rejects with a collision reason even when every rule matched and the gate passed", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(allIds),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: true,
-        note: "names the issuer symbol",
-      },
-    ];
-
-    const result = scoreFromEvaluations(
-      evaluations,
-      criteria,
-      true,
-      true,
-      true,
-    );
+  it("rejects with a collision reason even when every rule matched and the subject is the issuer", () => {
+    const result = scoreFromEvaluations(evaluate(allIds), criteria, {
+      subject: subjectOf("issuer", "names the issuer symbol"),
+      issuerNamedInArticle: true,
+      issuerNamedInTitle: true,
+      foreignSymbolHomonym: true,
+    });
 
     expect(result.section).toBeNull();
     expect(result.score).toBe(0);
@@ -1164,28 +1342,23 @@ describe("scoreFromEvaluations — foreign symbol homonym", () => {
   });
 
   it("prefers the collision reason over the no-judgments reason", () => {
-    const result = scoreFromEvaluations([], criteria, true, false, true);
+    const result = scoreFromEvaluations([], criteria, {
+      foreignSymbolHomonym: true,
+    });
 
     expect(result.reason).toContain("ticker symbol collision");
     expect(result.reason).not.toContain("no rule judgments");
   });
 
   it("leaves classification untouched when no collision was detected", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(["ip1", "ip3", "ip4"]),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: true,
-        note: "about the issuer",
-      },
-    ];
-
     const result = scoreFromEvaluations(
-      evaluations,
+      evaluate(["ip1", "ip3", "ip4"]),
       criteria,
-      true,
-      false,
-      false,
+      {
+        subject: subjectOf("issuer"),
+        issuerNamedInArticle: true,
+        foreignSymbolHomonym: false,
+      },
     );
 
     expect(result.section).toBe("industryPulse");
@@ -1194,24 +1367,12 @@ describe("scoreFromEvaluations — foreign symbol homonym", () => {
 
 describe("scoreFromEvaluations — stock-market story", () => {
   it("rejects even when the headline names the issuer and every rule matched", () => {
-    const evaluations: CriterionEvaluation[] = [
-      ...evaluate(allIds),
-      {
-        id: ISSUER_RELEVANCE_CRITERION_ID,
-        matched: true,
-        note: "names the issuer",
-      },
-    ];
-
-    const result = scoreFromEvaluations(
-      evaluations,
-      criteria,
-      true,
-      true,
-      false,
-      new Set(),
-      "stock_market",
-    );
+    const result = scoreFromEvaluations(evaluate(allIds), criteria, {
+      subject: subjectOf("issuer", "names the issuer"),
+      issuerNamedInArticle: true,
+      issuerNamedInTitle: true,
+      nonNewsClass: "stock_market",
+    });
 
     expect(result.section).toBeNull();
     expect(result.score).toBe(0);
@@ -1220,15 +1381,10 @@ describe("scoreFromEvaluations — stock-market story", () => {
   });
 
   it("keeps the carries-no-news reason for the other non-news classes", () => {
-    const result = scoreFromEvaluations(
-      [],
-      criteria,
-      true,
-      false,
-      false,
-      new Set(),
-      "recruitment",
-    );
+    const result = scoreFromEvaluations([], criteria, {
+      subject: null,
+      nonNewsClass: "recruitment",
+    });
 
     expect(result.reason).toContain(
       "carries no news: the article is a recruitment notice",
@@ -1241,10 +1397,7 @@ describe("scoreFromEvaluations — excluded sections", () => {
     const result = scoreFromEvaluations(
       evaluate(["ip1", "ip2", "ip3", "ip4", "ip5"]),
       criteria,
-      false,
-      false,
-      false,
-      new Set(["industryPulse"]),
+      { excludedSections: new Set(["industryPulse"]) },
     );
 
     expect(result.section).not.toBe("industryPulse");
@@ -1254,24 +1407,16 @@ describe("scoreFromEvaluations — excluded sections", () => {
     const result = scoreFromEvaluations(
       evaluate(["ip1", "ip2", "ip3", "cl1", "cl2"]),
       criteria,
-      false,
-      false,
-      false,
-      new Set(["industryPulse"]),
+      { excludedSections: new Set(["industryPulse"]) },
     );
 
     expect(result.section).toBe("competitiveLandscape");
   });
 
   it("rejects when every section the article matched is closed to it", () => {
-    const result = scoreFromEvaluations(
-      evaluate(["ip1", "ip2"]),
-      criteria,
-      false,
-      false,
-      false,
-      new Set(["industryPulse", "competitiveLandscape"]),
-    );
+    const result = scoreFromEvaluations(evaluate(["ip1", "ip2"]), criteria, {
+      excludedSections: new Set(["industryPulse", "competitiveLandscape"]),
+    });
 
     expect(result.section).toBeNull();
   });
@@ -1280,27 +1425,20 @@ describe("scoreFromEvaluations — excluded sections", () => {
     const result = scoreFromEvaluations(
       evaluate(["ip1", "ip3", "ip4"]),
       criteria,
-      false,
-      false,
-      false,
-      new Set(),
+      { excludedSections: new Set() },
     );
 
     expect(result.section).toBe("industryPulse");
   });
 });
 
-/**
- * competitiveLandscape carrying its real rule ids, three of which are market anchors. Mirrors the
- * shape the classifier returned for peer-only articles in the 2026-08-04 batch.
- */
-const anchorCriteria: AcceptanceCriteriaRule[] = [
+const peerCriteria: AcceptanceCriteriaRule[] = [
   {
     section: "competitiveLandscape",
     criteria: [
       {
         id: "cl-peer-named",
-        text: "Include if a peer is named.",
+        text: "Include if a peer is the main subject.",
         qualifying: true,
       },
       {
@@ -1327,11 +1465,8 @@ const anchorCriteria: AcceptanceCriteriaRule[] = [
   },
 ];
 
-const anchorEvaluations = (
-  matchedIds: string[],
-  gate: boolean | undefined,
-): CriterionEvaluation[] => {
-  const rows: CriterionEvaluation[] = anchorCriteria.flatMap((rule) =>
+const peerEvaluations = (matchedIds: string[]): CriterionEvaluation[] =>
+  peerCriteria.flatMap((rule) =>
     rule.criteria.map((criterion) => ({
       id: criterion.id,
       matched: matchedIds.includes(criterion.id),
@@ -1339,98 +1474,62 @@ const anchorEvaluations = (
     })),
   );
 
-  if (gate !== undefined) {
-    rows.push({
-      id: ISSUER_RELEVANCE_CRITERION_ID,
-      matched: gate,
-      note: gate ? "concerns the issuer" : "the article is about a competitor",
-    });
-  }
-
-  return rows;
-};
-
-describe("scoreFromEvaluations — market-anchor override of the issuer gate", () => {
-  it("admits a peer-only article the gate rejected once two anchors matched", () => {
+describe("scoreFromEvaluations — competitor stories", () => {
+  it("admits a peer-only story the main subject calls a competitor move", () => {
     const result = scoreFromEvaluations(
-      anchorEvaluations(
-        ["cl-peer-named", "cl-peer-action", "cl-market-overlap"],
-        false,
-      ),
-      anchorCriteria,
-      true,
+      peerEvaluations(["cl-peer-named", "cl-peer-action", "cl-market-overlap"]),
+      peerCriteria,
+      {
+        subject: subjectOf("competitor", "A rival's new plant"),
+        issuerNamedInArticle: false,
+      },
     );
 
     expect(result.section).toBe("competitiveLandscape");
     expect(result.score).toBeCloseTo(0.6);
-    expect(result.reason).toContain("Issuer gate returned false");
-    // cl-peer-action is not an anchor: it reports what the peer did, not where it operates.
+    expect(result.reason).toContain(" Main subject: competitor.");
     expect(result.scoreBreakdown.issuerRelevance).toEqual({
-      matched: false,
-      note: "the article is about a competitor",
-      marketAnchors: 2,
-      overridden: true,
+      matched: true,
+      note: "A rival's new plant",
+      subject: "competitor",
+      overridden: false,
     });
   });
 
-  it("still rejects when only one anchor matched, so a coincidental name match cannot pass", () => {
+  it("keeps a competitor story that clears only part of the gate, ranked by its matched fraction", () => {
     const result = scoreFromEvaluations(
-      anchorEvaluations(["cl-peer-named"], false),
-      anchorCriteria,
-      true,
+      peerEvaluations(["cl-peer-named"]),
+      peerCriteria,
+      { subject: subjectOf("competitor") },
+    );
+
+    expect(result.section).toBe("competitiveLandscape");
+    expect(result.reason).toContain("chosen on matched fraction");
+  });
+
+  it("rejects a partial peer story when no subject verdict was required", () => {
+    const result = scoreFromEvaluations(
+      peerEvaluations(["cl-peer-named"]),
+      peerCriteria,
     );
 
     expect(result.section).toBeNull();
-    expect(result.reason).toContain("not relevant to issuer context");
-    expect(result.scoreBreakdown.issuerRelevance).toEqual({
-      matched: false,
-      note: "the article is about a competitor",
-      marketAnchors: 1,
-      overridden: false,
-    });
+    expect(result.reason).toBe(
+      "No section met its qualifying rules; rejected.",
+    );
   });
 
-  it("overrides an omitted gate judgment on the same evidence bar", () => {
+  it("rejects a story that names a peer in passing when the subject is unrelated", () => {
     const result = scoreFromEvaluations(
-      anchorEvaluations(
-        ["cl-peer-named", "cl-peer-action", "cl-market-overlap"],
-        undefined,
-      ),
-      anchorCriteria,
-      true,
+      peerEvaluations(["cl-peer-named", "cl-peer-action", "cl-market-overlap"]),
+      peerCriteria,
+      {
+        subject: subjectOf("unrelated", "A city marathon sponsored by a rival"),
+      },
     );
 
-    expect(result.section).toBe("competitiveLandscape");
-    expect(result.scoreBreakdown.issuerRelevance?.overridden).toBe(true);
-  });
-
-  it("records the gate without claiming an override when the gate matched", () => {
-    const result = scoreFromEvaluations(
-      anchorEvaluations(
-        ["cl-peer-named", "cl-peer-action", "cl-market-overlap"],
-        true,
-      ),
-      anchorCriteria,
-      true,
-    );
-
-    expect(result.section).toBe("competitiveLandscape");
-    expect(result.reason).not.toContain("Issuer gate returned false");
-    expect(result.scoreBreakdown.issuerRelevance).toEqual({
-      matched: true,
-      note: "concerns the issuer",
-      marketAnchors: 2,
-      overridden: false,
-    });
-  });
-
-  it("omits the issuer-relevance record when the gate was not required", () => {
-    const result = scoreFromEvaluations(
-      anchorEvaluations(["cl-peer-named", "cl-peer-action"], false),
-      anchorCriteria,
-    );
-
-    expect(result.scoreBreakdown.issuerRelevance).toBeUndefined();
+    expect(result.section).toBeNull();
+    expect(result.reason).toContain("not about the issuer's business");
   });
 });
 
@@ -1613,17 +1712,17 @@ describe("criteriaHash", () => {
 });
 
 describe("sectionsClosedToSource", () => {
-  it("closes Issuer Performance when the article never names the issuer", () => {
+  it("closes both issuer sections when the article never names the issuer", () => {
     const closed = sectionsClosedToSource({
       url: "https://news.example.co.id/news/grup-contoh-kkb-national-expo",
       requireIssuerRelevance: true,
       issuerNamedInArticle: false,
     });
 
-    expect([...closed]).toStrictEqual(["issuerPerformance"]);
+    expect([...closed]).toStrictEqual(["issuerPerformance", "issuerNews"]);
   });
 
-  it("leaves Issuer Performance open when the article names the issuer", () => {
+  it("leaves the issuer sections open when the article names the issuer", () => {
     const closed = sectionsClosedToSource({
       url: "https://news.example.co.id/news/bank-contoh-dua-q2",
       requireIssuerRelevance: true,
@@ -1653,6 +1752,16 @@ describe("sectionsClosedToSource", () => {
     expect([...closed]).toStrictEqual(["issuerPerformance"]);
   });
 
+  it("closes only Issuer Performance to a reader-contributed host without issuer context", () => {
+    const closed = sectionsClosedToSource({
+      url: "https://www.readers.id/laba-bersih-naik",
+      requireIssuerRelevance: false,
+      issuerNamedInArticle: false,
+    });
+
+    expect([...closed]).toStrictEqual(["issuerPerformance"]);
+  });
+
   it("lists Issuer Performance once when both rules close it", () => {
     const closed = sectionsClosedToSource({
       url: "https://www.readers.id/laba-bersih-naik",
@@ -1660,7 +1769,7 @@ describe("sectionsClosedToSource", () => {
       issuerNamedInArticle: false,
     });
 
-    expect([...closed]).toStrictEqual(["issuerPerformance"]);
+    expect([...closed]).toStrictEqual(["issuerPerformance", "issuerNews"]);
   });
 });
 
@@ -1688,10 +1797,6 @@ describe("issuerPerformance section", () => {
     }
   });
 
-  it("treats the issuer being the article's subject as a market anchor", () => {
-    expect(MARKET_ANCHOR_RULE_IDS.has("pf-issuer-subject")).toBe(true);
-  });
-
   it("outranks every other section when an issuer earnings article qualifies for both", () => {
     const config = articleAnalysisConfigSchema.parse({});
     const evaluations: CriterionEvaluation[] = flattenAcceptanceCriteria(
@@ -1703,16 +1808,14 @@ describe("issuerPerformance section", () => {
         criterion.section === "dealsAndMovements",
       note: "n",
     }));
-    evaluations.push({
-      id: ISSUER_RELEVANCE_CRITERION_ID,
-      matched: true,
-      note: "issuer",
-    });
 
     const result = scoreFromEvaluations(
       evaluations,
       config.acceptanceCriteria,
-      true,
+      {
+        subject: subjectOf("issuer"),
+        issuerNamedInArticle: true,
+      },
     );
 
     expect(result.section).toBe("issuerPerformance");
@@ -1727,23 +1830,21 @@ describe("issuerPerformance section", () => {
       matched: criterion.section === "issuerPerformance",
       note: "n",
     }));
-    evaluations.push({
-      id: ISSUER_RELEVANCE_CRITERION_ID,
-      matched: true,
-      note: "issuer",
-    });
 
     const result = scoreFromEvaluations(
       evaluations,
       config.acceptanceCriteria,
-      true,
+      {
+        subject: subjectOf("issuer"),
+        issuerNamedInArticle: true,
+      },
     );
 
     expect(result.section).toBe("issuerPerformance");
     expect(result.reason).not.toContain("No section met its qualifying rules");
   });
 
-  it("recovers an issuer article the gate wrongly rejected, via the market anchors", () => {
+  it("is closed to a competitor story even when every issuerPerformance rule matched", () => {
     const config = articleAnalysisConfigSchema.parse({});
     const evaluations: CriterionEvaluation[] = flattenAcceptanceCriteria(
       config.acceptanceCriteria,
@@ -1751,22 +1852,19 @@ describe("issuerPerformance section", () => {
       id: criterion.id,
       matched:
         criterion.section === "issuerPerformance" ||
-        criterion.id === "qh-market-actor",
+        criterion.section === "competitiveLandscape",
       note: "n",
     }));
-    evaluations.push({
-      id: ISSUER_RELEVANCE_CRITERION_ID,
-      matched: false,
-      note: "does not mention the issuer",
-    });
 
     const result = scoreFromEvaluations(
       evaluations,
       config.acceptanceCriteria,
-      true,
+      {
+        subject: subjectOf("competitor"),
+        issuerNamedInArticle: true,
+      },
     );
 
-    expect(result.section).toBe("issuerPerformance");
-    expect(result.scoreBreakdown.issuerRelevance?.overridden).toBe(true);
+    expect(result.section).toBe("competitiveLandscape");
   });
 });

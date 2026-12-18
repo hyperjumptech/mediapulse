@@ -34,6 +34,7 @@ describe("articleAnalysisConfigSchema", () => {
       model: "{{ARTICLE_ANALYSIS_MODEL}}",
       apiKey: "{{AI_API_KEY}}",
       baseUrl: "{{AI_BASE_URL}}",
+      relevanceModel: "openrouter/openai/gpt-6-luna",
     });
   });
 
@@ -159,6 +160,7 @@ describe("articleAnalysisConfigSchema", () => {
       ?.criteria.find((criterion) => criterion.id === "rp-market-scope");
 
     expect(marketScope).toBeDefined();
+    expect(marketScope?.qualifying).toBe(true);
     expect(marketScope?.text).not.toContain(
       "or is taken by a body with authority over that market",
     );

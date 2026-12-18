@@ -8,9 +8,11 @@ import {
   type OnLlmUsage,
 } from "@workspace/agent-runtime";
 import {
+  ARTICLE_SUBJECT_KINDS,
   MEDIAPULSE_NEWSLETTER_SECTIONS,
   NEWSLETTER_SECTION_PRECEDENCE,
   type AnalysisTickerContext,
+  type ArticleSubjectKind,
   type PostAnalysisScoreBreakdown,
 } from "@workspace/agent-data-api-contract";
 import { z } from "zod";
@@ -29,11 +31,7 @@ import {
   textNamesIssuer,
   titleNamesIssuer,
 } from "./utilities/title-names-issuer.js";
-import {
-  isUserGeneratedHost,
-  textNamesMarketParty,
-  type MarketPartyMatch,
-} from "@workspace/utils";
+import { isUserGeneratedHost } from "@workspace/utils";
 
 const carriesNoNewsReason = (label: string): string =>
   `Rejected — carries no news: the article is a ${label} naming the issuer or its market, with no financial, operational, or regulatory fact.`;
@@ -77,23 +75,54 @@ const clampNote = (note: string): string =>
 /** Fallback note when the model omits a judgment for a configured rule. */
 const MISSING_EVALUATION_NOTE = "No judgment returned; treated as not matched.";
 
-/**
- * Reserved id for the mandatory issuer-relevance gate judgment. Not part of
- * `DEFAULT_ACCEPTANCE_CRITERIA` and not operator-editable — code-owned so it can't be
- * edited away, and structural rather than data-driven so it needs no agent-config migration.
- */
-export const ISSUER_RELEVANCE_CRITERION_ID = "gate-issuer-relevance";
+export const ARTICLE_SUBJECT_GATE_TEXT = [
+  "Before judging the rules, decide what the article is mainly about. Judge from the headline and most of the text, not from a name that appears once in passing. Pick exactly one kind:",
+  "- issuer: the article is mainly about the issuer or a company in its corporate group (parent, subsidiary, or brand), even one listed under its own symbol.",
+  "- competitor: the article is mainly about a business move by a company that competes with the issuer in a market the issuer serves in Indonesia, such as a launch, price change, expansion, contract, result, deal, licence, or capacity change. A competitor named in a story about something else does not count. A promotion, discount, prize draw, loyalty reward, or event aimed at consumers is not a business move.",
+  "- industry: the article is mainly about a change across the issuer's own industry in Indonesia, such as demand, prices, supply, capacity, or input costs. World prices of a commodity the issuer produces or buys count. The economy at large, consumers in general, or a foreign regulator's warning do not.",
+  "- regulation: the article is mainly about a rule, licence, tariff, quota, subsidy, court ruling, or enforcement action that governs how companies in the issuer's industry operate. A regulator acting on a different industry it also supervises does not count, nor do rules for listed companies or the stock market in general, nor advice or warnings to the public.",
+  "- unrelated: anything else. This includes a company outside the issuer's market and group; another firm's consumer promotion, discount, or event; share prices, index moves, fund flows, or stock picks; crime, politics, sport, entertainment, science, awards, ceremonies, charity, or a person's wealth; general economic comment not specific to the issuer's industry; and another country's market with no stated tie to Indonesia.",
+  "In the note, name the article's main subject in a few words.",
+].join("\n");
 
-/** Fixed instruction text for the issuer-relevance gate (not persisted, not editable). */
-const ISSUER_RELEVANCE_CRITERION_TEXT =
-  "Include if the article concerns the named issuer, a subsidiary or parent in the issuer's corporate group, a company competing in the issuer's industry, or the conditions under which companies in that industry operate. An article about a competitor or another operator in the issuer's market qualifies even when the issuer itself is never mentioned, and so does one about a group company trading under its own name and exchange symbol. The lists of brands and competitors given above are not exhaustive, so do not reject an article merely because the company it names is absent from them. Exclude when the match is coincidental: a different entity, place, or topic that happens to share the ticker symbol, the company name, or a similar brand. Exclude too when the article is about another country's market: a foreign regulator's rule, a foreign company's results, or demand and pricing in a market the issuer does not serve. A same-industry company abroad is a coincidental match, not a competitor, unless the article ties it to the issuer's own market through trade, supply, ownership, or a stated effect there. World prices for a commodity the issuer produces or buys are the issuer's market and are not foreign.";
+const RELEVANT_SUBJECT_KINDS: ReadonlySet<ArticleSubjectKind> = new Set([
+  "issuer",
+  "competitor",
+  "industry",
+  "regulation",
+]);
+
+const ISSUER_SECTIONS = ["issuerPerformance", "issuerNews"] as const;
+
+const SECTIONS_CLOSED_TO_SUBJECT: Record<
+  ArticleSubjectKind,
+  readonly string[]
+> = {
+  issuer: ["competitiveLandscape"],
+  competitor: ISSUER_SECTIONS,
+  industry: ISSUER_SECTIONS,
+  regulation: ISSUER_SECTIONS,
+  unrelated: [],
+};
+
+const SUBJECT_HOME_SECTION: Record<ArticleSubjectKind, string | null> = {
+  issuer: "issuerNews",
+  competitor: "competitiveLandscape",
+  industry: "industryPulse",
+  regulation: "regulatoryPolicyWatch",
+  unrelated: null,
+};
+
+export type ArticleSubjectJudgment = {
+  kind: ArticleSubjectKind;
+  note: string;
+};
 
 /**
- * The issuer-relevance rule id in each section of `DEFAULT_ACCEPTANCE_CRITERIA`. Code-owned like the
- * global gate so it needs no agent-config migration: when the winning section earns its score on
- * issuer-agnostic rules while its issuer-relevance rule is unmatched, the fit score is capped. This
- * corroborates the single global gate boolean (which the model can false-positive on a coincidental
- * venue or keyword match) with a second judgment the model already makes. `industryPulse` is
+ * The issuer-relevance rule id in each section of `DEFAULT_ACCEPTANCE_CRITERIA`. Code-owned so it
+ * needs no agent-config migration: when the winning section earns its score on issuer-agnostic rules
+ * while its issuer-relevance rule is unmatched, the fit score is capped, which ranks the article
+ * below better-fitting ones in its section. `industryPulse` is
  * macro/sector-wide by design and has no issuer-specific rule, and after the criteria rework
  * `regulatoryPolicyWatch` has none either. A custom config that renames these ids skips the cap.
  *
@@ -119,38 +148,13 @@ export const ISSUER_RELEVANCE_RULE_IDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Per-section rules whose match independently places the article in the issuer's market. Each one
- * asks the model a narrow, concrete question ("does this name a competitor", "is this the market
- * the issuer serves") rather than the global gate's long disjunction, and the model answers them far
- * more reliably: in the 2026-08-04 batch it set `cl-peer-named` true on 23 articles it then rejected
- * through the gate.
- *
- * - Important: `cl-issuer-side` is deliberately absent. It asks whether the issuer itself is on one
- *   side of a peer's move, which measures how close the story runs to the issuer, not whether the
- *   story is in its market at all.
- */
-export const MARKET_ANCHOR_RULE_IDS: ReadonlySet<string> = new Set([
-  "ip-market-named",
-  "pf-issuer-subject",
-  "in-issuer-subject",
-  "cl-peer-named",
-  "cl-market-overlap",
-  "dm-market-link",
-  "dt-operating-change",
-  "qh-market-actor",
-  "rp-market-scope",
-]);
-
-export const MARKET_ANCHOR_OVERRIDE_MIN = 2;
-
-/**
  * The rule in each section's gate that carries the section's substance rather than its topic.
  *
  * Every gate pairs a "what kind of thing is this" rule with a "what happened" rule. The second is
  * the one the issuer-named-in-title fallback may not overrule: an article naming the issuer but
  * reporting no result is not issuer performance, and one naming two companies but no transaction is
- * not a deal. Code-owned like {@link MARKET_ANCHOR_RULE_IDS}, so a custom config that renames these
- * ids simply skips the restriction.
+ * not a deal. Code-owned, so a custom config that renames these ids simply skips the
+ * restriction.
  */
 export const SECTION_DEFINING_RULE_IDS: ReadonlySet<string> = new Set([
   "ip-macro-move",
@@ -192,6 +196,37 @@ export type ArticleSectionClassification = {
   scoreBreakdown: PostAnalysisScoreBreakdown;
 };
 
+export const articleSubjectSchema = z.object({
+  subject: z.object({
+    note: z.string().trim().min(1),
+    kind: z.enum(ARTICLE_SUBJECT_KINDS),
+  }),
+});
+
+const SUBJECT_SYSTEM_PROMPT =
+  "You decide whether a news article belongs in a business newsletter for readers who follow one Indonesian listed company. Read the issuer context, then say what the article is mainly about.";
+
+export const buildSubjectMessages = (params: {
+  title: string;
+  content: string;
+  tickerContext: string;
+}): ModelMessage[] => [
+  { role: "system", content: SUBJECT_SYSTEM_PROMPT },
+  {
+    role: "user",
+    content: [
+      params.tickerContext,
+      "",
+      ARTICLE_SUBJECT_GATE_TEXT,
+      "",
+      `Article title: ${params.title}`,
+      "",
+      "Article content:",
+      params.content.slice(0, MAX_CONTENT_CHARS),
+    ].join("\n"),
+  },
+];
+
 /**
  * Builds the model output schema for one classification, constraining rule ids to the configured
  * set so the model cannot reference an unknown rule.
@@ -225,10 +260,6 @@ const SYSTEM_PROMPT = [
   "Keep each note under 240 characters: one sentence naming the detail, not a paragraph.",
   "Do NOT choose a section or a score; those are computed from your judgments.",
   "Judge every rule independently and return exactly one judgment per rule.",
-  "When a mandatory issuer-relevance gate rule is present, judge it exactly like any other rule:",
-  "true when the article concerns the issuer, one of its competitors, or the conditions of the",
-  "market they share, and false on a coincidental keyword or name match, or when the article's",
-  "subject is another country's market with no stated tie to the issuer's own.",
 ].join(" ");
 
 /**
@@ -323,7 +354,7 @@ export const renderArticleTickerContext = (
         : regulator.name,
     );
     lines.push(
-      `Government bodies that regulate the issuer: ${bodies.join("; ")}. A rule, programme, tariff, quota, or permit decision issued by any of them governs the conditions under which the issuer operates, even when the article never names the issuer or a competitor. Other bodies with authority over ${ticker.symbol}'s market count the same way, even when absent from this list.`,
+      `Government bodies that regulate the issuer: ${bodies.join("; ")}. Most of them also supervise other industries, so a rule, programme, tariff, quota, or permit decision of theirs counts only when it governs how companies in ${ticker.symbol}'s own industry operate. A rule for listed companies or the stock market in general, or for another industry the same body supervises, does not count. Other bodies with authority over ${ticker.symbol}'s industry count the same way, even when absent from this list.`,
     );
   }
 
@@ -353,13 +384,7 @@ export const buildSectionClassificationMessages = (params: {
     "Newsletter sections and inclusion rules:",
     renderCriteria(params.acceptanceCriteria, params.ticker ?? null),
     "",
-    ...(params.tickerContext
-      ? [
-          params.tickerContext,
-          `Mandatory gate — ${ISSUER_RELEVANCE_CRITERION_ID}: ${ISSUER_RELEVANCE_CRITERION_TEXT}`,
-          "",
-        ]
-      : []),
+    ...(params.tickerContext ? [params.tickerContext, ""] : []),
     `Article title: ${params.title}`,
     "",
     "Article content:",
@@ -405,39 +430,64 @@ export const criteriaHash = (
 const capReason = (reason: string): string =>
   reason.length > MAX_REASON_CHARS ? reason.slice(0, MAX_REASON_CHARS) : reason;
 
-/**
- * Derives the section, score, reason, and breakdown from the model's per-rule judgments.
- *
- * Scoring is fully deterministic: each section's score is `matched / total` of its rules, the
- * winning section is the one with the highest matched fraction (ties broken by canonical display
- * order), and an article that matches no rule in any section is rejected (`section: null`).
- *
- * @param evaluations - Per-rule judgments from the model (missing rules count as not matched).
- * @param acceptanceCriteria - The per-section rules the judgments were made against.
- * @param requireIssuerRelevance - When true, rejects unless the model's judgment for
- *   {@link ISSUER_RELEVANCE_CRITERION_ID} is `matched: true`, or at least
- *   {@link MARKET_ANCHOR_OVERRIDE_MIN} of {@link MARKET_ANCHOR_RULE_IDS} matched and stand in for
- *   it. Fails closed when the judgment is missing and the anchors do not clear that bar. Defaults
- *   to `false` for backward compatibility.
- * @param issuerNamedInTitle - When true, a headline naming the issuer falls back to the
- *   best-matching section instead of dropping.
- * @param foreignSymbolHomonym - When true, the article binds the issuer's symbol to a company on
- *   another exchange, so it is rejected outright ahead of every other verdict.
- * @param excludedSections - Sections this source may not win, whatever the model judged. The
- *   article still competes for every other section.
- * @returns The deterministic classification with a self-describing score breakdown carrying every
- *   rule's judgment across all sections, not only the winning one.
- */
+export type ScoringContext = {
+  subject?: ArticleSubjectJudgment | null;
+  issuerNamedInArticle?: boolean;
+  issuerNamedInTitle?: boolean;
+  foreignSymbolHomonym?: boolean;
+  excludedSections?: ReadonlySet<string>;
+  nonNewsClass?: NonNewsClass | null;
+};
+
+const rejectionReason = (params: {
+  nonNewsClass: NonNewsClass | null;
+  foreignSymbolHomonym: boolean;
+  noRuleJudged: boolean;
+  subjectRequired: boolean;
+  subject: ArticleSubjectJudgment | null;
+  issuerSubjectUnnamed: boolean;
+  noSectionQualified: boolean;
+}): string => {
+  if (params.nonNewsClass !== null) {
+    return NON_NEWS_REJECTION_REASONS[params.nonNewsClass];
+  }
+  if (params.foreignSymbolHomonym) {
+    return "Rejected — ticker symbol collision: the article binds this symbol to a company listed on another exchange, not to the issuer.";
+  }
+  if (params.subjectRequired && params.subject === null) {
+    return "Rejected — no main-subject verdict: the model did not say what the article is about, so it failed closed.";
+  }
+  if (params.issuerSubjectUnnamed) {
+    return "Rejected — the model called the issuer the subject, but the article never names the issuer or its known names.";
+  }
+  if (
+    params.subject !== null &&
+    !RELEVANT_SUBJECT_KINDS.has(params.subject.kind)
+  ) {
+    return `Rejected — not about the issuer's business: ${clampNote(params.subject.note).replace(/[.\s]+$/u, "")}.`;
+  }
+  if (params.noRuleJudged) {
+    return "Model returned no rule judgments; rejected without a verdict.";
+  }
+
+  return params.noSectionQualified
+    ? "No section met its qualifying rules; rejected."
+    : "No inclusion rule matched in any section; rejected.";
+};
+
 export const scoreFromEvaluations = (
   evaluations: CriterionEvaluation[],
   acceptanceCriteria: AcceptanceCriteriaRule[],
-  requireIssuerRelevance = false,
-  issuerNamedInTitle = false,
-  foreignSymbolHomonym = false,
-  excludedSections: ReadonlySet<string> = new Set(),
-  nonNewsClass: NonNewsClass | null = null,
-  marketParty: MarketPartyMatch | null = null,
+  context: ScoringContext = {},
 ): ArticleSectionClassification => {
+  const subjectRequired = context.subject !== undefined;
+  const subject = context.subject ?? null;
+  const nonNewsClass = context.nonNewsClass ?? null;
+  const foreignSymbolHomonym = context.foreignSymbolHomonym ?? false;
+  const excludedSections = new Set([
+    ...(context.excludedSections ?? []),
+    ...(subject === null ? [] : SECTIONS_CLOSED_TO_SUBJECT[subject.kind]),
+  ]);
   const flat = flattenAcceptanceCriteria(acceptanceCriteria);
   const evaluationById = new Map<string, CriterionEvaluation>(
     evaluations.map((evaluation) => [evaluation.id, evaluation]),
@@ -454,9 +504,6 @@ export const scoreFromEvaluations = (
   const noteFor = (id: string): string =>
     clampNote(evaluationById.get(id)?.note ?? MISSING_EVALUATION_NOTE);
 
-  // Per-section tallies in specificity order, so every tie-break prefers the narrower section over
-  // a catch-all. Sections absent from the config are skipped, as are sections this source is not
-  // eligible for: the article still competes for every other section rather than being dropped.
   const presentSections = NEWSLETTER_SECTION_PRECEDENCE.filter(
     (sectionId) =>
       !excludedSections.has(sectionId) &&
@@ -479,28 +526,32 @@ export const scoreFromEvaluations = (
       total,
       fraction: total > 0 ? matched / total : 0,
       hasGate: gate.length > 0,
-      // A section with no gate can never qualify; the fallback below covers configs that define none.
       qualified:
         gate.length > 0 && gate.every((criterion) => isMatched(criterion.id)),
     };
   });
 
-  // A section's gate says whether the article is that kind of story at all, so the narrowest
-  // qualifying section wins outright. Matched fraction never decides the section: sections differ in
-  // how demanding their rules are, so comparing fractions across them systematically favours
-  // whichever section is easiest to satisfy rather than whichever fits.
   const qualified = tallies.filter((tally) => tally.qualified);
   const anyGateDefined = tallies.some((tally) => tally.hasGate);
 
-  const definingRuleSatisfied = (sectionId: string): boolean => {
-    const defining = flat.filter(
-      (criterion) =>
-        criterion.section === sectionId &&
-        SECTION_DEFINING_RULE_IDS.has(criterion.id),
-    );
+  const definingRuleSatisfied = (sectionId: string): boolean =>
+    flat
+      .filter(
+        (criterion) =>
+          criterion.section === sectionId &&
+          SECTION_DEFINING_RULE_IDS.has(criterion.id),
+      )
+      .every((criterion) => isMatched(criterion.id));
 
-    return defining.every((criterion) => isMatched(criterion.id));
-  };
+  const issuerSubjectUnnamed =
+    subject?.kind === "issuer" && context.issuerNamedInArticle === false;
+  const subjectRelevant =
+    subject !== null &&
+    RELEVANT_SUBJECT_KINDS.has(subject.kind) &&
+    !issuerSubjectUnnamed;
+  const fallbackAllowed =
+    subjectRelevant ||
+    (subject === null && (context.issuerNamedInTitle ?? false));
 
   let winner = qualified[0];
   if (winner === undefined && !anyGateDefined) {
@@ -510,18 +561,23 @@ export const scoreFromEvaluations = (
       }
     }
   }
-  if (winner === undefined && anyGateDefined && issuerNamedInTitle) {
+  if (winner === undefined && anyGateDefined && fallbackAllowed) {
     for (const tally of tallies) {
-      if (tally.fraction < MIN_ISSUER_FALLBACK_FRACTION) {
-        continue;
-      }
-      if (!definingRuleSatisfied(tally.section)) {
+      if (
+        tally.fraction < MIN_ISSUER_FALLBACK_FRACTION ||
+        !definingRuleSatisfied(tally.section)
+      ) {
         continue;
       }
       if (winner === undefined || tally.fraction > winner.fraction) {
         winner = tally;
       }
     }
+  }
+  if (winner === undefined && subjectRelevant) {
+    winner = tallies.find(
+      (tally) => tally.section === SUBJECT_HOME_SECTION[subject.kind],
+    );
   }
 
   const sections = tallies.map((tally) => ({
@@ -540,71 +596,36 @@ export const scoreFromEvaluations = (
     note: noteFor(criterion.id),
   }));
 
-  // Mandatory issuer-relevance gate: fail closed if required and not explicitly matched true,
-  // including when the model omits the judgment.
-  //
-  // The gate asks one boolean over a long disjunction, and a small classifier answers it as though
-  // it read "does this concern the issuer directly", contradicting the narrow per-section rules it
-  // answers correctly in the same response. So the model's own market anchors can overturn a `false`
-  // gate: when at least MARKET_ANCHOR_OVERRIDE_MIN of them matched, the article is in the issuer's
-  // market on the model's own evidence and the gate is treated as satisfied. A missing gate judgment
-  // still fails closed unless the anchors clear the same bar.
-  const gateMatched = isMatched(ISSUER_RELEVANCE_CRITERION_ID);
-  const marketAnchors = flat.filter(
-    (criterion) =>
-      MARKET_ANCHOR_RULE_IDS.has(criterion.id) && isMatched(criterion.id),
-  ).length;
-  const anchorsOverrideGate =
-    !gateMatched && marketAnchors >= MARKET_ANCHOR_OVERRIDE_MIN;
-  const marketPartyOverridesGate = !gateMatched && marketParty !== null;
-  const issuerRelevanceRejected =
-    foreignSymbolHomonym ||
-    nonNewsClass !== null ||
-    (requireIssuerRelevance &&
-      !gateMatched &&
-      !anchorsOverrideGate &&
-      !marketPartyOverridesGate &&
-      !issuerNamedInTitle);
-
-  const issuerRelevance = requireIssuerRelevance
+  const issuerRelevance = subjectRequired
     ? {
-        matched: gateMatched,
-        note: noteFor(ISSUER_RELEVANCE_CRITERION_ID),
-        marketAnchors,
-        overridden:
-          anchorsOverrideGate ||
-          marketPartyOverridesGate ||
-          (!gateMatched && issuerNamedInTitle),
-        ...(marketPartyOverridesGate && marketParty !== null
-          ? { marketParty }
-          : {}),
+        matched: subjectRelevant,
+        note:
+          subject === null ? MISSING_EVALUATION_NOTE : clampNote(subject.note),
+        ...(subject === null ? {} : { subject: subject.kind }),
+        overridden: false,
       }
     : undefined;
 
-  // No section qualified, no rule matched anywhere, or the issuer-relevance gate failed: reject.
-  const noSectionQualified = winner === undefined && anyGateDefined;
+  const issuerRelevanceRejected =
+    foreignSymbolHomonym ||
+    nonNewsClass !== null ||
+    (subjectRequired && !subjectRelevant);
   const noRuleJudged =
     flat.length > 0 &&
     flat.every((criterion) => !evaluationById.has(criterion.id));
-  const gateVerdictMissing = !evaluationById.has(ISSUER_RELEVANCE_CRITERION_ID);
   if (issuerRelevanceRejected || winner === undefined || winner.matched === 0) {
     return {
       section: null,
       score: 0,
-      reason:
-        nonNewsClass !== null
-          ? NON_NEWS_REJECTION_REASONS[nonNewsClass]
-          : foreignSymbolHomonym
-            ? "Rejected — ticker symbol collision: the article binds this symbol to a company listed on another exchange, not to the issuer."
-            : noRuleJudged
-              ? "Model returned no rule judgments; rejected without a verdict."
-              : issuerRelevanceRejected
-                ? gateVerdictMissing
-                  ? "Rejected — no issuer-relevance verdict: the model returned no judgment for the issuer-relevance gate, so the article failed closed without being judged irrelevant."
-                  : `Rejected — not relevant to issuer context: ${noteFor(ISSUER_RELEVANCE_CRITERION_ID)}.`
-                : noSectionQualified
-                  ? "No section met its qualifying rules; rejected."
-                  : "No inclusion rule matched in any section; rejected.",
+      reason: rejectionReason({
+        nonNewsClass,
+        foreignSymbolHomonym,
+        noRuleJudged,
+        subjectRequired,
+        subject,
+        issuerSubjectUnnamed,
+        noSectionQualified: winner === undefined && anyGateDefined,
+      }),
       scoreBreakdown: {
         section: null,
         matched: 0,
@@ -621,20 +642,14 @@ export const scoreFromEvaluations = (
     (criterion) => criterion.section === winner.section,
   );
 
-  // Corroborate the global issuer gate with the winning section's own issuer-relevance rule: an
-  // article that won a section on issuer-agnostic rules while this rule is unmatched is on-topic but
-  // issuer-irrelevant, so cap its fit score below the ship line without changing the section choice.
   const winnerIssuerRule = winnerCriteria.find((criterion) =>
     ISSUER_RELEVANCE_RULE_IDS.has(criterion.id),
   );
   const issuerRelevanceUnmatched =
     winnerIssuerRule !== undefined && !isMatched(winnerIssuerRule.id);
-  const regulatorOnlyRelevance =
-    marketPartyOverridesGate && marketParty?.kind === "regulator";
-  const score =
-    issuerRelevanceUnmatched || regulatorOnlyRelevance
-      ? Math.min(winner.fraction, ISSUER_UNMATCHED_SCORE_CAP)
-      : winner.fraction;
+  const score = issuerRelevanceUnmatched
+    ? Math.min(winner.fraction, ISSUER_UNMATCHED_SCORE_CAP)
+    : winner.fraction;
 
   const label = labelById.get(winner.section) ?? winner.section;
   const matchedIds = winnerCriteria
@@ -653,12 +668,7 @@ export const scoreFromEvaluations = (
     issuerRelevanceUnmatched && winnerIssuerRule !== undefined
       ? ` Issuer-relevance rule ${winnerIssuerRule.id} unmatched; fit score capped at ${ISSUER_UNMATCHED_SCORE_CAP.toFixed(2)}.`
       : "";
-  const regulatorCapText = regulatorOnlyRelevance
-    ? ` Issuer relevance rests only on the regulator ${marketParty?.name ?? ""}; fit score capped at ${ISSUER_UNMATCHED_SCORE_CAP.toFixed(2)}.`
-    : "";
-  const gateOverrideText = anchorsOverrideGate
-    ? ` Issuer gate returned false but ${String(marketAnchors)} market-anchor rules matched; treated as issuer-relevant.`
-    : "";
+  const subjectText = subject === null ? "" : ` Main subject: ${subject.kind}.`;
   const runnersUp = qualified
     .filter((tally) => tally.section !== winner.section)
     .map((tally) => tally.section);
@@ -666,7 +676,7 @@ export const scoreFromEvaluations = (
     ? ` Chosen as the most specific qualifying section${runnersUp.length > 0 ? ` over ${runnersUp.join(", ")}` : ""}.`
     : " No section met its qualifying rules; chosen on matched fraction.";
   const reason = capReason(
-    `${label} — matched ${winner.matched}/${winner.total}${matchedText}.${selectionText}${missedText}${issuerCapText}${regulatorCapText}${gateOverrideText}`,
+    `${label} — matched ${winner.matched}/${winner.total}${matchedText}.${selectionText}${subjectText}${missedText}${issuerCapText}`,
   );
 
   return {
@@ -711,94 +721,106 @@ export const sectionsClosedToSource = (params: {
     closed.add("issuerPerformance");
   }
   if (params.requireIssuerRelevance && !params.issuerNamedInArticle) {
-    closed.add("issuerPerformance");
+    for (const section of ISSUER_SECTIONS) {
+      closed.add(section);
+    }
   }
 
   return closed;
 };
 
-/**
- * Classifies a single article into one newsletter section (or rejects it) with a computed score.
- *
- * The model only judges each inclusion rule as matched or not; the section, score, reason, and
- * breakdown are computed deterministically by {@link scoreFromEvaluations}.
- *
- * @param params - LLM credentials, the article, and the acceptance criteria.
- * @returns The deterministic classification.
- */
 export const classifyArticleSection = async (params: {
   apiKey: string;
   baseUrl: string;
   model: string;
+  relevanceModel: string;
   title: string;
   content: string;
-  /** Article URL, used to keep reader-contributed posts out of Issuer Performance. */
   url?: string | null;
   acceptanceCriteria: AcceptanceCriteriaRule[];
   ticker?: AnalysisTickerContext | null;
   tickerContext?: string;
   brief?: string;
-  /** Chronicle instrumentation: invoked with token usage per classification. */
   onUsage?: OnLlmUsage;
 }): Promise<ArticleSectionClassification> => {
-  const requireIssuerRelevance = params.tickerContext !== undefined;
+  const tickerContext = params.tickerContext;
+  const requireIssuerRelevance = tickerContext !== undefined;
+  const missingSubject = requireIssuerRelevance ? null : undefined;
 
   const nonNews = nonNewsContentClass(params.title, params.content);
   if (nonNews !== null) {
-    return scoreFromEvaluations(
-      [],
-      params.acceptanceCriteria,
-      requireIssuerRelevance,
-      false,
-      false,
-      new Set(),
-      nonNews,
-    );
+    return scoreFromEvaluations([], params.acceptanceCriteria, {
+      subject: missingSubject,
+      nonNewsClass: nonNews,
+    });
   }
 
-  // Decided before the model is asked: a symbol collision is a fact about the text, and no rule
-  // judgment can change it. Short-circuiting also saves the call.
   if (
     namesForeignSymbolHomonym(
       `${params.title}\n${params.content}`,
       params.ticker ?? null,
     )
   ) {
-    return scoreFromEvaluations(
-      [],
-      params.acceptanceCriteria,
-      requireIssuerRelevance,
-      false,
-      true,
-    );
+    return scoreFromEvaluations([], params.acceptanceCriteria, {
+      subject: missingSubject,
+      foreignSymbolHomonym: true,
+    });
   }
 
   const openai = createOpenAI({
     apiKey: params.apiKey,
     baseURL: params.baseUrl,
   });
+  const recordUsage = (usage: Parameters<typeof extractLlmUsage>[0]): void => {
+    const extracted = extractLlmUsage(usage);
+    if (extracted !== undefined) {
+      params.onUsage?.(extracted);
+    }
+  };
 
-  const criterionIds = [
-    ...new Set(
-      flattenAcceptanceCriteria(params.acceptanceCriteria).map(
-        (criterion) => criterion.id,
-      ),
+  const issuerNamedInArticle = textNamesIssuer(
+    `${params.title}\n${params.content}`,
+    params.ticker ?? null,
+  );
+
+  let subject: ArticleSubjectJudgment | undefined;
+  if (tickerContext !== undefined) {
+    const judged = await generateObject({
+      model: openai(params.relevanceModel),
+      schema: articleSubjectSchema,
+      messages: buildSubjectMessages({
+        title: params.title,
+        content: params.content,
+        tickerContext,
+      }),
+    });
+    recordUsage(judged.usage);
+    subject = judged.object.subject;
+    if (
+      !RELEVANT_SUBJECT_KINDS.has(subject.kind) ||
+      (subject.kind === "issuer" && !issuerNamedInArticle)
+    ) {
+      return scoreFromEvaluations([], params.acceptanceCriteria, {
+        subject,
+        issuerNamedInArticle,
+      });
+    }
+  }
+
+  const ruleIds = new Set(
+    flattenAcceptanceCriteria(params.acceptanceCriteria).map(
+      (criterion) => criterion.id,
     ),
-    ...(requireIssuerRelevance ? [ISSUER_RELEVANCE_CRITERION_ID] : []),
-  ];
-
+  );
   const messages = buildSectionClassificationMessages({
     title: params.title,
     content: params.content,
     acceptanceCriteria: params.acceptanceCriteria,
     ticker: params.ticker ?? null,
-    ...(params.tickerContext ? { tickerContext: params.tickerContext } : {}),
+    ...(tickerContext ? { tickerContext } : {}),
     ...(params.brief !== undefined ? { brief: params.brief } : {}),
   });
-  const schema = buildEvaluationSchema(criterionIds);
-  const ruleIds = new Set(
-    criterionIds.filter((id) => id !== ISSUER_RELEVANCE_CRITERION_ID),
-  );
+  const schema = buildEvaluationSchema([...ruleIds]);
 
   const askOnce = async (): Promise<CriterionEvaluation[]> => {
     const result = await generateObject({
@@ -806,48 +828,27 @@ export const classifyArticleSection = async (params: {
       schema,
       messages,
     });
-    const usage = extractLlmUsage(result.usage);
-    if (usage !== undefined) {
-      params.onUsage?.(usage);
-    }
+    recordUsage(result.usage);
 
     return result.object.evaluations;
   };
 
-  const judgedRuleCount = (evaluations: CriterionEvaluation[]): number =>
-    evaluations.filter((evaluation) => ruleIds.has(evaluation.id)).length;
-
-  const gateJudged = (evaluations: CriterionEvaluation[]): boolean =>
-    evaluations.some(
-      (evaluation) => evaluation.id === ISSUER_RELEVANCE_CRITERION_ID,
-    );
-
   let evaluations = await askOnce();
   if (
-    (ruleIds.size > 0 && judgedRuleCount(evaluations) === 0) ||
-    (requireIssuerRelevance && !gateJudged(evaluations))
+    ruleIds.size > 0 &&
+    !evaluations.some((evaluation) => ruleIds.has(evaluation.id))
   ) {
     evaluations = await askOnce();
   }
 
-  return scoreFromEvaluations(
-    evaluations,
-    params.acceptanceCriteria,
-    requireIssuerRelevance,
-    titleNamesIssuer(params.title, params.ticker ?? null),
-    false,
-    sectionsClosedToSource({
+  return scoreFromEvaluations(evaluations, params.acceptanceCriteria, {
+    subject,
+    issuerNamedInArticle,
+    issuerNamedInTitle: titleNamesIssuer(params.title, params.ticker ?? null),
+    excludedSections: sectionsClosedToSource({
       url: params.url,
       requireIssuerRelevance,
-      issuerNamedInArticle: textNamesIssuer(
-        `${params.title}\n${params.content}`,
-        params.ticker ?? null,
-      ),
+      issuerNamedInArticle,
     }),
-    null,
-    textNamesMarketParty(
-      `${params.title}\n${params.content}`,
-      params.ticker ?? null,
-    ),
-  );
+  });
 };
