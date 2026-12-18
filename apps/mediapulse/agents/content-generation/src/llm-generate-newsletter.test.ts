@@ -22,6 +22,7 @@ import {
   type GenerateNewsletterObjectResult,
   EmptyNewsletterError,
 } from "./llm-generate-newsletter.js";
+import { sameEventGroupsSchema } from "./lib/same-event-dedup.js";
 import type { SelectedArticle } from "./select-articles.js";
 import {
   articleInventorySchema,
@@ -58,6 +59,9 @@ const isSubjectCall = (args: GenerateNewsletterObjectArgs): boolean =>
 
 const isInventoryCall = (args: GenerateNewsletterObjectArgs): boolean =>
   args.schema === articleInventorySchema;
+
+const isSameEventCall = (args: GenerateNewsletterObjectArgs): boolean =>
+  args.schema === sameEventGroupsSchema;
 
 const isSummaryCall = (args: GenerateNewsletterObjectArgs): boolean =>
   args.schema === articleSummarySchema;
@@ -100,9 +104,22 @@ const makeGenerateFn = (
     onInventory?: (
       args: GenerateNewsletterObjectArgs,
     ) => Promise<GenerateNewsletterObjectResult>;
+    onSameEvent?: (
+      args: GenerateNewsletterObjectArgs,
+    ) => Promise<GenerateNewsletterObjectResult>;
   } = {},
 ): GenerateNewsletterObjectFn =>
   vi.fn(async (args: GenerateNewsletterObjectArgs) => {
+    if (isSameEventCall(args)) {
+      if (options.onSameEvent !== undefined) {
+        return options.onSameEvent(args);
+      }
+
+      return {
+        object: { groups: [] },
+        ...(options.usage !== undefined ? { usage: options.usage } : {}),
+      };
+    }
     if (isInventoryCall(args)) {
       if (options.onInventory !== undefined) {
         return options.onInventory(args);
@@ -1297,8 +1314,60 @@ describe("generateNewsletterWithLlm — subject fallback", () => {
 // Token usage and provenance
 // ---------------------------------------------------------------------------
 
+describe("generateNewsletterWithLlm — same-event check", () => {
+  const shippedTitles = (content: string): string[] =>
+    readNewsletterDocument(content)?.sections.flatMap((section) =>
+      section.articles.map((article) => article.title),
+    ) ?? [];
+
+  it("drops the later item of a group the check reports", async () => {
+    const generateObjectFn = makeGenerateFn({
+      onSameEvent: async (args) => {
+        expect(args.prompt).toContain("2. Merger closes");
+
+        return {
+          object: { groups: [{ event: "one merger", items: [2, 3] }] },
+        };
+      },
+    });
+
+    const result = await generateNewsletterWithLlm(
+      testSources,
+      baseConfig,
+      testContext,
+      { generateObjectFn },
+    );
+
+    expect(shippedTitles(result.content)).toEqual([
+      "Rival A expands",
+      "Merger closes",
+    ]);
+  });
+
+  it("ships every item when the check fails", async () => {
+    const generateObjectFn = makeGenerateFn({
+      onSameEvent: async () => {
+        throw new Error("gateway down");
+      },
+    });
+
+    const result = await generateNewsletterWithLlm(
+      testSources,
+      baseConfig,
+      testContext,
+      { generateObjectFn, sleepFn: async () => {} },
+    );
+
+    expect(shippedTitles(result.content)).toEqual([
+      "Rival A expands",
+      "Merger closes",
+      "Nickel shipments rise",
+    ]);
+  });
+});
+
 describe("generateNewsletterWithLlm — token usage and provenance", () => {
-  it("sums token usage across every inventory call, summarizer call and the subject call", async () => {
+  it("sums token usage across every inventory call, summarizer call, the same-event check and the subject call", async () => {
     const generateObjectFn = makeGenerateFn({
       usage: {
         promptTokens: 10,
@@ -1314,7 +1383,7 @@ describe("generateNewsletterWithLlm — token usage and provenance", () => {
       testContext,
       { generateObjectFn },
     );
-    const callCount = testSources.length * 2 + 1;
+    const callCount = testSources.length * 2 + 2;
 
     expect(result.promptTokens).toBe(10 * callCount);
     expect(result.completionTokens).toBe(4 * callCount);
