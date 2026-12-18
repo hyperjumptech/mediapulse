@@ -191,6 +191,38 @@ describe("mapOrganonTickerProfiles", () => {
     expect(profile?.brands).toEqual(["MerekTiga", "Teman"]);
   });
 
+  it("never names a regulator as a brand or subsidiary of the issuer", () => {
+    const facts = [fact("ZZAJ", RDFS_LABEL, "Telekom Contoh")];
+    const parties = [
+      party("ZZAJ", "regulatedBy", "regulator:okc", "OKC", {
+        partyAlias: "Otoritas Keuangan Contoh",
+      }),
+      party(
+        "ZZAJ",
+        "parentOf",
+        "regulator:okc-twin",
+        "Otoritas Keuangan Contoh",
+      ),
+      party("ZZAJ", "operatesBrand", "regulator:okc", "OKC"),
+      party("ZZAJ", "parentOf", "company:anak", "Anak Contoh"),
+      party("ZZAJ", "operatesBrand", "brand:merekempat", "MerekEmpat"),
+    ];
+
+    const profile = mapOrganonTickerProfiles(facts, parties).get("ZZAJ");
+
+    expect(profile?.aliases).toEqual([
+      "ZZAJ",
+      "Telekom Contoh",
+      "MerekEmpat",
+      "Anak Contoh",
+    ]);
+    expect(profile?.brands).toEqual(["MerekEmpat"]);
+    expect(profile?.subsidiaries).toEqual(["Anak Contoh"]);
+    expect(profile?.regulators).toEqual([
+      { name: "OKC", aliases: ["Otoritas Keuangan Contoh"] },
+    ]);
+  });
+
   it("lists produced commodities before inputs and the most specific regulations first, leaving out revoked ones", () => {
     const facts = [
       fact("ZZAA", RDFS_LABEL, "Contoh Tiga Indonesia"),
