@@ -38,6 +38,13 @@ import { statesImplausibleAggregate } from "./lib/implausible-aggregate.js";
 import { lonePointLacksFact } from "./lib/lone-point-substance.js";
 import { lonePointRestatesTitle } from "./lib/lone-point-restates-title.js";
 import { findSummarizedEventMatch } from "./lib/summarized-event-dedup.js";
+import {
+  SAME_EVENT_SYSTEM_PROMPT,
+  buildSameEventPrompt,
+  laterTellings,
+  sameEventGroupsSchema,
+  type SameEventRepeat,
+} from "./lib/same-event-dedup.js";
 import { titleFiguresMissingFromPoints } from "./lib/title-figure-coverage.js";
 import { ungroundedEntities } from "./lib/entities-grounded.js";
 import {
@@ -309,7 +316,8 @@ export interface GeneratedContentWithProvenance extends GeneratedContent {
 export type NewsletterObjectSchema =
   | typeof articleInventorySchema
   | typeof articleSummarySchema
-  | typeof newsletterSubjectSchema;
+  | typeof newsletterSubjectSchema
+  | typeof sameEventGroupsSchema;
 
 /** Minimal arguments for a single `generateObject` call. */
 export type GenerateNewsletterObjectArgs = {
@@ -1582,6 +1590,43 @@ export async function generateNewsletterWithLlm(
     );
   }
 
+  const summarizedOutcomes = summaryOutcomes.flatMap((outcome) =>
+    outcome.status === "summarized" ? [outcome] : [],
+  );
+  let sameEventRepeats = new Map<number, SameEventRepeat>();
+  if (summarizedOutcomes.length > 1) {
+    try {
+      const sameEventResult = await retryWithBackoff(
+        async () =>
+          generateFn({
+            model: openai(config.model.sameEventModel),
+            schema: sameEventGroupsSchema,
+            system: SAME_EVENT_SYSTEM_PROMPT,
+            prompt: buildSameEventPrompt(summarizedOutcomes),
+            maxRetries: 0,
+            timeout: requestTimeoutMs,
+          }),
+        retry,
+        isRetryableLlmError,
+        { sleepFn: deps.sleepFn },
+      );
+      addUsage(tokenTotals, sameEventResult.usage);
+      sameEventRepeats = laterTellings(
+        sameEventGroupsSchema.parse(sameEventResult.object).groups,
+        summarizedOutcomes.length,
+      );
+    } catch (err) {
+      logger.warn(
+        {
+          tickerId: context.tickerId,
+          err,
+          event: "same_event_check_failed",
+        },
+        "Same-event check failed after retries; shipping without it",
+      );
+    }
+  }
+
   const articlesBySection = new Map<
     NewsletterSectionKey,
     NewsletterArticle[]
@@ -1591,11 +1636,27 @@ export async function generateNewsletterWithLlm(
   let repeatedClaimsDropped = 0;
   const keptEvents: { title: string; points: readonly string[] }[] = [];
   let translatedDuplicatesDropped = 0;
-  for (const outcome of summaryOutcomes) {
-    if (outcome.status !== "summarized") {
+  let sameEventDuplicatesDropped = 0;
+  for (const [index, outcome] of summarizedOutcomes.entries()) {
+    const { source } = outcome.entry;
+
+    const repeat = sameEventRepeats.get(index);
+    if (repeat !== undefined) {
+      sameEventDuplicatesDropped += 1;
+      logger.info(
+        {
+          tickerId: context.tickerId,
+          sectionKey: outcome.entry.sectionKey,
+          url: source.url,
+          title: outcome.title,
+          matchedTitle: summarizedOutcomes[repeat.keptIndex]?.title,
+          sameEvent: repeat.event,
+          event: "same_event_duplicate_dropped",
+        },
+        "Dropped article: it reports an event another item in this issue already covers",
+      );
       continue;
     }
-    const { source } = outcome.entry;
 
     // Source-level dedup compared each publisher's own title, so it cannot see that an Indonesian
     // report and an English one are the same story. Both headings are English by now, so the pair
@@ -1645,6 +1706,17 @@ export async function generateNewsletterWithLlm(
     bucket.push(article);
     articlesBySection.set(outcome.entry.sectionKey, bucket);
     selectedSources.push(source);
+  }
+
+  if (sameEventDuplicatesDropped > 0) {
+    logger.info(
+      {
+        tickerId: context.tickerId,
+        sameEventDuplicatesDropped,
+        event: "same_event_duplicates_dropped",
+      },
+      `Dropped ${String(sameEventDuplicatesDropped)} article(s) reporting an event already in this issue`,
+    );
   }
 
   if (translatedDuplicatesDropped > 0) {

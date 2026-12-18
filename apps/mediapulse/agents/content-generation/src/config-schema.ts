@@ -14,6 +14,13 @@ const modelSchema = z
       .string()
       .default("{{CONTENT_GENERATION_MODEL}}")
       .describe("Model id for newsletter generation."),
+    sameEventModel: z
+      .string()
+      .min(1)
+      .default("openrouter/openai/gpt-6-luna")
+      .describe(
+        "Model id for the check that finds items in one issue reporting the same event.",
+      ),
     baseUrl: z
       .string()
       .min(1)
