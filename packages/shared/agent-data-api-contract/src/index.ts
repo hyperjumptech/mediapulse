@@ -13,6 +13,7 @@ export {
 } from "./agent-data-api-manifest.js";
 export {
   ANALYSIS_GET_DATA_SOURCE_LIMIT_MAX,
+  ARTICLE_SUBJECT_KINDS,
   analysisDataSourceSchema,
   analysisTickerContextSchema,
   analysisTickerPartySchema,
@@ -23,6 +24,7 @@ export {
   postAnalysisScoreBreakdownSchema,
   type AnalysisTickerContext,
   type AnalysisTickerParty,
+  type ArticleSubjectKind,
   type GetAnalysisQuery,
   type GetAnalysisResponse,
   type PostAnalysisBody,

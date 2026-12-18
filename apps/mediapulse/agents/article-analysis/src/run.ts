@@ -215,6 +215,7 @@ export async function run(
                 apiKey: config.acceptance.apiKey,
                 baseUrl: config.acceptance.baseUrl,
                 model: config.acceptance.model,
+                relevanceModel: config.acceptance.relevanceModel,
                 title: dataSource.title,
                 content: classifiedText,
                 url: dataSource.url,
