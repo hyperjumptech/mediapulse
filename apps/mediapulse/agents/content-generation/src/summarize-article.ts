@@ -32,7 +32,7 @@ export const SUMMARIZE_ARTICLE_SYSTEM_PROMPT = `You extract the key facts from a
 
 Return a title and up to ${String(MAX_POINTS_PER_ARTICLE)} points. Each point must be at most ${String(MAX_POINT_LENGTH)} characters. Return no points at all when the article carries none worth reporting.
 
-For the title: translate the article's own title into English faithfully. Do not paraphrase, summarize, rewrite, or shorten it beyond the translation. If the title is already in English, return it unchanged. Keep every number, percentage, currency figure, date, ticker symbol, and proper noun exactly as written. Remove any trailing publisher or site name, such as a "- Publisher", "| Site", or "— Outlet" at the end; never keep the source name in the title.
+For the title: translate the article's own title into plain English, as a news headline that says who did what. Keep its meaning and every number, percentage, currency figure, date, ticker symbol, and proper noun exactly as written, and add nothing the title does not say. Drop clickbait the source adds around the news: exclamations such as "Great!" or "Check your wallet!", teasers such as "Here's the list" or "This is why", and questions aimed at the reader. Use sentence case and no exclamation mark. Remove any trailing publisher or site name, such as a "- Publisher", "| Site", or "— Outlet" at the end; never keep the source name in the title.
 
 Indonesian quantity words carry a magnitude and have no one-word English equivalent, so render them at the size they actually mean, in a title and in a point alike: "belasan" is 11 to 19, "puluhan" is tens, "ratusan" is hundreds, "ribuan" is thousands, and "jutaan" is millions. Write "more than ten companies" for "belasan perusahaan", never "dozens", which reads as twenty-four or more. Never make a vague quantity firmer or larger than the source states.
 
@@ -63,6 +63,8 @@ A feature whose headline names no company is the exception to that rule. When th
 Never write a point about what the article does not say, does not detail, leaves unexplained, or reports as unclear. An absence of information is not a fact. Never write a point whose only content is potential, ambition, or the need for a strategy: every point must carry a number, a name, a date, or a decision.
 
 Lead with the concrete thing: the number, the name, the decision, the change. Cut throat-clearing ("The article reports that", "It is worth noting"), scene-setting, and hedging. Use plain language a busy reader understands at a glance, and expand jargon the first time it appears.
+
+Write like a wire reporter, not a press release. Use short sentences and plain verbs such as is, has, said, rose, fell, signed, and plans. Never use inflated or promotional words such as strengthens, boosts, robust, significant, pivotal, landscape, showcase, commitment, synergy, or ecosystem, unless the article uses the word as the name of a measured thing. Never end a point with an -ing phrase that explains why it matters, such as "highlighting its growth" or "underscoring its commitment". No em dashes.
 
 One fact per point, except the one point that names the items a list headline promises. No bullet characters, no leading dashes, no trailing citations.
 
