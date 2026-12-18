@@ -457,16 +457,25 @@ export const mapOrganonTickerProfiles = (
   const profiles = new Map<string, TickerProfileRecord>();
   for (const [ticker, facts] of factsByTicker) {
     const relations = partiesByTicker.get(ticker);
-    const brands = partiesOf(relations, RELATIONS.operatesBrand);
-    const subsidiaries = partiesOf(relations, RELATIONS.parentOf);
+    const regulatorNames = new Set(
+      namesOfParties(partiesOf(relations, RELATIONS.regulatedBy)).map((name) =>
+        name.toLowerCase(),
+      ),
+    );
+    const ownPartiesOf = (relation: string): LinkedParty[] =>
+      partiesOf(relations, relation).filter(
+        (party) => !regulatorNames.has(party.name.toLowerCase()),
+      );
+    const brands = ownPartiesOf(RELATIONS.operatesBrand);
+    const subsidiaries = ownPartiesOf(RELATIONS.parentOf);
     const market = marketByTicker.get(ticker);
     const aliases = dedupeCaseInsensitive([
       ticker,
       ...allValues(facts, RDFS_LABEL),
       ...allValues(facts, `${MP}legalName`),
       ...allValues(facts, DCTERMS_ALTERNATIVE),
-      ...namesOfParties(partiesOf(relations, RELATIONS.operatesBrand)),
-      ...namesOfParties(partiesOf(relations, RELATIONS.parentOf)),
+      ...namesOfParties(brands),
+      ...namesOfParties(subsidiaries),
     ]);
     profiles.set(ticker, {
       companyOverview: pickText(facts, "companyOverview", "en"),
