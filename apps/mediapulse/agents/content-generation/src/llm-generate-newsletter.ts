@@ -49,6 +49,7 @@ import { dropRepeatedClaims } from "./lib/repeated-claim-dedup.js";
 import { dropStaleForSection } from "./lib/section-freshness.js";
 import { retryWithBackoff } from "./lib/retry.js";
 import { sanitizeArticleTitle } from "./lib/sanitize-article-title.js";
+import { looksUntranslated } from "./lib/untranslated-title.js";
 import { sanitizeSummaryPoints } from "./lib/sanitize-summary-points.js";
 import { isMetaPoint } from "./lib/meta-point.js";
 import { pointsOmitStatedFigures } from "./lib/material-figure-coverage.js";
@@ -499,6 +500,9 @@ const buildOverlongPointDirective = (points: readonly string[]): string =>
 const LONE_POINT_RESTATES_TITLE_DIRECTIVE =
   "\n\nYour previous summary of this article produced a single point that repeats the heading and adds nothing to it. Report a fact the heading does not already state. If the article carries none, return no points at all.";
 
+const buildUntranslatedTitleDirective = (title: string): string =>
+  `\n\nYour previous title was left in Indonesian: "${title}". Translate it into plain English. Keep every name and figure as written.`;
+
 const buildTitleFigureDirective = (title: string): string =>
   `\n\nYour previous summary of this article stated no point carrying a figure its heading names: "${title}". Report that figure in one of your points, with the base it moved from when the article gives one.`;
 
@@ -530,6 +534,7 @@ export const SUMMARY_FAILURE_REASONS = [
   "title_figure_uncovered",
   "implausible_aggregate",
   "points_off_heading",
+  "title_untranslated",
   "llm_error",
 ] as const;
 
@@ -1032,6 +1037,40 @@ export async function generateNewsletterWithLlm(
             "Retrying summary: the model returned no points for a fetched body",
           );
           continue;
+        }
+
+        if (looksUntranslated(articleTitle)) {
+          if (
+            requestRetry(
+              attempt,
+              "untranslated_title",
+              buildUntranslatedTitleDirective(articleTitle),
+            )
+          ) {
+            logger.info(
+              {
+                tickerId: context.tickerId,
+                sectionKey: entry.sectionKey,
+                url: entry.source.url,
+                title: articleTitle,
+                event: "article_title_untranslated_retry",
+              },
+              "Retrying summary: the title was left in Indonesian",
+            );
+            continue;
+          }
+          logger.warn(
+            {
+              tickerId: context.tickerId,
+              sectionKey: entry.sectionKey,
+              url: entry.source.url,
+              title: articleTitle,
+              event: "article_title_untranslated",
+            },
+            "Dropped article: the title was left in Indonesian",
+          );
+
+          return failed("title_untranslated");
         }
 
         // A stray non-Latin glyph or a point cut off against the length budget ships as visibly
