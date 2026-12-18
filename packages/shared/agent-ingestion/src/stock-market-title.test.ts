@@ -30,6 +30,10 @@ describe("isStockMarketTitle", () => {
     "Sederet Saham Tambang yang Masih Undervalued Jelang Akhir Tahun",
     "Is Sample Mining (NYSE:ZZAY) Mine Recovery Setting Up a Rebound?",
     "Example Cloud Solutions (NASDAQ: ZZAZ) Beats Earnings Estimates",
+    "Contoh Keluar, Saham Contoh Mahiya Investama (ZZCA) Anjlok",
+    "Asing Mulai Borong ZZCB Usai Tekanan Jual Sejak September, Harga Masih Sideways",
+    "Begini Gerak Saham ZZCC dan ZZCD Usai Pengumuman Rebalancing Indeks",
+    "BI Buka-bukaan, Ada Modal Asing US$14,13 Miliar Masuk RI",
   ])("matches %s", (title) => {
     expect(isStockMarketTitle(title)).toBe(true);
   });
