@@ -7,6 +7,7 @@
 export const HERMES_ENV_BUILD_TARGET_ORDER = [
   "default",
   "hermes.worker",
+  "orchestration.database",
 ] as const;
 
 /** A single codegen slice key (suffix after `build:` in package.json). */
@@ -16,6 +17,7 @@ export type HermesEnvBuildTargetKey =
 const ORDER_INDEX: Readonly<Record<HermesEnvBuildTargetKey, number>> = {
   default: 0,
   "hermes.worker": 1,
+  "orchestration.database": 2,
 };
 
 const KNOWN_SET = new Set<string>(HERMES_ENV_BUILD_TARGET_ORDER);

@@ -21,8 +21,6 @@ COPY apps ./apps
 RUN pnpm install --frozen-lockfile
 
 ENV ORCHESTRATION_DATABASE_URL="postgresql://localhost:5432/dummy"
-ENV TEMP_ADMIN_USERNAME="dummy"
-ENV TEMP_ADMIN_PASSWORD="dummy"
 ENV HERMES_INTERNAL_API_KEY="dummy-internal-key"
 ENV HERMES_MCP_API_KEY_PEPPER="dummy-mcp-api-key-pepper"
 ENV AGENT_AUTH_API_URL="http://localhost:8080"
@@ -30,7 +28,7 @@ ENV AGENT_AUTH_JWT_SECRET="dummy-jwt-secret-for-build"
 RUN rm -f apps/hermes/dashboard/.env apps/hermes/dashboard/.env.local && \
     touch apps/hermes/dashboard/.env apps/hermes/dashboard/.env.local
 
-ENV HERMES_ENV_BUILD_TARGETS=default
+ENV HERMES_ENV_BUILD_TARGETS=default,orchestration.database
 RUN pnpm exec turbo build --filter=@hermes/dashboard --env-mode=loose
 
 ARG NODE_VERSION=24.12.0

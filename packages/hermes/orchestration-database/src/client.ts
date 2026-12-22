@@ -1,7 +1,7 @@
 import { PrismaClient } from "../client/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
-import { env } from "@hermes/env";
+import { env } from "@hermes/env/orchestration-database";
 import { getDatabaseParams } from "./utils";
 
 /**

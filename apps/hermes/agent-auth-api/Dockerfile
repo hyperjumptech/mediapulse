@@ -7,7 +7,7 @@ RUN npm install -g bun
 RUN pnpm install --frozen-lockfile
 
 ENV ORCHESTRATION_DATABASE_URL="postgresql://localhost:5432/dummy"
-ENV HERMES_ENV_BUILD_TARGETS=default
+ENV HERMES_ENV_BUILD_TARGETS=default,orchestration.database
 
 RUN pnpm exec turbo build --filter=@hermes/agent-auth-api --env-mode=loose
 

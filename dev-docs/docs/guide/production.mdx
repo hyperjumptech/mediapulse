@@ -81,8 +81,6 @@ Deploy in this order: **agent-auth-api → agent-registry-api → dashboard → 
 | `AGENT_AUTH_JWT_SECRET`            | _(random 32+ chars)_                  | Signs and verifies JWTs for `POST /api/token` and `POST /api/verify`.                                                       |
 | `HERMES_INTERNAL_API_KEY`          | _(random secret, e.g. openssl)_       | Preset shared secret: Bearer on `POST /api/token` for Hermes worker/dashboard minting (same value on dashboard and worker). |
 | `HERMES_INTERNAL_API_KEY_PREVIOUS` | _(optional; old key during rotation)_ | Temporary previous preset accepted on `POST /api/token` only during coordinated key rotation rollouts.                      |
-| `TEMP_ADMIN_USERNAME`              | _(strong username)_                   | Required by `@hermes/env` shared schema; not used for API routes on this service after removal of API-key CRUD.             |
-| `TEMP_ADMIN_PASSWORD`              | _(strong password)_                   | Required by `@hermes/env` (same pair as other Hermes services).                                                             |
 | `PORT`                             | `8080`                                | HTTP port (default in code).                                                                                                |
 
 ---
@@ -101,8 +99,6 @@ Deploy in this order: **agent-auth-api → agent-registry-api → dashboard → 
 | ---------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ORCHESTRATION_DATABASE_URL` | `postgresql://…?schema=orchestration` | Same orchestration DB as auth API / dashboard.                                                                                                                    |
 | `HERMES_INTERNAL_API_KEY`    | _(same preset as dashboard + worker)_ | **Required** by `@hermes/env` for any app that imports it; registry uses Bearer JWT verification via auth API, but the shared schema still expects this variable. |
-| `TEMP_ADMIN_USERNAME`        | _(same as auth API)_                  | Required by `@hermes/env` (same values as other Hermes services using the merged env).                                                                            |
-| `TEMP_ADMIN_PASSWORD`        | _(same as auth API)_                  | Same as auth API.                                                                                                                                                 |
 | `AGENT_AUTH_API_URL`         | `https://agent-auth-api.example.com`  | Public URL of agent-auth-api (JWT verification on `POST /api/agents/register`).                                                                                   |
 | `PORT`                       | `8082`                                | HTTP port (default in code).                                                                                                                                      |
 
@@ -121,8 +117,6 @@ Deploy in this order: **agent-auth-api → agent-registry-api → dashboard → 
 | Variable                           | Example value                         | Explanation                                                                                                                                         |
 | ---------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ORCHESTRATION_DATABASE_URL`       | `postgresql://…?schema=orchestration` | Orchestration DB.                                                                                                                                   |
-| `TEMP_ADMIN_USERNAME`              | _(same as auth API)_                  | Pipeline / dashboard admin auth.                                                                                                                    |
-| `TEMP_ADMIN_PASSWORD`              | _(same as auth API)_                  | Same as auth API.                                                                                                                                   |
 | `AGENT_AUTH_API_URL`               | `https://agent-auth-api.example.com`  | Required with **`HERMES_INTERNAL_API_KEY`** for manual pipeline runs (JWT minting).                                                                 |
 | `HERMES_INTERNAL_API_KEY`          | _(same preset as worker + auth API)_  | Shared secret for **`POST /api/token`** when a user runs a pipeline from the UI. Generate once per environment; not stored in the orchestration DB. |
 | `HERMES_INTERNAL_API_KEY_PREVIOUS` | _(optional; old key during rotation)_ | Temporary previous key for decrypt fallback and token mint overlap during zero-downtime rotation.                                                   |
@@ -137,7 +131,7 @@ Deploy in this order: **agent-auth-api → agent-registry-api → dashboard → 
 
 This process has **no HTTP port** and **no `GET /health`** — use **process-level** liveness in your deploy or scheduler host (see [HTTP liveness](#http-liveness-get-health) above).
 
-Merge **`packages/hermes/env/env.example`** with **`packages/hermes/env/env.hermes-worker.example`** in the runtime environment (same pattern as `merge-env-examples.sh`).
+Set the keys from **`packages/hermes/env/env.hermes-worker.example`**. The worker does not need the dashboard's keys from `env.example`.
 
 | Step                 | Command                                                                                                 |
 | -------------------- | ------------------------------------------------------------------------------------------------------- |

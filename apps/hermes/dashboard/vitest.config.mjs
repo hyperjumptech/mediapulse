@@ -8,8 +8,6 @@ export default defineConfig({
     env: {
       ORCHESTRATION_DATABASE_URL:
         "postgresql://postgres:postgres@localhost:5432/hermes?schema=orchestration",
-      TEMP_ADMIN_USERNAME: "test",
-      TEMP_ADMIN_PASSWORD: "testtest",
       HERMES_DATA_SOURCE_MAX_TAKE: "5000",
       HERMES_INTERNAL_API_KEY: "test-hermes-internal-api-key",
       HERMES_MCP_API_KEY_PEPPER: "test-mcp-api-key-pepper",

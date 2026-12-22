@@ -21,8 +21,6 @@ vi.mock("@hermes/env", () => ({
     AGENT_AUTH_API_URL: "http://localhost:8080",
     AGENT_AUTH_JWT_SECRET: "test-jwt-secret-for-index-test-at-least-16-chars",
     HERMES_INTERNAL_API_KEY: "test-internal-key-for-index-test",
-    TEMP_ADMIN_USERNAME: "test-admin",
-    TEMP_ADMIN_PASSWORD: "test-password",
     PORT: 8080,
   },
 }));

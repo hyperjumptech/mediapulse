@@ -12,7 +12,6 @@ export const env = createEnv({
     AGENT_PUBLIC_URL: z.string().min(1),
     DOMAIN_INTEGRATION_API_KEY: z.string().min(1),
     DOMAIN_INTEGRATION_ID: z.string().min(1),
-    REGISTRATION_EMAIL: z.string().min(1),
   },
   client: {
   },
