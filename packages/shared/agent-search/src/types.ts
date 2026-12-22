@@ -15,7 +15,7 @@ export interface SearchProviderResult {
   hits: SearchHit[];
   /**
    * Provider-reported credits consumed by this response (Serper's `credits`).
-   * Undefined for providers that do not report usage.
+   * Undefined when the response does not report usage.
    */
   credits?: number;
 }
@@ -29,7 +29,7 @@ export interface SearchProviderLogger {
 /** Shared per-request context for search provider adapters. */
 export interface SearchProviderContext {
   gotClient: typeof got;
-  /** Locale for this request. Serper uses gl/hl; Tavily/Exa ignore it. */
+  /** Locale for this request. Serper uses gl/hl. */
   locale: SearchLocale;
   /** Zero-based round index used to advance pagination on repeat rounds. */
   page: number;

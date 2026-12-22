@@ -6,14 +6,14 @@ icon: Search
 
 ## Purpose
 
-The data-collection agent fetches **search queries** for a ticker from agent-data-api, runs **web search** (e.g. Serper) and **page content extraction** (e.g. Jina), then stores the collected **data sources** back via agent-data-api for the content-generation agent.
+The data-collection agent fetches **search queries** for a ticker from agent-data-api, runs **web search** and **page content extraction** through Serper, then stores the collected **data sources** back via agent-data-api for the content-generation agent.
 
 ## Features
 
 - **Input:** `tickerId`. Receives bearer token from Hermes.
 - **Fetches** search queries for the ticker from agent-data-api (`/api/v1/data-collection`).
-- **Web search** — Uses Serper (or similar) for search results; requires `SERPER_API_KEY`.
-- **Web fetch** — Uses Jina (or similar) to get page content; requires `JINA_API_KEY`.
+- **Web search** — Uses Serper for search results; requires `SERPER_API_KEY`.
+- **Web fetch** — Uses Serper to get page content; requires `SERPER_API_KEY`.
 - **Stores** collected pages/sources via agent-data-api for content-generation.
 - **Config schema** — Exposes a config schema for pipeline/UI (e.g. search engine settings).
 
@@ -78,7 +78,7 @@ When the provider returns `429` or `5xx`, the limiter enlarges its window by 1.5
 
 ## Pre-fetch ranking and fetch budgets
 
-Before Jina fetch, surviving search hits are ranked by domain reputation, snippet alias matches, SERP position, and host-fatigue penalties from the existing corpus. Config caps:
+Before the fetch, surviving search hits are ranked by domain reputation, snippet alias matches, SERP position, and host-fatigue penalties from the existing corpus. Config caps:
 
 | Setting | Default | Purpose |
 | --- | --- | --- |

@@ -166,7 +166,7 @@ const extractFromFetchMetadata = (
 /**
  * Scans fetched HTML/text for common publication-date signals.
  *
- * @param content - Full page body from Jina.
+ * @param content - Full page body from the fetch provider.
  * @param now - Reference time for range validation.
  */
 const extractFromContent = (content: string, now: Date): Date | null => {

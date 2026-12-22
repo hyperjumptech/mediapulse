@@ -66,8 +66,7 @@ When Mediapulse no longer has the article's body, its quotes aren't checked and 
     "sendFrom": "2026-11-16T00:00:00+07:00",
     "fetch": {
       "providers": [
-        { "provider": "serper", "apiKey": "{{SERPER_API_KEY}}" },
-        { "provider": "diffbot", "apiKey": "{{DIFFBOT_API_KEY}}" }
+        { "provider": "serper", "apiKey": "{{SERPER_API_KEY}}" }
       ]
     }
   }
@@ -86,7 +85,7 @@ The other fields can be left out, because their defaults are plain values.
 | `maxFetchesPerRun` | 200 | Most missing bodies fetched in a run. |
 | `concurrency` | 2 | Articles sent at the same time. |
 | `requestTimeoutMs` | 30000 | Timeout for each Organon call. |
-| `fetch.providers` | Serper, then Diffbot | Fetch chain for missing bodies, from `{{SERPER_API_KEY}}` and `{{DIFFBOT_API_KEY}}`. |
+| `fetch.providers` | Serper | Fetch chain for missing bodies, from `{{SERPER_API_KEY}}`. |
 | `evidenceCheck.enabled` | true | Run the evidence check after sending. |
 | `evidenceCheck.lookbackHours` | 72 | Oldest a send, or its retry, may be for its article to be checked. A job still running after this long is never checked. |
 | `evidenceCheck.maxArticles` | 200 | Most articles checked in a run. Each one is a job read and two SPARQL queries, plus one when the job wrote a market relation. |

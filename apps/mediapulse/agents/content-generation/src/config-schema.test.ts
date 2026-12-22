@@ -28,13 +28,13 @@ describe("ContentGenerationConfigSchema", () => {
     const parsed = ContentGenerationConfigSchema.parse({
       maxFetchesPerRun: 3,
       fetch: {
-        providers: [{ provider: "tavily", apiKey: "sk-fetch" }],
+        providers: [{ provider: "serper", apiKey: "sk-fetch" }],
       },
     });
 
     expect(parsed.maxFetchesPerRun).toBe(3);
     expect(parsed.fetch.providers).toHaveLength(1);
-    expect(parsed.fetch.providers[0]?.provider).toBe("tavily");
+    expect(parsed.fetch.providers[0]?.provider).toBe("serper");
   });
 
   it("still parses a stored legacy fetch provider chain", () => {
@@ -42,9 +42,9 @@ describe("ContentGenerationConfigSchema", () => {
       fetch: {
         providers: [
           {
-            type: "tavily",
-            baseUrl: "https://api.tavily.com",
-            authentication: { type: "bearer", apiKey: "sk-fetch" },
+            type: "serper",
+            baseUrl: "https://scrape.serper.dev",
+            authentication: { type: "none", apiKey: "sk-fetch" },
             rateLimit: { requests: 2, perSeconds: 1 },
           },
         ],
@@ -52,14 +52,14 @@ describe("ContentGenerationConfigSchema", () => {
     });
 
     expect(parsed.fetch.providers[0]).toEqual({
-      provider: "tavily",
+      provider: "serper",
       apiKey: "sk-fetch",
     });
   });
 
   it("rejects a misspelled fetch provider name", () => {
     const result = ContentGenerationConfigSchema.safeParse({
-      fetch: { providers: [{ provider: "diffbott", apiKey: "sk" }] },
+      fetch: { providers: [{ provider: "serperr", apiKey: "sk" }] },
     });
 
     expect(result.success).toBe(false);
@@ -132,13 +132,10 @@ describe("ContentGenerationConfigSchema", () => {
 
     const schemaStr = JSON.stringify(jsonSchema);
 
-    expect(schemaStr).toContain(
-      '"enum":["serper","jina","firecrawl","diffbot","tavily","exa"]',
-    );
-    expect(schemaStr).toContain('"const":"firecrawl_selfhosted"');
+    expect(schemaStr).toContain('"enum":["serper"]');
   });
 
-  it("publishes a provider schema identical to the unwrapped union", () => {
+  it("publishes a provider schema identical to the unwrapped object", () => {
     const wrapped = toAgentJsonSchema(z.array(fetchProviderEntrySchema));
     const bare = toAgentJsonSchema(z.array(fetchProviderEntrySchema.out));
 

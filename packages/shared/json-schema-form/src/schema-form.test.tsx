@@ -299,7 +299,7 @@ describe("SchemaForm", () => {
               type: "object",
               required: ["provider", "apiKey"],
               properties: {
-                provider: { type: "string", enum: ["serper", "tavily", "exa"] },
+                provider: { type: "string", enum: ["serper", "other_search"] },
                 apiKey: { type: "string", description: "Provider API key." },
               },
             },
@@ -307,7 +307,7 @@ describe("SchemaForm", () => {
               type: "object",
               required: ["provider", "baseUrl"],
               properties: {
-                provider: { type: "string", const: "firecrawl_selfhosted" },
+                provider: { type: "string", const: "custom_endpoint" },
                 baseUrl: { type: "string", description: "Self-hosted URL." },
               },
             },
@@ -358,12 +358,12 @@ describe("SchemaForm", () => {
       />,
     );
     fireEvent.change(screen.getByLabelText(/Provider/i), {
-      target: { value: "firecrawl_selfhosted" },
+      target: { value: "custom_endpoint" },
     });
 
     // Assert
     expect(onChange).toHaveBeenCalledWith({
-      web_search: [{ provider: "firecrawl_selfhosted", baseUrl: "" }],
+      web_search: [{ provider: "custom_endpoint", baseUrl: "" }],
     });
   });
 

@@ -4,11 +4,8 @@ import {
 } from "@workspace/agent-search";
 import { z } from "zod";
 
-/** Default round-robin pool used for the yield probe (search-capable providers only). */
 const defaultProviderPool: ProviderEntry[] = [
   { provider: "serper", apiKey: "{{SERPER_API_KEY}}" },
-  { provider: "tavily", apiKey: "{{TAVILY_API_KEY}}" },
-  { provider: "exa", apiKey: "{{EXA_API_KEY}}" },
 ];
 
 const webSearchSchema = z

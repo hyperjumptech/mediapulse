@@ -23,10 +23,6 @@ describe("ConfigSchema", () => {
             provider: "serper",
             apiKey: "{{SERPER_API_KEY}}",
           }),
-          expect.objectContaining({
-            provider: "diffbot",
-            apiKey: "{{DIFFBOT_API_KEY}}",
-          }),
         ],
       },
       resilience: {

@@ -88,7 +88,7 @@ describe("countQueryHits", () => {
   it("treats a fully failed provider pool as zero hits", async () => {
     const providers = [
       makeProvider("serper", () => Promise.reject(new Error("402"))),
-      makeProvider("tavily", () => Promise.reject(new Error("429"))),
+      makeProvider("serper-backup", () => Promise.reject(new Error("429"))),
     ];
     const result = await countQueryHits("dead query", {
       providers,
@@ -121,7 +121,7 @@ describe("countQueryHits", () => {
     const creditsSink: CreditsSink = { credits: 0 };
     const providers = [
       makeProvider("serper", () => Promise.reject(new Error("boom"))),
-      makeProvider("tavily", () => Promise.resolve(hitsResult(4, 2))),
+      makeProvider("serper-backup", () => Promise.resolve(hitsResult(4, 2))),
     ];
     const result = await countQueryHits("merektiga coffee", {
       providers,
@@ -132,7 +132,7 @@ describe("countQueryHits", () => {
     });
 
     expect(result.hits).toBe(4);
-    expect(result.provider).toBe("tavily");
+    expect(result.provider).toBe("serper-backup");
     expect(creditsSink.credits).toBe(2);
   });
 });
@@ -157,7 +157,7 @@ describe("searchTopResults", () => {
   it("fails over to the next provider when the first throws", async () => {
     const providers = [
       makeProvider("serper", () => Promise.reject(new Error("boom"))),
-      makeProvider("tavily", () => Promise.resolve(hitsResult(2))),
+      makeProvider("serper-backup", () => Promise.resolve(hitsResult(2))),
     ];
     const results = await searchTopResults("merektiga terbaru", {
       providers,
@@ -172,7 +172,7 @@ describe("searchTopResults", () => {
   it("returns an empty list when the whole pool fails", async () => {
     const providers = [
       makeProvider("serper", () => Promise.reject(new Error("402"))),
-      makeProvider("tavily", () => Promise.reject(new Error("429"))),
+      makeProvider("serper-backup", () => Promise.reject(new Error("429"))),
     ];
     const results = await searchTopResults("dead recon", {
       providers,

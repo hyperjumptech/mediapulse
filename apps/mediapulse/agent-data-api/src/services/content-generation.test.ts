@@ -991,7 +991,7 @@ describe("updateFetchedContent", () => {
     const result = await updateFetchedContent(
       [
         { dataSourceId: "ds-1", content: "Body 1", fetchProvider: "serper" },
-        { dataSourceId: "ds-2", content: "Body 2", fetchProvider: "tavily" },
+        { dataSourceId: "ds-2", content: "Body 2", fetchProvider: "serper" },
       ],
       {
         db: db as unknown as NonNullable<
@@ -1009,7 +1009,7 @@ describe("updateFetchedContent", () => {
     });
     expect(update).toHaveBeenNthCalledWith(2, {
       where: { id: "ds-2" },
-      data: { content: "Body 2", fetchedAt: now, fetchProvider: "tavily" },
+      data: { content: "Body 2", fetchedAt: now, fetchProvider: "serper" },
       select: { registrableDomain: true },
     });
   });
@@ -1100,7 +1100,7 @@ describe("updateFetchedContent", () => {
           fetchProvider: "serper",
           publishedAt: "2026-08-05T02:00:00.000Z",
         },
-        { dataSourceId: "ds-2", content: "Body 2", fetchProvider: "tavily" },
+        { dataSourceId: "ds-2", content: "Body 2", fetchProvider: "serper" },
       ],
       {
         db: db as unknown as NonNullable<

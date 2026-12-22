@@ -4,9 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { ConfigSchema, type ProviderEntry } from "./config-schema";
 
-/** Reads apiKey from a provider entry union (API-key providers carry it). */
 const apiKeyOf = (entry: ProviderEntry | undefined): string | undefined =>
-  entry && "apiKey" in entry ? entry.apiKey : undefined;
+  entry?.apiKey;
 
 describe("ConfigSchema", () => {
   it("exposes the expected Hermes form sections", () => {
@@ -32,8 +31,6 @@ describe("ConfigSchema", () => {
 
     expect(parsed.web_search.map((entry) => entry.provider)).toEqual([
       "serper",
-      "tavily",
-      "exa",
     ]);
     expect(apiKeyOf(parsed.web_search[0])).toBe("{{SERPER_API_KEY}}");
     expect(parsed.web_search_locales).toEqual([{ gl: "id", hl: "id" }]);
@@ -47,7 +44,7 @@ describe("ConfigSchema", () => {
   it("preserves Hermes variable placeholders verbatim", () => {
     const parsed = ConfigSchema.parse({});
 
-    expect(apiKeyOf(parsed.web_search[1])).toBe("{{TAVILY_API_KEY}}");
+    expect(apiKeyOf(parsed.web_search[0])).toBe("{{SERPER_API_KEY}}");
   });
 
   it("keeps other defaults when only one collection field is overridden", () => {
@@ -61,11 +58,15 @@ describe("ConfigSchema", () => {
 
   it("accepts a custom provider pool", () => {
     const parsed = ConfigSchema.parse({
-      web_search: [{ provider: "tavily", apiKey: "tav-key" }],
+      web_search: [
+        { provider: "serper", apiKey: "primary-key" },
+        { provider: "serper", apiKey: "backup-key" },
+      ],
     });
 
     expect(parsed.web_search).toEqual([
-      { provider: "tavily", apiKey: "tav-key" },
+      { provider: "serper", apiKey: "primary-key" },
+      { provider: "serper", apiKey: "backup-key" },
     ]);
   });
 
@@ -73,27 +74,10 @@ describe("ConfigSchema", () => {
     expect(() => ConfigSchema.parse({ web_search: [] })).toThrow();
   });
 
-  it("accepts firecrawl and firecrawl_selfhosted in web_search", () => {
-    const parsed = ConfigSchema.parse({
-      web_search: [
-        { provider: "firecrawl", apiKey: "fire-key" },
-        {
-          provider: "firecrawl_selfhosted",
-          baseUrl: "https://firecrawl.internal",
-        },
-      ],
-    });
-
-    expect(parsed.web_search.map((entry) => entry.provider)).toEqual([
-      "firecrawl",
-      "firecrawl_selfhosted",
-    ]);
-  });
-
-  it("rejects fetch-only providers in web_search", () => {
+  it("rejects a serper entry without an apiKey", () => {
     expect(() =>
       ConfigSchema.parse({
-        web_search: [{ provider: "jina", apiKey: "k" }],
+        web_search: [{ provider: "serper" }],
       }),
     ).toThrow();
   });

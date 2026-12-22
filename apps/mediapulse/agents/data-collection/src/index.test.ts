@@ -24,7 +24,6 @@ vi.mock("@workspace/agent-auth-client", () => ({
 
 vi.mock("@mediapulse/env/agents-data-collection", () => ({
   env: {
-    JINA_API_KEY: "jina-key",
     SERPER_API_KEY: "serper-key",
     AGENT_DATA_API_URL: "http://agent-data-api",
     AGENT_AUTH_API_URL: "http://agent-auth-api",
@@ -131,7 +130,7 @@ const defaultFetchSuccess = [
       searchQueryId: "sq-1",
       searchQueryText: "test query",
       serpIndex: 0,
-      provider: "jina" as const,
+      provider: "serper" as const,
     },
     failures: [],
   },
