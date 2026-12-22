@@ -242,6 +242,51 @@ describe("knowledge-ingestion run", () => {
     ]);
   });
 
+  it("uses the agent's ORGANON_API_URL when the config leaves the URL unset", async () => {
+    const { deps, createIngestionClient } = setup({
+      candidates: [candidate({ tickers: [ZZAB] })],
+    });
+
+    await runWith(
+      { ...deps, organonApiUrl: "https://graph.example.test" },
+      { organonUrl: undefined },
+    );
+
+    expect(createIngestionClient).toHaveBeenCalledWith(
+      expect.objectContaining({ baseUrl: "https://graph.example.test" }),
+    );
+  });
+
+  it("prefers the config URL over the agent's env", async () => {
+    const { deps, createIngestionClient } = setup({
+      candidates: [candidate({ tickers: [ZZAB] })],
+    });
+
+    await runWith(
+      { ...deps, organonApiUrl: "https://env.example.test" },
+      { organonUrl: "https://config.example.test" },
+    );
+
+    expect(createIngestionClient).toHaveBeenCalledWith(
+      expect.objectContaining({ baseUrl: "https://config.example.test" }),
+    );
+  });
+
+  it("asks for nothing and sends nothing when neither the config nor the env gives a URL", async () => {
+    const { deps, dataApi, organon } = setup({
+      candidates: [candidate({ tickers: [ZZAB] })],
+    });
+
+    const result = await runWith(
+      { ...deps, organonApiUrl: " " },
+      { organonUrl: undefined },
+    );
+
+    expect(result).toMatchObject({ success: false });
+    expect(dataApi.organonIngestionCandidates.get).not.toHaveBeenCalled();
+    expect(organon.startIngestion).not.toHaveBeenCalled();
+  });
+
   it("looks up the listed companies once for every ticker the run's articles are placed for", async () => {
     const { deps, organon } = setup({
       candidates: [
