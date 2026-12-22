@@ -36,6 +36,14 @@ describe("runHermesEnvCodegen", () => {
     );
   });
 
+  it("generates the database client schema from its own example", () => {
+    runHermesEnvCodegen("orchestration.database");
+    expect(execSync).toHaveBeenCalledTimes(1);
+    const command = String(vi.mocked(execSync).mock.calls[0]?.[0]);
+    expect(command).toContain("env.orchestration-database.example");
+    expect(command).toContain("orchestration-database.ts");
+  });
+
   it("normalizes each generated file for zod 4", () => {
     vi.mocked(normalizeGeneratedEnvFile).mockClear();
 

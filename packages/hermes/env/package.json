@@ -8,12 +8,17 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "build:default": "HERMES_ENV_BUILD_TARGETS=default tsx scripts/execute-hermes-env-build.ts",
-    "build:hermes-worker": "HERMES_ENV_BUILD_TARGETS=hermes.worker tsx scripts/execute-hermes-env-build.ts"
+    "build:hermes-worker": "HERMES_ENV_BUILD_TARGETS=hermes.worker tsx scripts/execute-hermes-env-build.ts",
+    "build:orchestration-database": "HERMES_ENV_BUILD_TARGETS=orchestration.database tsx scripts/execute-hermes-env-build.ts"
   },
   "exports": {
     "./hermes-worker": {
       "types": "./src/hermes-worker.ts",
       "default": "./src/hermes-worker.ts"
+    },
+    "./orchestration-database": {
+      "types": "./src/orchestration-database.ts",
+      "default": "./src/orchestration-database.ts"
     },
     ".": {
       "types": "./src/index.ts",

@@ -24,6 +24,10 @@ const TARGET_SPECS: Readonly<
     input: "env.hermes-worker.example",
     output: "src/hermes-worker.ts",
   },
+  "orchestration.database": {
+    input: "env.orchestration-database.example",
+    output: "src/orchestration-database.ts",
+  },
 };
 
 /**

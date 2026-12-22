@@ -25,7 +25,6 @@ agent-auth-api is a Hono server that issues **time-limited JWT tokens** (current
 - **AGENT_AUTH_JWT_SECRET** (required) — Secret for signing and verifying invocation JWTs. Required for POST /api/token and POST /api/verify. Use a long random value (e.g. 32+ chars) in production.
 - **HERMES_INTERNAL_API_KEY** — Preset bearer for Hermes dashboard/worker token minting (same value those services use). Optional only if you never use the preset path (not recommended for normal Hermes deployments).
 - **HERMES_INTERNAL_API_KEY_PREVIOUS** (optional) — Temporary previous preset used only during key rotation so `/api/token` can accept both old and new internal Bearer values during rollout.
-- **TEMP_ADMIN_USERNAME** / **TEMP_ADMIN_PASSWORD** — Still required by `@hermes/env` for Hermes apps that share the schema; agent-auth-api does not expose HTTP Basic API-key CRUD on this service.
 
 ## Port
 

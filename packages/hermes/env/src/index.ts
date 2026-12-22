@@ -15,8 +15,6 @@ export const env = createEnv({
     HERMES_INTERNAL_API_KEY: z.string().min(1),
     HERMES_INTERNAL_API_KEY_PREVIOUS: z.string().optional(),
     AGENT_AUTH_JWT_SECRET: z.string().min(1),
-    TEMP_ADMIN_USERNAME: z.string().min(1),
-    TEMP_ADMIN_PASSWORD: z.string().min(1),
     HERMES_DASHBOARD_PUBLIC_URL: z.string().min(1).default("http://localhost:3001"),
     HERMES_RESEND_API_KEY: z.string().optional(),
     HERMES_RESEND_FROM: z.string().optional(),
