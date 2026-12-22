@@ -210,7 +210,7 @@ describe("selectDeployServices", () => {
 });
 
 describe("buildDeployMatrix", () => {
-  it("gives every deployable service a webhook env name", () => {
+  it("names every deployable service after a unique ghcr image", () => {
     // Act
     const matrix = buildDeployMatrix([
       ...APP_DEPLOY_SERVICES,
@@ -219,9 +219,9 @@ describe("buildDeployMatrix", () => {
 
     // Assert
     for (const entry of matrix) {
-      expect(entry.webhook_env).toMatch(/^DEPLOY_WEBHOOK_(APP|AGENT)_[A-Z_]+$/);
+      expect(entry.image).toMatch(/^(app|agent)-[a-z-]+$/);
     }
-    expect(new Set(matrix.map((entry) => entry.webhook_env)).size).toBe(
+    expect(new Set(matrix.map((entry) => entry.image)).size).toBe(
       matrix.length,
     );
   });

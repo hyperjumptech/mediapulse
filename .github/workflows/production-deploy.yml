@@ -130,36 +130,16 @@ jobs:
     needs: [changes, publish]
     if: needs.changes.outputs.any == 'true'
     timeout-minutes: 20
-    # Each service's webhook URL is read from the env var its matrix entry names in `webhook_env`.
-    # A new service needs an entry here as well as in scripts/lib/detect-pr-changes.mjs.
-    env:
-      DEPLOY_WEBHOOK_APP_AGENT_AUTH_API: ${{ secrets.COOLIFY_WEBHOOK_APP_AGENT_AUTH_API }}
-      DEPLOY_WEBHOOK_APP_AGENT_DATA_API: ${{ secrets.COOLIFY_WEBHOOK_APP_AGENT_DATA_API }}
-      DEPLOY_WEBHOOK_APP_AGENT_REGISTRY_API: ${{ secrets.COOLIFY_WEBHOOK_APP_AGENT_REGISTRY_API }}
-      DEPLOY_WEBHOOK_APP_DOMAIN_API: ${{ secrets.COOLIFY_WEBHOOK_APP_DOMAIN_API }}
-      DEPLOY_WEBHOOK_APP_HERMES: ${{ secrets.COOLIFY_WEBHOOK_APP_HERMES }}
-      DEPLOY_WEBHOOK_APP_HERMES_WORKER: ${{ secrets.COOLIFY_WEBHOOK_APP_HERMES_WORKER }}
-      DEPLOY_WEBHOOK_APP_USER_REGISTRATION: ${{ secrets.COOLIFY_WEBHOOK_APP_USER_REGISTRATION }}
-      DEPLOY_WEBHOOK_AGENT_ARTICLE_ANALYSIS: ${{ secrets.COOLIFY_WEBHOOK_AGENT_ARTICLE_ANALYSIS }}
-      DEPLOY_WEBHOOK_AGENT_CONTENT_GENERATION: ${{ secrets.COOLIFY_WEBHOOK_AGENT_CONTENT_GENERATION }}
-      DEPLOY_WEBHOOK_AGENT_DATA_COLLECTION: ${{ secrets.COOLIFY_WEBHOOK_AGENT_DATA_COLLECTION }}
-      DEPLOY_WEBHOOK_AGENT_DELIVERY: ${{ secrets.COOLIFY_WEBHOOK_AGENT_DELIVERY }}
-      DEPLOY_WEBHOOK_AGENT_KNOWLEDGE_INGESTION: ${{ secrets.COOLIFY_WEBHOOK_AGENT_KNOWLEDGE_INGESTION }}
-      DEPLOY_WEBHOOK_AGENT_NEWSLETTER_FEEDBACK: ${{ secrets.COOLIFY_WEBHOOK_AGENT_NEWSLETTER_FEEDBACK }}
-      DEPLOY_WEBHOOK_AGENT_PAGE_COLLECTION: ${{ secrets.COOLIFY_WEBHOOK_AGENT_PAGE_COLLECTION }}
-      DEPLOY_WEBHOOK_AGENT_QUERY_ANALYSIS: ${{ secrets.COOLIFY_WEBHOOK_AGENT_QUERY_ANALYSIS }}
-      DEPLOY_WEBHOOK_AGENT_TICKER_ECHO: ${{ secrets.COOLIFY_WEBHOOK_AGENT_TICKER_ECHO }}
-      DEPLOY_WEBHOOK_AGENT_USER_REGISTRATION: ${{ secrets.COOLIFY_WEBHOOK_AGENT_USER_REGISTRATION }}
     steps:
       - uses: actions/checkout@v6
 
-      - name: Trigger deploy webhooks over one VPN session
+      - name: Deploy over WireGuard
         uses: ./.github/actions/remote-deploy
         with:
           services-json: ${{ needs.changes.outputs.matrix }}
-          webhook-token: ${{ secrets.COOLIFY_WEBHOOK_SECRET }}
-          vpn-config-b64: ${{ secrets.OPENVPN_CONFIG_B64 }}
-          vpn-password: ${{ secrets.OPENVPN_PASSWORD }}
+          coolify-url: http://10.9.0.1:8000
+          coolify-api-token: ${{ secrets.COOLIFY_API_TOKEN }}
+          wireguard-config-b64: ${{ secrets.WIREGUARD_CONFIG_B64 }}
 
   prune:
     name: Prune old images for ${{ matrix.service }}
