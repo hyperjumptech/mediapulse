@@ -36,6 +36,7 @@ FROM node:${NODE_VERSION}-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV="production"
+ENV HOSTNAME="0.0.0.0"
 ENV PORT=3001
 
 RUN addgroup --system --gid 1001 nodejs && \
