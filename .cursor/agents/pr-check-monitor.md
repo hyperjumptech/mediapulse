@@ -45,7 +45,7 @@ Collect from the invoker or environment:
 | **Stop on failure** | Default **no** — keep monitoring until all green. Set to **yes** only when the user explicitly asks to report after the first failed run.                            |
 | **Notify**          | `handoff-only` (default), `paperclip-comment`, `github-pr-comment`, or `both`.                                                                                       |
 
-If no PR exists yet, stop and tell the authoring agent to open the PR first (`open-github-pr` skill).
+If no PR exists yet, stop and tell the authoring agent to open the PR first (`hj-pr` skill).
 
 ## Watch workflow
 

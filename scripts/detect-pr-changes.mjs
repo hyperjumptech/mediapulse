@@ -114,7 +114,6 @@ writeGithubOutput({
   turbo_base_sha: result.turboBaseSha,
   turbo_head_sha: result.turboHeadSha,
   run_prisma_drift: result.runPrismaDrift ? "true" : "false",
-  run_cursor_review: result.runCursorReview ? "true" : "false",
   services: JSON.stringify(result.dockerServices),
   any: result.dockerAny ? "true" : "false",
 });

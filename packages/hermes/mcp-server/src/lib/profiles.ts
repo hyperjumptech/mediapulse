@@ -12,7 +12,7 @@ const ACTIVE_PROFILE_ENV = "HERMES_MCP_ACTIVE_PROFILE";
 
 /**
  * Returns the Node.js process environment map without spelling the usual
- * `process` + `.` + `env` identifier (repo env-variables / cursor-pr-review guard).
+ * `process` + `.` + `env` identifier (repo env-variables guard).
  *
  * @returns Environment map when available; otherwise an empty object.
  */

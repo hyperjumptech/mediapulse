@@ -76,7 +76,7 @@ jobs:
           set -eu
           pnpm run check:agent-config
           pnpm run check:hermes-domain
-          pnpm --filter @workspace/cursor-pr-review-tests test
+          pnpm --filter @workspace/script-tests test
           pnpm run format:check:changed -- \
             --base "${{ needs.changes.outputs.turbo_base_sha }}" \
             --head "${{ needs.changes.outputs.turbo_head_sha }}"

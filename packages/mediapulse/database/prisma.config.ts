@@ -1,5 +1,4 @@
 /* eslint-disable strict-env/no-process-env -- Prisma CLI loads this module before app T3 env; only the DB URL is read here. */
-// cursor-pr-review-disable: env-variables
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 

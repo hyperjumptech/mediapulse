@@ -50,7 +50,7 @@ Every ticket in the **same PRD batch** shares metadata so tools can filter or ta
 | `group_slug`    | Yes         | **Stable machine id** for the initiative: `kebab-case`, no spaces (e.g. `hermes-admin-password-reset`). Use for GitHub **label** names, Linear project keys, Jira epic links, branch naming hints. |
 | `group_label`   | Recommended | **Human-readable** title for the same group (e.g. `Hermes admin password reset`). Shown in tables and when creating issues.                                                                        |
 
-**When exporting to GitHub (or similar):** create or apply a **label** equal to `group_slug`, or use `group_slug` as a namespace prefix (e.g. label `epic:hermes-admin-password-reset`)—**stay consistent within the batch** and document the choice in the chat reply. When creating the GitHub issue from a ticket, use the body structure and `gh` patterns in [create-github-issue](../create-github-issue/SKILL.md).
+**When exporting to GitHub (or similar):** create or apply a **label** equal to `group_slug`, or use `group_slug` as a namespace prefix (e.g. label `epic:hermes-admin-password-reset`)—**stay consistent within the batch** and document the choice in the chat reply. When creating the GitHub issue from a ticket, use the `hj-create-issue` skill.
 
 **Optional sub-batch:** If the PRD defines phases, add `phase: 1` (or `discovery` / `build`) in frontmatter so ordering is clear without splitting `group_slug`.
 
@@ -62,7 +62,7 @@ Every ticket in the **same PRD batch** shares metadata so tools can filter or ta
 4. **Do not** merge unrelated requirements into one ticket; **do** merge duplicate or overlapping bullets from the PRD into a single ticket with a clear combined AC.
 5. **Traceability:** Each ticket must reference the PRD (`prd_source:` with file path or `"inline PRD"`), include `prd_url:` in frontmatter, include a **PRD link section in the markdown body right after Dependencies**, and include **requirement IDs** when present (`prd_refs: [REQ-001, …]`).
 6. **Dependencies:** If the PRD orders work, add a **Depends on:** section using **same-batch ids** (`HERMES-ADM-PWRESET-001`) or REQ ids where tickets are not yet numbered.
-7. **Stacked / horizontal splits:** If the user plans **Git Town stacked PRs** and separates layers (e.g. UI ticket before API ticket), add the optional **Stacked delivery** section to affected tickets and specify **feature-flag** expectations so merged-but-incomplete work does not surface to users ([git-town-stacked-changes](../git-town-stacked-changes/SKILL.md)).
+7. **Stacked / horizontal splits:** If the user plans a **series of sequential PRs** and separates layers (e.g. UI ticket before API ticket), add the optional **Stacked delivery** section to affected tickets and specify **feature-flag** expectations so merged-but-incomplete work does not surface to users.
 8. **Non-goals:** Do not create tickets for items explicitly out of scope unless the user asks to “include deferred items” as a separate backlog file.
 9. **Humanize** each ticket’s narrative fields and the chat reply per [Prose and voice (humanizer)](#prose-and-voice-humanizer) before persisting files or sending the batch summary.
 
@@ -83,7 +83,7 @@ Resolve `prd_url` in frontmatter whenever you can resolve a stable source link:
    - `prd_url: unresolved`
    - In the **PRD link body section** (after Dependencies), add one concise fallback line (for example: `PRD URL unresolved; source is local-only: /tmp/foo.prd.md`).
 
-Then mirror the same info in the ticket body under `## PRD link` immediately after `## Dependencies` so `/create-github-issue` output keeps the link even when frontmatter and title are stripped.
+Then mirror the same info in the ticket body under `## PRD link` immediately after `## Dependencies` so `hj-create-issue` output keeps the link even when frontmatter and title are stripped.
 
 The goal is deterministic links when a source is known, without blocking ticket generation when it is not.
 
@@ -134,13 +134,11 @@ status: draft
 
 ## Stacked delivery (optional)
 
-Use when tickets will ship as **Git Town stacked PRs** and work is split so an **earlier** ticket is incomplete without a **later** one (e.g. UI in `…-002`, API in `…-003`):
+Use when tickets will ship as **sequential PRs** and work is split so an **earlier** ticket is incomplete without a **later** one (e.g. UI in `…-002`, API in `…-003`):
 
 - In **Acceptance criteria**, state that user-visible behavior stays **hidden or non-functional until enabled** (feature flag or equivalent), and name the **enabling** ticket (e.g. “Feature hidden behind `FEATURE_X_ENABLED` until `…-003` merges.”).
 - Add AC that the **temporary** flag (and env key, if any) is **removed** after the initiative is fully merged—either in the **last** ticket of the stack or a small follow-up ticket—unless the PRD requires a **permanent** flag.
 - In **Notes**, record the **flag/env key** (if known) or “TBD—see …-003,” and call out **merge order** risks for reviewers.
-
-See [git-town-stacked-changes](../git-town-stacked-changes/SKILL.md) for implementation guidance.
 
 ## Notes
 

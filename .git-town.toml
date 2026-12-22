@@ -18,7 +18,4 @@
 # patch-id detection and safely force-pushes the result with
 # `--force-with-lease --force-if-includes`, so teammate commits are never
 # overwritten.
-#
-# See `.cursor/skills/git-town-stacked-changes/SKILL.md` for the full
-# rationale and the manual recovery recipe used when something goes wrong.
 feature-strategy = "rebase"

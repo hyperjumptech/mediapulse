@@ -1,4 +1,3 @@
-// cursor-pr-review-disable: env-variables
 /**
  * Sets minimal env vars so database/env packages can load in tests.
  * Tests use mocked DB collaborators and do not connect to a real DB.

@@ -191,7 +191,7 @@ Each fix should leave one of these behind, and the report to the user should say
 - **An eval case** in `reports/knowledge-graph/eval/cases.json` (see step 5).
 - **A Concepts change**, when the model keeps making the same mistake. Draft it with `save_concept_file` on the prod MCP. Publishing happens in the Organon dashboard, by the user.
 - **A ticker profile change**, when a name collides, for example an ambiguous name, so article analysis asks for more context.
-- **An article analysis issue**, when placement keeps picking the wrong company. Open it with the `create-github-issue` skill, and call it "the knowledge graph" in the text, never by product name.
+- **An article analysis issue**, when placement keeps picking the wrong company. Open it with the `hj-create-issue` skill, and call it "the knowledge graph" in the text, never by product name.
 
 ## 5. Eval
 

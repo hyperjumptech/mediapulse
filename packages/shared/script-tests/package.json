@@ -1,9 +1,9 @@
 {
-  "name": "@workspace/cursor-pr-review-tests",
+  "name": "@workspace/script-tests",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Runs Vitest for repo-root scripts under scripts/lib (deterministic Cursor PR rule checks).",
+  "description": "Runs Vitest for the repo-root scripts under scripts/lib.",
   "scripts": {
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
