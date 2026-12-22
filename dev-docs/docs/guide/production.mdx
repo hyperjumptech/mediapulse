@@ -61,6 +61,25 @@ Every **HTTP** service exposes **unauthenticated** `GET /health` with JSON match
 
 ---
 
+## Sync env into Coolify
+
+Production runs as one Coolify app per image. Secrets live in one root-only file on the server, `/etc/mediapulse/prod.env`. Everything else is derived: URLs between apps, ports, and public domains.
+
+Run this from a machine on the WireGuard network, with the Coolify API token in `~/vpn/coolify-token` and `ssh mediapulse-prod` set up:
+
+```bash
+pnpm prod:sync-coolify --dry-run
+pnpm prod:sync-coolify
+```
+
+For each app it reads the keys from the app's generated env schema, fills them from `prod.env` and the fixed values in `scripts/lib/sync-coolify-apps.mjs`, and removes keys the schema no longer asks for. Keys with no value are listed as `unset`. Add `--only app-hermes,agent-delivery` to sync some apps.
+
+When `prod.env` lacks one of the generated secrets (`HERMES_INTERNAL_API_KEY`, `AGENT_AUTH_JWT_SECRET`, `HERMES_MCP_API_KEY_PEPPER`, `UNSUBSCRIBE_SECRET`, `REGISTRATION_CONFIRM_SECRET`), the script creates a random one, appends it to `prod.env` after a backup to `prod.env.bak`, and asks you to copy it into the password manager.
+
+Redeploy an app in Coolify for new env to take effect. Deploy an image before syncing when its Dockerfile takes over a key Coolify used to set, such as `HOSTNAME` on the Hermes dashboard: the sync removes that key from Coolify.
+
+---
+
 ## Hermes
 
 Deploy in this order: **agent-auth-api → agent-registry-api → dashboard → hermes-worker** (set **`HERMES_INTERNAL_API_KEY`** the same on auth API, dashboard, and worker before relying on pipeline runs).
