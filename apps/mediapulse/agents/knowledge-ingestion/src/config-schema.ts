@@ -9,8 +9,10 @@ const defaultFetchProviders = [
 export const ConfigSchema = z.object({
   organonUrl: z
     .string()
-    .default("{{ORGANON_API_URL}}")
-    .describe("Base URL of Organon, such as https://organon.hyperjump.tech."),
+    .optional()
+    .describe(
+      "Base URL of Organon. Leave unset to use the agent's ORGANON_API_URL env.",
+    ),
   organonApiKey: z
     .string()
     .default("{{ORGANON_INGESTION_API_KEY}}")

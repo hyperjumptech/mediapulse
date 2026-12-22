@@ -56,12 +56,11 @@ When Mediapulse no longer has the article's body, its quotes aren't checked and 
 
 ## Hermes config (`config` JSON)
 
-`sendFrom` is the only field the schema requires, but the stored config must also spell out every field whose default is a Hermes variable. Hermes fills `{{…}}` placeholders only in the config it stores. A default the agent applies itself reaches it as the literal text, so a config without `organonUrl` calls a URL that isn't one and every send fails.
+`sendFrom` is the only field the schema requires, but the stored config must also spell out every field whose default is a Hermes variable. Hermes fills `{{…}}` placeholders only in the config it stores. A default the agent applies itself reaches it as the literal text, so a config without `organonApiKey` sends an API key that isn't one and every send fails. The knowledge graph URL comes from the agent's `ORGANON_API_URL` env, so the config leaves `organonUrl` out.
 
 ```json
 {
   "config": {
-    "organonUrl": "{{ORGANON_API_URL}}",
     "organonApiKey": "{{ORGANON_INGESTION_API_KEY}}",
     "sendFrom": "2026-11-16T00:00:00+07:00",
     "fetch": {
@@ -78,7 +77,7 @@ The other fields can be left out, because their defaults are plain values.
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `sendFrom` | required | The cutover. Only articles collected at or after it are sent. |
-| `organonUrl` | `{{ORGANON_API_URL}}` | Organon's base URL. |
+| `organonUrl` | unset | Organon's base URL. When unset, the agent uses its `ORGANON_API_URL` env. |
 | `organonApiKey` | `{{ORGANON_INGESTION_API_KEY}}` | A write key used only for ingestion. Jobs are visible only to the key that started them, so the sweep needs the same key. |
 | `lookbackDays` | 7 | How far back a first placement may be. |
 | `maxSendsPerRun` | 200 | Most articles sent in a run. Each send costs a model call. |

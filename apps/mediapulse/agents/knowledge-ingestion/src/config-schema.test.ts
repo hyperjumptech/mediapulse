@@ -9,7 +9,6 @@ describe("ConfigSchema", () => {
     });
 
     expect(config).toEqual({
-      organonUrl: "{{ORGANON_API_URL}}",
       organonApiKey: "{{ORGANON_INGESTION_API_KEY}}",
       sendFrom: "2026-11-20T00:00:00+07:00",
       lookbackDays: 7,
