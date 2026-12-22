@@ -12,7 +12,7 @@
 #
 # Outputs (GITHUB_OUTPUT):
 #   any=true|false
-#   matrix=[{service,dockerfile,image,webhook_env}, ...]
+#   matrix=[{service,dockerfile,image}, ...]
 
 set -euo pipefail
 

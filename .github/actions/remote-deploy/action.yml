@@ -1,30 +1,30 @@
 name: Remote deploy
-description: Connect to the deploy VPN once and trigger the deploy webhook for every service in a deploy matrix.
+description: Connect to the production server over WireGuard once and ask Coolify to redeploy every service in a deploy matrix.
 
 inputs:
   services-json:
     description: >-
-      Deploy matrix JSON ([{ "service", "webhook_env" }, ...]). Each entry's webhook URL is read from
-      the environment variable named by `webhook_env`, so the calling job must expose those URLs as env.
+      Deploy matrix JSON ([{ "service", "image" }, ...]). Each entry's `image` is the name of its
+      Coolify application.
     required: true
-  webhook-token:
-    description: Bearer token for the deploy webhooks.
+  coolify-url:
+    description: Coolify base URL inside the WireGuard network.
     required: true
-  vpn-config-b64:
-    description: Base64-encoded VPN client configuration.
+  coolify-api-token:
+    description: Coolify API token with read and deploy permission.
     required: true
-  vpn-password:
-    description: VPN key passphrase.
+  wireguard-config-b64:
+    description: Base64-encoded WireGuard client configuration.
     required: true
 
 runs:
   using: composite
   steps:
-    - name: Trigger deployments
+    - name: Deploy over WireGuard
       shell: bash
       env:
         SERVICES_JSON: ${{ inputs.services-json }}
-        DEPLOY_WEBHOOK_TOKEN: ${{ inputs.webhook-token }}
-        OPENVPN_CONFIG_B64: ${{ inputs.vpn-config-b64 }}
-        OPENVPN_PASSWORD: ${{ inputs.vpn-password }}
-      run: bash "$GITHUB_WORKSPACE/.github/scripts/trigger-deploy-webhooks.sh"
+        COOLIFY_URL: ${{ inputs.coolify-url }}
+        COOLIFY_API_TOKEN: ${{ inputs.coolify-api-token }}
+        WIREGUARD_CONFIG_B64: ${{ inputs.wireguard-config-b64 }}
+      run: bash "$GITHUB_WORKSPACE/.github/scripts/deploy-coolify-apps.sh"
