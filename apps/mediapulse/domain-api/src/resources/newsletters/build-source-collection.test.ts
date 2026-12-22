@@ -112,7 +112,7 @@ describe("buildSourceCollection", () => {
         id: "run-data",
         agentVersion: "1.0.0",
         searchCredits: 42,
-        byProvider: { serper: 30, tavily: 12 },
+        byProvider: { serper: 30, spare: 12 },
         completedAt: new Date("2026-07-13T06:00:00.000Z"),
       }),
       runRow({
@@ -152,7 +152,7 @@ describe("buildSourceCollection", () => {
     });
     expect(result.generatedAt).toBe("2026-07-13T06:00:00.000Z");
     expect(result.creditsTotalLabel).toBe("42");
-    expect(result.creditsBreakdownLabel).toBe("Serper 30 · Tavily 12");
+    expect(result.creditsBreakdownLabel).toBe("Serper 30 · Spare 12");
     expect(result.collectedTotalLabel).toBe("2");
     expect(result.droppedTotalLabel).toBe("2");
 

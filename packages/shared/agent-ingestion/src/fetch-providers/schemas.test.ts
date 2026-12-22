@@ -20,37 +20,32 @@ describe("fetchProviderEntrySchema", () => {
     });
   });
 
-  it("parses a self-hosted entry with baseUrl and headers", () => {
-    const parsed = fetchProviderEntrySchema.parse({
-      provider: "firecrawl_selfhosted",
-      baseUrl: "https://firecrawl.internal",
-      headers: { "X-Internal-Token": "secret" },
-    });
-
-    expect(parsed).toEqual({
-      provider: "firecrawl_selfhosted",
-      baseUrl: "https://firecrawl.internal",
-      headers: { "X-Internal-Token": "secret" },
-    });
-  });
-
   it("strips rateLimit and timeoutMs overrides that are no longer configurable", () => {
     const parsed = fetchProviderEntrySchema.parse({
-      provider: "jina",
-      apiKey: "jina-key",
+      provider: "serper",
+      apiKey: "serper-key",
       rateLimit: { requests: 5, perSeconds: 2 },
       timeoutMs: 15_000,
     });
 
     expect(parsed).toEqual({
-      provider: "jina",
-      apiKey: "jina-key",
+      provider: "serper",
+      apiKey: "serper-key",
     });
   });
 
   it("rejects a misspelled provider name", () => {
     const result = fetchProviderEntrySchema.safeParse({
-      provider: "diffbott",
+      provider: "serperr",
+      apiKey: "key",
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a provider that is no longer supported", () => {
+    const result = fetchProviderEntrySchema.safeParse({
+      provider: "retired-provider",
       apiKey: "key",
     });
 
@@ -78,43 +73,27 @@ describe("fetchProviderEntrySchema", () => {
     });
   });
 
-  it("normalizes a stored legacy self-hosted entry with baseUrl", () => {
-    const parsed = fetchProviderEntrySchema.parse({
-      type: "firecrawl_selfhosted",
-      baseUrl: "https://firecrawl.internal",
-      authentication: { type: "none" },
-      headers: { "X-Internal-Token": "secret" },
-      rateLimit: { requests: 2, perSeconds: 1 },
-    });
-
-    expect(parsed).toEqual({
-      provider: "firecrawl_selfhosted",
-      baseUrl: "https://firecrawl.internal",
-      headers: { "X-Internal-Token": "secret" },
-    });
-  });
-
   it("parses a mixed array of one legacy and one new entry", () => {
     const parsed = z.array(fetchProviderEntrySchema).parse([
       {
-        type: "diffbot",
-        baseUrl: "https://api.diffbot.com",
-        authentication: { type: "none", apiKey: "{{DIFFBOT_API_KEY}}" },
+        type: "serper",
+        baseUrl: "https://scrape.serper.dev",
+        authentication: { type: "none", apiKey: "{{SERPER_API_KEY}}" },
         rateLimit: { requests: 1, perSeconds: 1 },
       },
-      { provider: "tavily", apiKey: "tavily-key" },
+      { provider: "serper", apiKey: "serper-key" },
     ]);
 
     expect(parsed).toEqual([
-      { provider: "diffbot", apiKey: "{{DIFFBOT_API_KEY}}" },
-      { provider: "tavily", apiKey: "tavily-key" },
+      { provider: "serper", apiKey: "{{SERPER_API_KEY}}" },
+      { provider: "serper", apiKey: "serper-key" },
     ]);
   });
 
   it("rejects a legacy entry whose type is not a known adapter", () => {
     const result = fetchProviderEntrySchema.safeParse({
-      type: "diffbott",
-      baseUrl: "https://api.diffbot.com",
+      type: "serperr",
+      baseUrl: "https://scrape.serper.dev",
       authentication: { type: "none", apiKey: "key" },
     });
 
@@ -144,52 +123,15 @@ describe("expandFetchProviderEntry", () => {
     });
   });
 
-  it("uses bearer auth for jina", () => {
-    const expanded = expandFetchProviderEntry({
-      provider: "jina",
-      apiKey: "jina-key",
-    });
-
-    expect(expanded.baseUrl).toBe("https://r.jina.ai/");
-    expect(expanded.authentication).toEqual({
-      type: "bearer",
-      headerName: "Authorization",
-      apiKey: "jina-key",
-    });
-  });
-
-  it("keeps the operator baseUrl and headers for the self-hosted provider", () => {
-    const expanded = expandFetchProviderEntry({
-      provider: "firecrawl_selfhosted",
-      baseUrl: "https://firecrawl.internal",
-      headers: { "X-Internal-Token": "secret" },
-    });
-
-    expect(expanded.baseUrl).toBe("https://firecrawl.internal");
-    expect(expanded.headers).toEqual({ "X-Internal-Token": "secret" });
-    expect(expanded.authentication).toEqual({ type: "none" });
-  });
-
-  it("hardcodes rate limit and timeout regardless of the entry", () => {
-    const expanded = expandFetchProviderEntry({
-      provider: "firecrawl",
-      apiKey: "fc-key",
-    });
-
-    expect(expanded.rateLimit).toEqual({ requests: 2, perSeconds: 1 });
-    expect(expanded.timeoutMs).toBe(45_000);
-    expect(expanded.concurrency).toBe(1);
-  });
-
   it("expands an ordered chain in place", () => {
     const expanded = expandFetchProviderEntries([
       { provider: "serper", apiKey: "serper-key" },
-      { provider: "diffbot", apiKey: "diffbot-key" },
+      { provider: "serper", apiKey: "serper-backup-key" },
     ]);
 
-    expect(expanded.map((config) => config.type)).toEqual([
-      "serper",
-      "diffbot",
+    expect(expanded.map((config) => config.authentication.apiKey)).toEqual([
+      "serper-key",
+      "serper-backup-key",
     ]);
   });
 });

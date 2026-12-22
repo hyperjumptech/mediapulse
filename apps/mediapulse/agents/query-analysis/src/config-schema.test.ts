@@ -15,8 +15,6 @@ describe("queryAnalysisConfigSchema flat layout", () => {
     expect(parsed.generation.queriesPerIntent).toBe(5);
     expect(parsed.web_search).toEqual([
       { provider: "serper", apiKey: "{{SERPER_API_KEY}}" },
-      { provider: "tavily", apiKey: "{{TAVILY_API_KEY}}" },
-      { provider: "exa", apiKey: "{{EXA_API_KEY}}" },
     ]);
     expect(parsed.language_model).toEqual({
       apiKey: "{{AI_API_KEY}}",
@@ -30,9 +28,7 @@ describe("queryAnalysisConfigSchema flat layout", () => {
 
     const firstSearch = parsed.web_search[0];
 
-    expect(
-      firstSearch && "apiKey" in firstSearch ? firstSearch.apiKey : undefined,
-    ).toBe("{{SERPER_API_KEY}}");
+    expect(firstSearch?.apiKey).toBe("{{SERPER_API_KEY}}");
     expect(parsed.language_model.apiKey).toBe("{{AI_API_KEY}}");
     expect(parsed.language_model.model).toBe("{{QUERY_ANALYSIS_MODEL}}");
     expect(parsed.language_model.baseUrl).toBe("{{AI_BASE_URL}}");

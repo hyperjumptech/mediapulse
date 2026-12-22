@@ -20,7 +20,6 @@ The defaults reference these Hermes variables. Create them before the first run.
 | `AI_API_KEY`               | `model.apiKey`                                 |
 | `CONTENT_GENERATION_MODEL` | `model.model`                                  |
 | `SERPER_API_KEY`           | the `serper` entry in the default fetch chain  |
-| `DIFFBOT_API_KEY`          | the `diffbot` entry in the default fetch chain |
 
 The Hermes agent config form seeds these defaults into a new config, and Hermes substitutes the placeholders in the stored config before each call. Two cases leave a placeholder as literal text, and the call that uses it fails:
 
@@ -53,12 +52,9 @@ See [Freshness Behavior](/mediapulse/apps/agents/content-generation-freshness) f
 
 | Field             | Type                      | Default                                                                                                                  | Constraints        | Description                                                                                                              |
 | ----------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `fetch.providers` | array of provider entries | `[{ "provider": "serper", "apiKey": "{{SERPER_API_KEY}}" }, { "provider": "diffbot", "apiKey": "{{DIFFBOT_API_KEY}}" }]` | at least one entry | Ordered chain for on-demand body fetches. The first provider is tried for each URL; later ones run only after a failure. |
+| `fetch.providers` | array of provider entries | `[{ "provider": "serper", "apiKey": "{{SERPER_API_KEY}}" }]` | at least one entry | Ordered chain for on-demand body fetches. The first provider is tried for each URL; later ones run only after a failure. |
 
-An entry takes one of two shapes (`fetchProviderEntrySchema` in `@workspace/agent-ingestion`):
-
-- `{ "provider", "apiKey" }`, where `provider` is `serper`, `jina`, `firecrawl`, `diffbot`, `tavily` or `exa`.
-- `{ "provider": "firecrawl_selfhosted", "baseUrl", "headers" }`, where `headers` is an optional string-to-string map sent with every request.
+An entry is `{ "provider": "serper", "apiKey" }` (`fetchProviderEntrySchema` in `@workspace/agent-ingestion`). Serper is the only fetch provider. List several entries with different keys to fall back from one key to the next.
 
 Entries stored in the older `{ type, baseUrl, authentication }` shape are rewritten into the current shape when the config is parsed. Rate limit (2 requests per second), timeout (45 s), concurrency (1) and retry (1 attempt) are fixed in `packages/shared/agent-ingestion/src/fetch-providers/schemas.ts` and cannot be set per entry.
 

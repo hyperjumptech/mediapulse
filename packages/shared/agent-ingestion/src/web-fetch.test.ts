@@ -13,49 +13,38 @@ vi.mock("@workspace/logger", () => ({
 import type { WebFetchOutcome, WebSearchResult } from "./web-fetch";
 import { performWebFetch } from "./web-fetch";
 
-const jinaProviderConfig = {
-  type: "jina" as const,
-  baseUrl: "https://r.jina.ai/",
-  authentication: {
-    type: "bearer" as const,
-    apiKey: "jina-key",
-    headerName: "Authorization",
-  },
-  rateLimit: { requests: 2, perSeconds: 1 },
-  concurrency: 4,
-};
-
-const firecrawlProviderConfig = {
-  type: "firecrawl" as const,
-  baseUrl: "https://api.firecrawl.dev",
-  authentication: {
-    type: "bearer" as const,
-    apiKey: "fc-key",
-    headerName: "Authorization",
-  },
-  rateLimit: { requests: 2, perSeconds: 1 },
-  concurrency: 4,
-};
-
-const diffbotProviderConfig = {
-  type: "diffbot" as const,
-  baseUrl: "https://api.diffbot.com",
+const serperProviderConfig = {
+  type: "serper" as const,
+  baseUrl: "https://scrape.serper.dev",
   authentication: {
     type: "none" as const,
-    apiKey: "diffbot-token",
+    apiKey: "serper-key",
+    headerName: "X-API-KEY",
   },
   rateLimit: { requests: 2, perSeconds: 1 },
   concurrency: 4,
+};
+
+const serperBackupProviderConfig = {
+  ...serperProviderConfig,
+  baseUrl: "https://scrape-backup.example.test",
+  authentication: {
+    ...serperProviderConfig.authentication,
+    apiKey: "serper-backup-key",
+  },
+};
+
+const serperThirdProviderConfig = {
+  ...serperProviderConfig,
+  baseUrl: "https://scrape-third.example.test",
+  authentication: {
+    ...serperProviderConfig.authentication,
+    apiKey: "serper-third-key",
+  },
 };
 
 /** Builds a got POST response stub with HTTP status metadata. */
 const mockGotPostResponse = (jsonValue: unknown, statusCode = 200) => ({
-  statusCode,
-  body: JSON.stringify(jsonValue),
-});
-
-/** Builds a got GET response stub with HTTP status metadata. */
-const mockGotGetResponse = (jsonValue: unknown, statusCode = 200) => ({
   statusCode,
   body: JSON.stringify(jsonValue),
 });
@@ -75,15 +64,12 @@ describe("performWebFetch", () => {
     vi.restoreAllMocks();
   });
 
-  it("calls Jina and returns enriched pages", async () => {
+  it("calls Serper and returns enriched pages", async () => {
     // Setup
     const postMock = vi.fn().mockReturnValue(
       mockGotPostResponse({
-        data: {
-          url: "http://example.com",
-          title: "Title",
-          content: "Full content",
-        },
+        text: "Full content",
+        metadata: { title: "Title" },
       }),
     );
 
@@ -91,17 +77,17 @@ describe("performWebFetch", () => {
 
     // Act
     const result = await performWebFetch([baseSearchResult], {
-      config: { providers: [jinaProviderConfig] },
+      config: { providers: [serperProviderConfig] },
       gotClient: fakeGot,
     });
 
     // Assert
     expect(postMock).toHaveBeenCalledWith(
-      "https://r.jina.ai/",
+      "https://scrape.serper.dev",
       expect.objectContaining({
         json: { url: "http://example.com" },
         headers: expect.objectContaining({
-          Authorization: "Bearer jina-key",
+          "X-API-KEY": "serper-key",
         }),
       }),
     );
@@ -113,23 +99,23 @@ describe("performWebFetch", () => {
       tickerId: "ticker-1",
       searchQueryId: "q1",
       searchQueryText: "query",
-      provider: "jina",
+      provider: "serper",
     });
     expect(result[0]?.failures).toEqual([]);
   });
 
-  it("returns failures when Jina returns invalid response shape", async () => {
+  it("returns failures when Serper returns invalid response shape", async () => {
     // Setup
     const postMock = vi.fn().mockReturnValue(
       mockGotPostResponse({
-        data: "not-an-object",
+        text: 42,
       }),
     );
     const fakeGot = { post: postMock } as unknown as typeof got;
 
     // Act
     const result = await performWebFetch([baseSearchResult], {
-      config: { providers: [jinaProviderConfig] },
+      config: { providers: [serperProviderConfig] },
       gotClient: fakeGot,
     });
 
@@ -141,7 +127,7 @@ describe("performWebFetch", () => {
         url: "http://example.com",
         queryId: "q1",
         tickerId: "ticker-1",
-        provider: "jina",
+        provider: "serper",
         errorCategory: "provider_schema_error",
       }),
     ]);
@@ -153,35 +139,37 @@ describe("performWebFetch", () => {
       .fn()
       .mockReturnValueOnce(
         mockGotPostResponse({
-          data: "not-an-object",
+          text: 42,
         }),
       )
       .mockReturnValueOnce(
         mockGotPostResponse({
-          success: true,
-          data: {
-            markdown: "Firecrawl body",
-            metadata: { title: "Firecrawl title" },
-          },
+          text: "Backup body",
+          metadata: { title: "Backup title" },
         }),
       );
     const fakeGot = { post: postMock } as unknown as typeof got;
 
     // Act
     const result = await performWebFetch([baseSearchResult], {
-      config: { providers: [jinaProviderConfig, firecrawlProviderConfig] },
+      config: {
+        providers: [serperProviderConfig, serperBackupProviderConfig],
+      },
       gotClient: fakeGot,
     });
 
     // Assert
     expect(postMock).toHaveBeenCalledTimes(2);
+    expect(postMock.mock.calls[1]?.[0]).toBe(
+      "https://scrape-backup.example.test",
+    );
     expect(result[0]?.success).toMatchObject({
-      provider: "firecrawl",
-      title: "Firecrawl title",
-      content: "Firecrawl body",
+      provider: "serper",
+      title: "Backup title",
+      content: "Backup body",
     });
     expect(result[0]?.failures).toEqual([
-      expect.objectContaining({ provider: "jina" }),
+      expect.objectContaining({ provider: "serper" }),
     ]);
   });
 
@@ -189,26 +177,18 @@ describe("performWebFetch", () => {
     // Setup
     const postMock = vi.fn().mockReturnValue(
       mockGotPostResponse({
-        data: "not-an-object",
+        text: 42,
       }),
     );
-    const getMock = vi.fn().mockReturnValue(
-      mockGotGetResponse({
-        objects: [],
-      }),
-    );
-    const fakeGot = {
-      post: postMock,
-      get: getMock,
-    } as unknown as typeof got;
+    const fakeGot = { post: postMock } as unknown as typeof got;
 
     // Act
     const result = await performWebFetch([baseSearchResult], {
       config: {
         providers: [
-          jinaProviderConfig,
-          firecrawlProviderConfig,
-          diffbotProviderConfig,
+          serperProviderConfig,
+          serperBackupProviderConfig,
+          serperThirdProviderConfig,
         ],
       },
       gotClient: fakeGot,
@@ -217,10 +197,10 @@ describe("performWebFetch", () => {
     // Assert
     expect(result[0]?.success).toBeNull();
     expect(result[0]?.failures).toHaveLength(3);
-    expect(result[0]?.failures.map((failure) => failure.provider)).toEqual([
-      "jina",
-      "firecrawl",
-      "diffbot",
+    expect(postMock.mock.calls.map((call) => call[0])).toEqual([
+      "https://scrape.serper.dev",
+      "https://scrape-backup.example.test",
+      "https://scrape-third.example.test",
     ]);
   });
 
@@ -230,32 +210,24 @@ describe("performWebFetch", () => {
       .fn()
       .mockReturnValueOnce(
         mockGotPostResponse({
-          data: {
-            url: "http://example.com",
-            title: "Title",
-            content: "Full content",
-          },
+          text: "Full content",
+          metadata: { title: "Title" },
         }),
       )
       .mockReturnValue(
         mockGotPostResponse({
-          success: true,
-          data: { markdown: "Should not be used" },
+          text: "Should not be used",
         }),
       );
-    const getMock = vi.fn();
-    const fakeGot = {
-      post: postMock,
-      get: getMock,
-    } as unknown as typeof got;
+    const fakeGot = { post: postMock } as unknown as typeof got;
 
     // Act
     await performWebFetch([baseSearchResult], {
       config: {
         providers: [
-          jinaProviderConfig,
-          firecrawlProviderConfig,
-          diffbotProviderConfig,
+          serperProviderConfig,
+          serperBackupProviderConfig,
+          serperThirdProviderConfig,
         ],
       },
       gotClient: fakeGot,
@@ -263,21 +235,19 @@ describe("performWebFetch", () => {
 
     // Assert
     expect(postMock).toHaveBeenCalledTimes(1);
-    expect(getMock).not.toHaveBeenCalled();
   });
 
   it("rotates the starting provider per URL via round-robin", async () => {
     // Setup
-    const acquireCounts = { jina: 0, firecrawl: 0 };
+    const acquireCounts = { primary: 0, backup: 0 };
     const postMock = vi.fn().mockImplementation((url: string) => {
-      if (url.includes("jina.ai")) {
-        acquireCounts.jina += 1;
-        return mockGotPostResponse({ data: "not-an-object" });
+      if (url === serperProviderConfig.baseUrl) {
+        acquireCounts.primary += 1;
+        return mockGotPostResponse({ text: 42 });
       }
-      acquireCounts.firecrawl += 1;
+      acquireCounts.backup += 1;
       return mockGotPostResponse({
-        success: true,
-        data: { markdown: "Recovered" },
+        text: "Recovered",
       });
     });
     const fakeGot = { post: postMock } as unknown as typeof got;
@@ -286,9 +256,12 @@ describe("performWebFetch", () => {
     await performWebFetch([baseSearchResult, baseSearchResult], {
       config: {
         providers: [
-          { ...jinaProviderConfig, rateLimit: { requests: 1, perSeconds: 1 } },
           {
-            ...firecrawlProviderConfig,
+            ...serperProviderConfig,
+            rateLimit: { requests: 1, perSeconds: 1 },
+          },
+          {
+            ...serperBackupProviderConfig,
             rateLimit: { requests: 1, perSeconds: 1 },
           },
         ],
@@ -296,21 +269,18 @@ describe("performWebFetch", () => {
       gotClient: fakeGot,
     });
 
-    // Assert — URL 0 starts at jina (fails, falls back to firecrawl); URL 1
-    // starts at firecrawl (succeeds immediately), so jina is hit once.
-    expect(acquireCounts.jina).toBe(1);
-    expect(acquireCounts.firecrawl).toBe(2);
+    // Assert — URL 0 starts at the primary (fails, falls back to the backup); URL 1
+    // starts at the backup (succeeds immediately), so the primary is hit once.
+    expect(acquireCounts.primary).toBe(1);
+    expect(acquireCounts.backup).toBe(2);
   });
 
   it("streams each fetch outcome through onOutcome as it resolves", async () => {
     // Setup
     const postMock = vi.fn().mockReturnValue(
       mockGotPostResponse({
-        data: {
-          url: "http://example.com",
-          title: "Title",
-          content: "Full content",
-        },
+        text: "Full content",
+        metadata: { title: "Title" },
       }),
     );
     const fakeGot = { post: postMock } as unknown as typeof got;
@@ -323,7 +293,7 @@ describe("performWebFetch", () => {
         { ...baseSearchResult, searchQueryId: "q2" },
       ],
       {
-        config: { providers: [jinaProviderConfig] },
+        config: { providers: [serperProviderConfig] },
         gotClient: fakeGot,
         onOutcome: (outcome) => {
           streamed.push(outcome);
@@ -347,7 +317,7 @@ describe("performWebFetch", () => {
 
     // Act — a deadline already in the past skips every URL
     const result = await performWebFetch([baseSearchResult, baseSearchResult], {
-      config: { providers: [jinaProviderConfig] },
+      config: { providers: [serperProviderConfig] },
       gotClient: fakeGot,
       logger: { info: vi.fn(), warn: warnMock },
       deadlineEpochMs: Date.now() - 1,
@@ -372,7 +342,7 @@ describe("performWebFetch", () => {
     vi.useFakeTimers();
     const postMock = vi.fn().mockReturnValue(new Promise(() => {}));
     const fakeGot = { post: postMock } as unknown as typeof got;
-    const hangingConfig = { ...jinaProviderConfig, timeoutMs: 10 };
+    const hangingConfig = { ...serperProviderConfig, timeoutMs: 10 };
 
     // Act — advance past the hard ceiling (timeoutMs + buffer) so the race aborts
     const pending = performWebFetch([baseSearchResult], {
@@ -388,7 +358,7 @@ describe("performWebFetch", () => {
     expect(result[0]?.success).toBeNull();
     expect(result[0]?.failures).toEqual([
       expect.objectContaining({
-        provider: "jina",
+        provider: "serper",
         errorCategory: "internal_processing_error",
       }),
     ]);
@@ -400,7 +370,7 @@ describe("performWebFetch", () => {
     const infoMock = vi.fn();
     const postMock = vi.fn().mockReturnValue(
       mockGotPostResponse({
-        data: "not-an-object",
+        text: 42,
       }),
     );
     const fakeGot = { post: postMock } as unknown as typeof got;
@@ -409,7 +379,7 @@ describe("performWebFetch", () => {
 
     // Act
     await performWebFetch([{ ...baseSearchResult, url: longUrl }], {
-      config: { providers: [jinaProviderConfig] },
+      config: { providers: [serperProviderConfig] },
       gotClient: fakeGot,
       logger: { info: infoMock, warn: warnMock },
     });
@@ -419,7 +389,7 @@ describe("performWebFetch", () => {
       expect.objectContaining({
         searchQueryId: "q1",
         url: `${longUrl.slice(0, 120)}…`,
-        provider: "jina",
+        provider: "serper",
         errorCategory: "provider_schema_error",
       }),
       "web fetch: provider failed",

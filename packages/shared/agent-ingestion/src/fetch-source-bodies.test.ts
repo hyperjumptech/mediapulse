@@ -180,7 +180,7 @@ describe("fetchSourceBodies", () => {
     const performWebFetchFn = vi
       .fn()
       .mockResolvedValue([
-        successOutcome("https://x/1", "Full body one", "tavily"),
+        successOutcome("https://x/1", "Full body one", "serper"),
       ]);
     const persistFetchedContent = vi
       .fn()
@@ -201,12 +201,12 @@ describe("fetchSourceBodies", () => {
       {
         dataSourceId: "ds-1",
         content: "Full body one",
-        fetchProvider: "tavily",
+        fetchProvider: "serper",
       },
     ]);
     expect(result.fetchedContentById.get("ds-1")).toEqual({
       content: "Full body one",
-      fetchProvider: "tavily",
+      fetchProvider: "serper",
     });
     expect(result.counters.fetchSucceeded).toBe(1);
     expect(result.counters.persisted).toBe(1);
@@ -227,7 +227,7 @@ describe("fetchSourceBodies", () => {
     const performWebFetchFn = vi
       .fn()
       .mockResolvedValue([
-        successOutcome("https://news.example.co.id/undated", body, "tavily"),
+        successOutcome("https://news.example.co.id/undated", body, "serper"),
       ]);
     const persistFetchedContent = vi
       .fn()
@@ -248,7 +248,7 @@ describe("fetchSourceBodies", () => {
       {
         dataSourceId: "ds-1",
         content: body,
-        fetchProvider: "tavily",
+        fetchProvider: "serper",
         publishedAt: recentPublishedAt,
       },
     ]);
@@ -316,7 +316,7 @@ describe("fetchSourceBodies", () => {
         successOutcome(
           "https://news.example.co.id/undated",
           "No date anywhere",
-          "tavily",
+          "serper",
         ),
       ]);
     const persistFetchedContent = vi
@@ -338,7 +338,7 @@ describe("fetchSourceBodies", () => {
       {
         dataSourceId: "ds-1",
         content: "No date anywhere",
-        fetchProvider: "tavily",
+        fetchProvider: "serper",
       },
     ]);
   });
@@ -427,7 +427,9 @@ describe("fetchSourceBodies", () => {
     ];
     const performWebFetchFn = vi
       .fn()
-      .mockResolvedValue([successOutcome("https://x/ok", "Full body", "exa")]);
+      .mockResolvedValue([
+        successOutcome("https://x/ok", "Full body", "serper"),
+      ]);
     const persistFetchedContent = vi
       .fn()
       .mockResolvedValue({ updatedCount: 1 });
@@ -447,7 +449,7 @@ describe("fetchSourceBodies", () => {
       {
         dataSourceId: "ds-ok",
         reason: "description too thin",
-        provider: "exa",
+        provider: "serper",
         status: "succeeded",
       },
     ]);
@@ -466,7 +468,7 @@ describe("fetchSourceBodies", () => {
     const performWebFetchFn = vi
       .fn()
       .mockResolvedValue([
-        successOutcome("https://x/junk", "429 too many requests", "tavily"),
+        successOutcome("https://x/junk", "429 too many requests", "serper"),
       ]);
     const persistFetchedContent = vi.fn();
     const recordDeadUrls = vi.fn().mockResolvedValue(undefined);
@@ -490,7 +492,7 @@ describe("fetchSourceBodies", () => {
       {
         dataSourceId: "ds-junk",
         reason: "bare headline",
-        provider: "tavily",
+        provider: "serper",
         status: "gate_dropped",
       },
     ]);

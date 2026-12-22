@@ -67,7 +67,7 @@ function makeDataSource(overrides?: {
     tickerId: overrides?.tickerId ?? "ticker-1",
     url: overrides?.url ?? "https://publisher.com/article-1",
     createdAt: overrides?.createdAt ?? new Date(),
-    metadata: overrides?.metadata ?? { provider: "jina" },
+    metadata: overrides?.metadata ?? { provider: "serper" },
     ticker: overrides?.ticker ?? { symbol: "ZZAA" },
   };
 }
@@ -214,9 +214,9 @@ describe("createPageCollectionInsightsProvider", () => {
     const provider = createPageCollectionInsightsProvider(
       makeDeps({
         dataSources: [
-          makeDataSource({ metadata: { provider: "jina" } }),
-          makeDataSource({ metadata: { provider: "jina" } }),
-          makeDataSource({ metadata: { provider: "firecrawl" } }),
+          makeDataSource({ metadata: { provider: "serper" } }),
+          makeDataSource({ metadata: { provider: "serper" } }),
+          makeDataSource({ metadata: { provider: "other" } }),
         ],
       }),
     );
@@ -228,10 +228,10 @@ describe("createPageCollectionInsightsProvider", () => {
 
     expect(providerSection).toBeDefined();
     if (providerSection!.widget.kind === "breakdown") {
-      const jina = providerSection!.widget.slices.find(
-        (s) => s.label === "jina",
+      const serper = providerSection!.widget.slices.find(
+        (s) => s.label === "serper",
       );
-      expect(jina?.value).toBe(2);
+      expect(serper?.value).toBe(2);
     }
   });
 

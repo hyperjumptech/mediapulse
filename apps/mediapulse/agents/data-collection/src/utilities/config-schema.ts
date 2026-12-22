@@ -15,11 +15,8 @@ import { z } from "zod";
 export { localeSchema, providerEntrySchema, providerNameSchema };
 export type { ProviderName, ProviderEntry, SearchLocale };
 
-/** Default round-robin pool used for web search (search-capable providers only). */
 const defaultProviderPool: ProviderEntry[] = [
   { provider: "serper", apiKey: "{{SERPER_API_KEY}}" },
-  { provider: "tavily", apiKey: "{{TAVILY_API_KEY}}" },
-  { provider: "exa", apiKey: "{{EXA_API_KEY}}" },
 ];
 
 const webSearchSchema = z
@@ -35,7 +32,7 @@ const webSearchLocalesSchema = z
   .min(1)
   .prefault([{ gl: "id", hl: "id" }])
   .describe(
-    "Search localization. Each query fans out once per locale; results merge and dedup before fetch. Only Serper honors both fields: Firecrawl geo-targets on gl (country) and Exa on gl (userLocation), neither taking a search-language parameter, while Tavily ignores locale (its country param applies only to general, not news, search).",
+    "Search localization. Each query fans out once per locale; results merge and dedup before fetch. Serper uses gl as the search country and hl as the search language.",
   );
 
 const collectionSchema = z

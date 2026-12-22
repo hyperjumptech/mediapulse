@@ -4,7 +4,6 @@ import { fetchProviderEntrySchema } from "@workspace/agent-ingestion";
 
 const defaultFetchProviders = [
   { provider: "serper" as const, apiKey: "{{SERPER_API_KEY}}" },
-  { provider: "diffbot" as const, apiKey: "{{DIFFBOT_API_KEY}}" },
 ];
 
 export const ConfigSchema = z.object({

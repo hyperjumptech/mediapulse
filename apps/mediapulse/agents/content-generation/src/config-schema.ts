@@ -60,15 +60,7 @@ const defaultSerperFetchProvider = {
   apiKey: "{{SERPER_API_KEY}}",
 };
 
-const defaultDiffbotFetchProvider = {
-  provider: "diffbot" as const,
-  apiKey: "{{DIFFBOT_API_KEY}}",
-};
-
-const defaultFetchProviders = [
-  defaultSerperFetchProvider,
-  defaultDiffbotFetchProvider,
-] as const;
+const defaultFetchProviders = [defaultSerperFetchProvider] as const;
 
 const fetchSchema = z
   .object({

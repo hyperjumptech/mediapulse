@@ -31,13 +31,7 @@ export interface WebSearchResult {
 
 export type WebFetchProviderName = Extract<
   DataCollectionFailure["provider"],
-  | "serper"
-  | "jina"
-  | "firecrawl"
-  | "firecrawl_selfhosted"
-  | "diffbot"
-  | "tavily"
-  | "exa"
+  "serper"
 >;
 
 export type FetchedWebSearchResult = WebSearchResult & {
@@ -140,15 +134,7 @@ type ProviderChainEntry = {
   rateLimiter: RateLimiter;
 };
 
-const WEB_FETCH_PROVIDER_NAMES = new Set<WebFetchProviderName>([
-  "serper",
-  "jina",
-  "firecrawl",
-  "firecrawl_selfhosted",
-  "diffbot",
-  "tavily",
-  "exa",
-]);
+const WEB_FETCH_PROVIDER_NAMES = new Set<WebFetchProviderName>(["serper"]);
 
 /**
  * Truncates a URL for log fields so long query strings do not flood logs.

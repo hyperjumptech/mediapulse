@@ -106,7 +106,7 @@ describe("createFetchEvents", () => {
           dataSourceId: "55555555-5555-4555-a555-555555555555",
           tickerId: "ticker-bca",
           reason: "second",
-          provider: "tavily",
+          provider: "serper",
           status: "succeeded",
         },
       ],

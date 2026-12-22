@@ -7,12 +7,10 @@
   // (round-robin) and falls back to the rest on failure.
   "web_search": [
     { "provider": "serper", "apiKey": "{{SERPER_API_KEY}}" },
-    { "provider": "tavily", "apiKey": "{{TAVILY_API_KEY}}" },
-    { "provider": "exa", "apiKey": "{{EXA_API_KEY}}" },
   ],
 
   // Search localization. Each query fans out once per locale; results merge
-  // and dedup before fetch. gl/hl steer Serper; Exa ignores locale.
+  // and dedup before fetch. gl/hl steer Serper.
   "web_search_locales": [{ "gl": "id", "hl": "id" }],
 
   // Repeat-loop targets: keep collecting until the ticker has this many saved
