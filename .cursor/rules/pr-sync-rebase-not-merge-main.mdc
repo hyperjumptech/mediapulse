@@ -18,4 +18,4 @@ This repository merges PRs with **Rebase and merge** or **Squash and merge** on 
 
 ## If the banner already appeared
 
-- Follow the recovery in **`.cursor/skills/git-town-stacked-changes/SKILL.md`** (“Rebase- or squash-merge rewrites SHAs…”, reset to `origin/main` + cherry-pick only commits unique to the PR, force-push with lease).
+- Reset the branch to `origin/main`, cherry-pick only the commits unique to the PR, then force-push with lease.

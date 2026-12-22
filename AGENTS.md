@@ -18,17 +18,16 @@ The monorepo holds two products and the code they share.
 
 ## Commands
 
-| Task                    | Command                                                |
-| ----------------------- | ------------------------------------------------------ |
-| Full gate before a PR   | `pnpm code-quality`                                    |
-| One package             | `pnpm --filter <package> lint`, `type:check`, `test`   |
-| Format                  | `pnpm format` (Prettier)                               |
-| Diff-scoped rule checks | `pnpm cursor:review -- --base origin/main --head HEAD` |
-| Agent config links      | `pnpm check:agent-config`                              |
-| Hermes domain words     | `pnpm check:hermes-domain`                             |
-| Hermes dashboard        | `pnpm dev:hermes`                                      |
-| Dashboard screenshots   | `pnpm --filter @hermes/dashboard visual:capture`       |
-| Dashboard route timings | `pnpm --filter @hermes/dashboard measure:timings`      |
+| Task                    | Command                                              |
+| ----------------------- | ---------------------------------------------------- |
+| Full gate before a PR   | `pnpm code-quality`                                  |
+| One package             | `pnpm --filter <package> lint`, `type:check`, `test` |
+| Format                  | `pnpm format` (Prettier)                             |
+| Agent config links      | `pnpm check:agent-config`                            |
+| Hermes domain words     | `pnpm check:hermes-domain`                           |
+| Hermes dashboard        | `pnpm dev:hermes`                                    |
+| Dashboard screenshots   | `pnpm --filter @hermes/dashboard visual:capture`     |
+| Dashboard route timings | `pnpm --filter @hermes/dashboard measure:timings`    |
 
 Local end-to-end needs Postgres (`docker-compose up -d`), the dashboard, `agent-auth-api` and, for domain pages, `domain-api`.
 
@@ -36,7 +35,7 @@ Local end-to-end needs Postgres (`docker-compose up -d`), the dashboard, `agent-
 
 - **No code comments.** No JSDoc and no inline `//` explanations. Use descriptive names; put the reasoning in the commit message or PR body.
 - **File names are kebab-case**, except Next.js routing files and `route.<method>.config.ts`.
-- **React state lives in hooks.** Components never call `useState` or `useEffect` directly; put them in `hooks/use-*.ts`. CI (`cursor-review`) fails otherwise.
+- **React state lives in hooks.** Components never call `useState` or `useEffect` directly; put them in `hooks/use-*.ts`.
 - **Env comes from `@hermes/env` or `@mediapulse/env`**, never `process.env`. Add variables with the `env-variables` skill.
 - **Tests are co-located** (`*.test.ts(x)`) and use Vitest. Prefer dependency injection over mocks.
 - **shadcn components come from the CLI.** Run `npx shadcn@latest add <name>` from `apps/hermes/dashboard`; it writes into `@workspace/ui`. Never hand-write a shadcn primitive or block. The shadcn MCP server in `.mcp.json` can search the registry.
@@ -45,7 +44,7 @@ Local end-to-end needs Postgres (`docker-compose up -d`), the dashboard, `agent-
 
 ## Pull requests
 
-- Open PRs with the `open-github-pr` skill. It creates and links a GitHub issue first and runs `pnpm code-quality`.
+- Open PRs with the `hj-pr` skill. It creates and links the GitHub issue. Run `pnpm code-quality` first.
 - Ship a series as sequential PRs, each branched from `main` after the previous one merges. Stacked PRs get no CI checks.
 - The repo has no required status checks, so `gh pr merge --auto` merges immediately. Watch CI (the `pr-check-monitor` agent does this) and merge by hand once it is green.
 - UI changes need screenshots: follow the `ui-ticket-visual-verification` skill.

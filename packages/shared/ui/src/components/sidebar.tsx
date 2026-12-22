@@ -1,4 +1,3 @@
-// cursor-pr-review-disable: react-custom-hooks
 "use client";
 
 import * as React from "react";

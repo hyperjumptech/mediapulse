@@ -78,7 +78,6 @@ describe("detectPrChanges", () => {
     // Assert
     expect(result.changeScope).toBe("docs_only");
     expect(result.runCodeQuality).toBe(false);
-    expect(result.runCursorReview).toBe(false);
     expect(result.runPrismaDrift).toBe(false);
     expect(result.dockerAny).toBe(false);
   });
@@ -118,7 +117,6 @@ describe("detectPrChanges", () => {
     expect(result.turboScope).toBe("affected");
     expect(result.runPrismaDrift).toBe(false);
     expect(result.dockerServices).toEqual(["hermes"]);
-    expect(result.runCursorReview).toBe(true);
   });
 
   it("runs prisma drift when database schema changes", () => {

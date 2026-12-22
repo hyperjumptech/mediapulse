@@ -10,5 +10,8 @@ export default defineConfig({
   root: repoRoot,
   test: {
     include: ["scripts/lib/**/*.test.ts"],
+    coverage: {
+      reportsDirectory: path.join(packageDir, "coverage"),
+    },
   },
 });

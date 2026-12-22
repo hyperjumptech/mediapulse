@@ -26,7 +26,6 @@
     "docs:dev": "pnpm dlx speed-docs --dev ./dev-docs",
     "docs:build": "pnpm dlx speed-docs ./dev-docs",
     "merge-workspace-coverage": "node scripts/merge-workspace-coverage.mjs",
-    "cursor:review": "node scripts/cursor-pr-review.mjs",
     "check:agent-config": "node scripts/check-agent-config.mjs",
     "check:hermes-domain": "node scripts/check-hermes-domain-separation.mjs",
     "prod:sync-coolify": "node scripts/sync-coolify-apps.mjs",
