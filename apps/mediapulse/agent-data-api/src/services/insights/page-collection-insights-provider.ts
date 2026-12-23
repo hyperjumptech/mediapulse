@@ -10,6 +10,11 @@ import type {
   AgentInsightsProvider,
   InsightsContext,
 } from "../agent-insights-registry.js";
+import {
+  buildDropReasonSections,
+  dropReasonLabel,
+  dropReasonSectionId,
+} from "./drop-reason-sections.js";
 
 const TOP_N = 10;
 
@@ -351,11 +356,14 @@ export function createPageCollectionInsightsProvider(
       }
 
       if (totalConsidered > 10 && dropRate > 50) {
+        const dominant =
+          Object.entries(totalByReason).sort((a, b) => b[1] - a[1])[0]?.[0] ??
+          "unknown";
         alerts.push({
           id: "high-drop-rate",
           severity: "warning",
-          message: `${dropRate}% of considered URLs were excluded before saving.`,
-          sectionRef: "why-drops",
+          message: `${dropRate}% of considered URLs were excluded before saving. The "${dropReasonLabel(dominant)}" reason accounts for most of the loss.`,
+          sectionRef: dropReasonSectionId(dominant),
         });
       }
 
@@ -583,35 +591,7 @@ export function createPageCollectionInsightsProvider(
         });
       }
 
-      // Why — drop reason breakdown
-      const dropReasons: Array<{
-        label: string;
-        value: number;
-        fraction: number;
-      }> = [];
-      const dropEntries: Array<[string, number]> =
-        Object.entries(totalByReason);
-      const totalDropped = dropEntries.reduce((sum, [, v]) => sum + v, 0);
-      for (const [label, value] of dropEntries) {
-        if (value > 0) {
-          dropReasons.push({
-            label,
-            value,
-            fraction: totalDropped > 0 ? value / totalDropped : 0,
-          });
-        }
-      }
-      if (dropReasons.length > 0) {
-        sections.push({
-          id: "why-drops",
-          category: "why",
-          title: "Drop reasons",
-          widget: {
-            kind: "breakdown",
-            slices: dropReasons,
-          },
-        });
-      }
+      sections.push(...buildDropReasonSections(totalByReason));
 
       // How — discovery strategy mix
       const strategyMix = new Map<string, number>();
