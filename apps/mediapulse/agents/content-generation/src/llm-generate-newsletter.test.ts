@@ -22,6 +22,7 @@ import {
   type GenerateNewsletterObjectResult,
   EmptyNewsletterError,
 } from "./llm-generate-newsletter.js";
+import { createArticleDispositionLedger } from "./lib/article-dispositions.js";
 import { sameEventGroupsSchema } from "./lib/same-event-dedup.js";
 import type { SelectedArticle } from "./select-articles.js";
 import {
@@ -1760,6 +1761,7 @@ describe("backfillFailedSections", () => {
     expect(summarize).not.toHaveBeenCalled();
     expect(result).toStrictEqual({
       outcomes: [backfillFailed(lost)],
+      duplicates: [],
       attempted: 0,
       recovered: 0,
       skippedDuplicates: 0,
@@ -1784,6 +1786,7 @@ describe("backfillFailedSections", () => {
 
     expect(summarize).toHaveBeenCalledTimes(1);
     expect(summarize).toHaveBeenCalledWith(UNRELATED_POLICY);
+    expect(result.duplicates).toEqual([BRAND_LAUNCH_DUPLICATE]);
     expect(result.skippedDuplicates).toBe(1);
     expect(result.attempted).toBe(1);
     expect(result.recovered).toBe(1);
@@ -2593,5 +2596,115 @@ describe("generateNewsletterWithLlm — article inventory", () => {
       .mock.calls.filter(([args]) => isInventoryCall(args));
 
     expect(inventoryCalls).toHaveLength(0);
+  });
+});
+
+describe("article dispositions", () => {
+  const FIGURE_ONE = "Contoh Satu opened a port terminal in Surabaya";
+  const FIGURE_TWO = "Regulator Contoh issued a new cement tax rule";
+
+  const source = (
+    id: string,
+    overrides: Partial<SourceForGeneration> = {},
+  ): SourceForGeneration => ({
+    dataSourceId: id,
+    url: `https://example.com/${id}`,
+    title: FIGURE_ONE,
+    content: FIGURE_ONE,
+    section: "industryPulse",
+    sectionScore: 1,
+    ...overrides,
+  });
+
+  const stagesOf = (
+    ledger: ReturnType<typeof createArticleDispositionLedger>,
+  ) =>
+    Object.fromEntries(
+      ledger
+        .entries()
+        .map(({ dataSourceId, stage, reason }) => [
+          dataSourceId,
+          reason === undefined ? stage : `${stage}:${reason}`,
+        ]),
+    );
+
+  it("records a rendered article, each selection drop and a failed summary", async () => {
+    const dispositions = createArticleDispositionLedger();
+    const generateObjectFn = makeGenerateFn({
+      onSummarize: async (args) => ({
+        object: {
+          title: promptTitle(args.prompt),
+          points:
+            promptTitle(args.prompt) === FIGURE_TWO
+              ? ["The cement tax rises to 91 percent under the new rule"]
+              : [FIGURE_ONE],
+        },
+      }),
+    });
+
+    await generateNewsletterWithLlm(
+      [
+        source("rendered"),
+        source("failed", {
+          title: FIGURE_TWO,
+          content: FIGURE_TWO,
+          section: "regulatoryPolicyWatch",
+        }),
+        source("unassigned", {
+          title: "Bank Sampel hired a new finance director",
+          content: "Bank Sampel hired a new finance director",
+          section: null,
+        }),
+        source("bad-url", {
+          title: "Harbour dredging finished early",
+          content: "Harbour dredging finished early",
+          url: "not a url",
+        }),
+      ],
+      baseConfig,
+      { tickerId: "ticker-123", date: "2026-01-01", dispositions },
+      { generateObjectFn, sleepFn: noopSleepFn },
+    );
+
+    expect(stagesOf(dispositions)).toEqual({
+      rendered: "rendered",
+      failed: "summary:points_ungrounded",
+      unassigned: "selection:unassigned_section",
+      "bad-url": "selection:unusable_url",
+    });
+  });
+
+  it("records an article dropped for repeating another item's event", async () => {
+    const dispositions = createArticleDispositionLedger();
+    const generateObjectFn = makeGenerateFn({
+      onSummarize: async (args) => ({
+        object: {
+          title: promptTitle(args.prompt),
+          points: [promptTitle(args.prompt)],
+        },
+      }),
+      onSameEvent: async () => ({
+        object: { groups: [{ event: "one event", items: [1, 2] }] },
+      }),
+    });
+
+    await generateNewsletterWithLlm(
+      [
+        source("first"),
+        source("second", {
+          title: FIGURE_TWO,
+          content: FIGURE_TWO,
+          section: "regulatoryPolicyWatch",
+        }),
+      ],
+      baseConfig,
+      { tickerId: "ticker-123", date: "2026-01-01", dispositions },
+      { generateObjectFn, sleepFn: noopSleepFn },
+    );
+
+    expect(Object.values(stagesOf(dispositions)).sort()).toEqual([
+      "rendered",
+      "same_event",
+    ]);
   });
 });

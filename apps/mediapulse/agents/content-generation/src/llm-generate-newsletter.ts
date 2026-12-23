@@ -52,6 +52,10 @@ import {
   ungroundedFigures,
   type UngroundedFigure,
 } from "./lib/figures-grounded.js";
+import {
+  createArticleDispositionLedger,
+  type ArticleDispositionLedger,
+} from "./lib/article-dispositions.js";
 import { claimsAvailableLabourAsStaff } from "./lib/labour-pool-claim.js";
 import { dropRepeatedClaims } from "./lib/repeated-claim-dedup.js";
 import { dropStaleForSection } from "./lib/section-freshness.js";
@@ -613,7 +617,12 @@ export const backfillFailedSections = async (params: {
   summarize: (entry: SelectedArticle) => Promise<SummaryOutcome>;
   minSharedAnchors?: number;
   minContainment?: number;
-}): Promise<{ outcomes: SummaryOutcome[] } & SummaryBackfillSummary> => {
+}): Promise<
+  {
+    outcomes: SummaryOutcome[];
+    duplicates: SelectedArticle[];
+  } & SummaryBackfillSummary
+> => {
   const outcomes = [...params.outcomes];
   const deficitBySection = new Map<NewsletterSectionKey, number>();
   for (const outcome of params.outcomes) {
@@ -638,7 +647,7 @@ export const backfillFailedSections = async (params: {
   }
 
   const candidates: SelectedArticle[] = [];
-  let skippedDuplicates = 0;
+  const duplicates: SelectedArticle[] = [];
   for (const entry of params.reserve) {
     const remaining = deficitBySection.get(entry.sectionKey) ?? 0;
     if (remaining <= 0) {
@@ -651,7 +660,7 @@ export const backfillFailedSections = async (params: {
       params.minContainment,
     );
     if (knownEvent !== undefined) {
-      skippedDuplicates += 1;
+      duplicates.push(entry);
       logger.info(
         {
           sectionKey: entry.sectionKey,
@@ -677,7 +686,8 @@ export const backfillFailedSections = async (params: {
       outcomes,
       attempted: 0,
       recovered: 0,
-      skippedDuplicates,
+      duplicates,
+      skippedDuplicates: duplicates.length,
       bySection: {},
     };
   }
@@ -707,7 +717,8 @@ export const backfillFailedSections = async (params: {
     outcomes,
     attempted: candidates.length,
     recovered,
-    skippedDuplicates,
+    duplicates,
+    skippedDuplicates: duplicates.length,
     bySection,
   };
 };
@@ -782,6 +793,7 @@ export async function generateNewsletterWithLlm(
     brief?: string;
     /** Recently published bullets for this ticker, used for cross-day dedup. */
     recentBullets?: RecentBullet[];
+    dispositions?: ArticleDispositionLedger;
   },
   deps: {
     generateObjectFn?: GenerateNewsletterObjectFn;
@@ -790,12 +802,21 @@ export async function generateNewsletterWithLlm(
 ): Promise<GeneratedContentWithProvenance> {
   const generateFn = deps.generateObjectFn ?? defaultGenerateNewsletterObject;
   const { requestTimeoutMs, truncation, retry } = CONTENT_GENERATION_CONSTANTS;
+  const dispositions = context.dispositions ?? createArticleDispositionLedger();
 
-  const truncatedSources = truncateSources(
+  const sourcesWithinBudget = truncateSources(
     sources,
     truncation.maxCharsPerSource,
     truncation.maxTotalContextChars,
-  ).filter(hasRenderableUrl);
+  );
+  dispositions.recordRemoved(sources, sourcesWithinBudget, "context_budget");
+  const truncatedSources = sourcesWithinBudget.filter(hasRenderableUrl);
+  dispositions.recordRemoved(
+    sourcesWithinBudget,
+    truncatedSources,
+    "selection",
+    "unusable_url",
+  );
 
   // Dedup runs before any LLM call so no tokens are spent on an article about to be discarded.
   const recentBullets = context.recentBullets ?? [];
@@ -813,6 +834,11 @@ export async function generateNewsletterWithLlm(
       candidateSources,
       recentBullets,
       CONTENT_GENERATION_CONSTANTS.crossRunDedup.similarity,
+    );
+    dispositions.recordRemoved(
+      candidateSources,
+      crossRunDeduped.sources,
+      "cross_run_dedup",
     );
     candidateSources = crossRunDeduped.sources;
     crossRunDedupSummary = {
@@ -846,6 +872,11 @@ export async function generateNewsletterWithLlm(
       CONTENT_GENERATION_CONSTANTS.eventDedup.minSharedAnchors,
       CONTENT_GENERATION_CONSTANTS.eventDedup.minContainment,
     );
+    dispositions.recordRemoved(
+      candidateSources,
+      eventDeduped.sources,
+      "event_dedup",
+    );
     candidateSources = eventDeduped.sources;
     dedupedDuplicates = eventDeduped.duplicates;
     if (eventDeduped.removedCount > 0) {
@@ -867,6 +898,11 @@ export async function generateNewsletterWithLlm(
 
   const sectionFreshness = dropStaleForSection(candidateSources);
   if (sectionFreshness.droppedCount > 0) {
+    dispositions.recordRemoved(
+      candidateSources,
+      sectionFreshness.sources,
+      "section_freshness",
+    );
     candidateSources = sectionFreshness.sources;
     logger.info(
       {
@@ -880,6 +916,15 @@ export async function generateNewsletterWithLlm(
   }
 
   const selection = selectArticles(candidateSources);
+  for (const { source, reason } of selection.excluded) {
+    dispositions.record(source, "selection", reason);
+  }
+  for (const { source } of selection.reserve) {
+    dispositions.record(source, "selection", "over_section_cap");
+  }
+  for (const { source } of selection.selected) {
+    dispositions.record(source, "selected");
+  }
   // A duplicate covers the same event as the copy that displaced it, so it stands in when that copy
   // fails to summarize. Ranked behind the genuine per-section overflow, and only ever reached
   // through backfill, so it can never ship alongside its own representative.
@@ -1586,6 +1631,14 @@ export async function generateNewsletterWithLlm(
     minContainment: CONTENT_GENERATION_CONSTANTS.eventDedup.minContainment,
   });
   const summaryOutcomes = backfill.outcomes;
+  for (const { source } of backfill.duplicates) {
+    dispositions.record(source, "selection", "backfill_duplicate_event");
+  }
+  for (const outcome of summaryOutcomes) {
+    if (outcome.status === "failed") {
+      dispositions.record(outcome.entry.source, "summary", outcome.reason);
+    }
+  }
   if (backfill.attempted > 0 || backfill.skippedDuplicates > 0) {
     logger.info(
       {
@@ -1686,6 +1739,7 @@ export async function generateNewsletterWithLlm(
     const repeat = sameEventRepeats.get(index);
     if (repeat !== undefined) {
       sameEventDuplicatesDropped += 1;
+      dispositions.record(source, "same_event");
       logger.info(
         {
           tickerId: context.tickerId,
@@ -1710,6 +1764,7 @@ export async function generateNewsletterWithLlm(
     );
     if (duplicateOf !== undefined) {
       translatedDuplicatesDropped += 1;
+      dispositions.record(source, "translated_event");
       logger.info(
         {
           tickerId: context.tickerId,
@@ -1730,6 +1785,7 @@ export async function generateNewsletterWithLlm(
     const points = deduped.points.slice(claimsSeen.length);
     if (points.length === 0) {
       repeatedClaimsDropped += outcome.points.length;
+      dispositions.record(source, "repeated_claims");
       continue;
     }
     repeatedClaimsDropped += outcome.points.length - points.length;
@@ -1749,6 +1805,7 @@ export async function generateNewsletterWithLlm(
     bucket.push(article);
     articlesBySection.set(outcome.entry.sectionKey, bucket);
     selectedSources.push(source);
+    dispositions.record(source, "rendered");
   }
 
   if (sameEventDuplicatesDropped > 0) {

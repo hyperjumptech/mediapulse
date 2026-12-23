@@ -40,6 +40,10 @@ import {
   type FetchSourceBodiesResult,
   type RequestedFetchSource,
 } from "@workspace/agent-ingestion";
+import {
+  createArticleDispositionLedger,
+  resolveArticleBodyState,
+} from "./lib/article-dispositions.js";
 import { citedFigures } from "./lib/figures-grounded.js";
 import { selectSectionCoverageSeeds } from "./lib/section-coverage-seeds.js";
 import { pickPublisherName } from "./pick-publisher-name.js";
@@ -665,6 +669,22 @@ export async function run({
     }
   }
 
+  const dispositions = createArticleDispositionLedger();
+  const fetchStatusById = new Map(
+    fetchResult.fetchEvents.map((event) => [event.dataSourceId, event.status]),
+  );
+  for (const source of sources) {
+    dispositions.register(
+      source,
+      resolveArticleBodyState({
+        hasStoredBody:
+          typeof source.content === "string" && source.content.trim() !== "",
+        wasRequested: requestedIds.has(source.dataSourceId),
+        fetchStatus: fetchStatusById.get(source.dataSourceId),
+      }),
+    );
+  }
+
   const mappedSources: SourceForGeneration[] = sources
     .filter((s) => !fetchResult.droppedByGateIds.has(s.dataSourceId))
     .map((s) => {
@@ -701,6 +721,8 @@ export async function run({
       };
     })
     .filter((entry) => entry.content.trim().length > 0);
+
+  dispositions.recordRemoved(sources, mappedSources, "body");
 
   const sourcesForLlm = groupSourcesBySection(mappedSources);
 
@@ -740,6 +762,7 @@ export async function run({
       competitors,
       issuerAliases,
       recentBullets,
+      dispositions,
       ...(contract !== undefined ? { brief: contract.brief } : {}),
     });
   } catch (err) {
@@ -783,6 +806,7 @@ export async function run({
           ...(err.summaryFailures !== undefined
             ? { summaryFailures: err.summaryFailures }
             : {}),
+          articleDispositions: dispositions.entries(),
         },
       });
 
@@ -817,6 +841,7 @@ export async function run({
       details: {
         llmError: describeLlmError(llmError),
         ...(summaryFailures !== undefined ? { summaryFailures } : {}),
+        articleDispositions: dispositions.entries(),
       },
     });
     report(
@@ -890,6 +915,7 @@ export async function run({
         ...(generated.articlesSkippedSummaryFailedByReason !== undefined
           ? { summaryFailures: generated.articlesSkippedSummaryFailedByReason }
           : {}),
+        articleDispositions: dispositions.entries(),
       },
     });
 
@@ -1007,6 +1033,7 @@ export async function run({
       durationMs: Date.now() - runStart,
       pipelineRunId,
       executionId,
+      details: { articleDispositions: dispositions.entries() },
     });
     report(
       ...narrativeRunComplete(subject, {
@@ -1147,6 +1174,7 @@ export async function run({
   );
   const successDetails: Record<string, unknown> = {
     fetch: fetchResult.counters,
+    articleDispositions: dispositions.entries(),
     ...(stockMarketTitles.length > 0
       ? { stockMarketDropped: stockMarketTitles.length }
       : {}),
