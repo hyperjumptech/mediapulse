@@ -26,6 +26,15 @@ const BLOCKED_HOST_DOMAINS = [
   "vietnam.vn",
   "achmadnurhidayat.id",
   "qoo10.co.id",
+  "yahoo.com",
+  "investing.com",
+  "headtopics.com",
+  "feedberry.com",
+  "ad-hoc-news.de",
+  "pdiperjuanganbali.id",
+  "teknokrat.ac.id",
+  "tradersunion.com",
+  "travelandtourworld.com",
 ] as const;
 
 const BLOCKED_HOST_PATTERNS = BLOCKED_HOST_DOMAINS.map(hostPattern);
@@ -50,6 +59,7 @@ const LOW_VALUE_SOURCE_DOMAINS = [
   "marketresearchfuture.com",
   "futuremarketinsights.com",
   "verifiedmarketresearch.com",
+  "indexbox.io",
   // Encyclopedias and wikis: reference material, never reporting. Their articles
   // routinely mention an industry in passing, so relevance gating cannot catch them.
   "wikipedia.org",
@@ -91,11 +101,6 @@ export const HOST_WIDE_BLOCKED_DOMAINS: readonly string[] = [
  * Evaluated before article-path overrides.
  */
 const NON_ARTICLE_HUB_HOST_PATH_PATTERNS = [
-  {
-    host: /^(?:[a-z0-9-]+\.)*finance\.yahoo\.com$/i,
-    path: /^\/quote\//i,
-  },
-  { host: /(^|\.)investing\.com$/i, path: /^\/equities\//i },
   {
     host: /(^|\.)markets\.ft\.com$/i,
     path: /^\/data\/equities\/tearsheet\//i,

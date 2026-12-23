@@ -35,6 +35,28 @@ The data-collection agent fetches **search queries** for a ticker from agent-dat
 - `@workspace/logger` — Logging.
 - `@workspace/utils` — Helpers (e.g. `sleep`).
 
+## Source policy
+
+A newsletter cites reporting, and names the outlet that did it. Hosts that cannot meet that are blocked by name, in four kinds.
+
+| Kind | Policy |
+| --- | --- |
+| Aggregators and republishers (MSN, Yahoo, Investing.com, HeadTopics) | Blocked. The byline and the link would credit the republisher. A copy that is collected first also pushes out the original, because articles with the same title are stored once |
+| Not journalism (a shop, a university, a party site, a personal blog) | Blocked. Reader-contributed platforms are collected but never cited |
+| Marketing and affiliate content (broker affiliates, generated market research) | Blocked |
+| Foreign or machine-translated copies | Blocked |
+
+Only the hosts in the lists are blocked, not every site of that kind. When a new one appears in a newsletter, add it. Small local newsrooms stay in, whatever their domain authority. A score threshold is not used, because large republishers score higher than most Indonesian publishers.
+
+A republished copy is not traced back to its publisher, because the original address is not available when the search hit is filtered. Google News feed items are the exception, because the feed names the publisher.
+
+To change the lists, edit:
+
+- `BLOCKED_HOST_DOMAINS` and `LOW_VALUE_SOURCE_DOMAINS` in `packages/shared/utils/src/article-source-url-filter.ts` for hosts that are never collected or cited.
+- `packages/shared/utils/src/user-generated-host.ts` for reader-contributed platforms.
+
+Judge a change by the number of newsletter citations per domain before and after, not by the number of collected articles.
+
 ## Content quality gate
 
 After web fetch, each page runs through a deterministic post-fetch quality gate before persistence. Rules run in order; the first match wins and the source is dropped with that reason.
