@@ -48,8 +48,8 @@ import { citedFigures } from "./lib/figures-grounded.js";
 import { selectSectionCoverageSeeds } from "./lib/section-coverage-seeds.js";
 import { pickPublisherName } from "./pick-publisher-name.js";
 import { resolvePublisherNames } from "./resolve-publisher-names.js";
-import { translateNewsletter } from "./translate-newsletter.js";
-import type { TranslationTargetLanguage } from "./translate-newsletter.js";
+import { translateNewsletter } from "@mediapulse/newsletter-translation";
+import type { TranslationTargetLanguage } from "@mediapulse/newsletter-translation";
 import {
   narrativeFetching,
   narrativeGenerating,

@@ -62,7 +62,7 @@ import { dropStaleForSection } from "./lib/section-freshness.js";
 import { retryWithBackoff } from "./lib/retry.js";
 import { sanitizeArticleTitle } from "./lib/sanitize-article-title.js";
 import { looksUntranslated } from "./lib/untranslated-title.js";
-import { sanitizeSummaryPoints } from "./lib/sanitize-summary-points.js";
+import { sanitizeSummaryPoints } from "@mediapulse/newsletter-translation";
 import { isMetaPoint } from "./lib/meta-point.js";
 import { pointsOmitStatedFigures } from "./lib/material-figure-coverage.js";
 import { splicesClauses } from "./lib/clause-splice.js";

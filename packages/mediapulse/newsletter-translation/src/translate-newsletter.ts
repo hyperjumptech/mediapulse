@@ -11,7 +11,7 @@ import { z } from "zod";
 import {
   sanitizeSummaryPoints,
   type DroppedPoint,
-} from "./lib/sanitize-summary-points.js";
+} from "./sanitize-summary-points.js";
 
 /** Target language codes the translation pass supports (non-English only). */
 export type TranslationTargetLanguage = "id";

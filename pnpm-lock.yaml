@@ -599,6 +599,9 @@ importers:
       '@mediapulse/env':
         specifier: workspace:*
         version: link:../../../../packages/mediapulse/env
+      '@mediapulse/newsletter-translation':
+        specifier: workspace:*
+        version: link:../../../../packages/mediapulse/newsletter-translation
       '@workspace/agent-auth-client':
         specifier: workspace:*
         version: link:../../../../packages/shared/agent-auth-client
@@ -1766,6 +1769,40 @@ importers:
       '@mediapulse/database':
         specifier: workspace:*
         version: link:../database
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 20.19.33
+      '@workspace/eslint-config':
+        specifier: workspace:*
+        version: link:../../shared/eslint-config
+      '@workspace/typescript-config':
+        specifier: workspace:*
+        version: link:../../shared/typescript-config
+      eslint:
+        specifier: ^9.32.0
+        version: 9.39.2(jiti@2.6.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.0.18(@opentelemetry/api@1.9.0)(@types/node@20.19.33)(jiti@2.6.1)(jsdom@28.0.0)(lightningcss@1.30.2)(tsx@4.21.0)(yaml@2.8.2)
+
+  packages/mediapulse/newsletter-translation:
+    dependencies:
+      '@ai-sdk/openai':
+        specifier: ^3.0.49
+        version: 3.0.49(zod@4.6.5)
+      '@workspace/email-templates':
+        specifier: workspace:*
+        version: link:../../shared/email-templates
+      ai:
+        specifier: ^6.0.142
+        version: 6.0.142(zod@4.6.5)
       zod:
         specifier: 'catalog:'
         version: 4.6.5
