@@ -72,9 +72,8 @@ export const sendHermesAdminPasswordResetEmailDefault = async (input: {
   }
 
   const resend = new Resend(apiKey);
-  const { subject, text, html } = buildHermesAdminPasswordResetEmailContent(
-    input.resetUrl,
-  );
+  const { subject, text, html } =
+    await buildHermesAdminPasswordResetEmailContent(input.resetUrl);
 
   const result = await resend.emails.send({
     from,

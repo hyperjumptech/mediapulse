@@ -1,9 +1,10 @@
-import { Button, Section, Text } from "@react-email/components";
-import type { CSSProperties, ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import {
+  EmailButton,
   EmailDivider,
   EmailHeading,
+  EmailLinkFallback,
   EmailParagraph,
   EmailShell,
 } from "../shared/email-shell.js";
@@ -49,16 +50,8 @@ export const RegistrationPendingConfirmationEmail = ({
         {"\n\n"}
         If you did not request this subscription, you may disregard this email.
       </EmailParagraph>
-      <Section style={buttonContainer}>
-        <Button href={confirmUrl} className="e-button" style={button}>
-          Confirm subscription
-        </Button>
-      </Section>
-      <Text className="e-muted" style={linkFallback}>
-        Alternatively, copy and paste the following link into your browser:
-        {"\n"}
-        {confirmUrl}
-      </Text>
+      <EmailButton href={confirmUrl}>Confirm subscription</EmailButton>
+      <EmailLinkFallback url={confirmUrl} />
     </EmailShell>
   );
 };
@@ -70,29 +63,3 @@ RegistrationPendingConfirmationEmail.PreviewProps = {
 } satisfies RegistrationPendingConfirmationEmailProps;
 
 export default RegistrationPendingConfirmationEmail;
-
-const buttonContainer: CSSProperties = {
-  margin: "24px 0",
-  textAlign: "center",
-};
-
-const button: CSSProperties = {
-  backgroundColor: "#111827",
-  borderRadius: "6px",
-  color: "#ffffff",
-  display: "inline-block",
-  fontSize: "16px",
-  fontWeight: "600",
-  lineHeight: "1.25",
-  padding: "12px 24px",
-  textDecoration: "none",
-};
-
-const linkFallback: CSSProperties = {
-  color: "#6b7280",
-  fontSize: "13px",
-  lineHeight: "1.5",
-  margin: "16px 0 0",
-  whiteSpace: "pre-wrap",
-  wordBreak: "break-all",
-};

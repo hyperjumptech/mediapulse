@@ -271,6 +271,9 @@ importers:
       '@workspace/agent-data-api-contract':
         specifier: workspace:*
         version: link:../../../packages/shared/agent-data-api-contract
+      '@workspace/email-templates':
+        specifier: workspace:*
+        version: link:../../../packages/shared/email-templates
       '@workspace/json-schema-form':
         specifier: workspace:*
         version: link:../../../packages/shared/json-schema-form
