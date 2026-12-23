@@ -148,6 +148,26 @@ describe("createDataCollectionInsightsProvider", () => {
     expect(considered!.value).toBeGreaterThanOrEqual(saved!.value);
   });
 
+  it("names the main drop reason in the alert and points to its table", async () => {
+    const run = makeRun({
+      saved: 1,
+      excluded: 30,
+      byReason: { existing: 25, relevance: 5 },
+    });
+    const provider = createDataCollectionInsightsProvider(
+      makeDeps([run], [], []),
+    );
+
+    const payload = await provider.compute({ window: "7d" });
+
+    expect(
+      payload.alerts.find((alert) => alert.id === "high-drop-rate"),
+    ).toMatchObject({
+      message: expect.stringContaining('"Already saved"'),
+      sectionRef: "why-drops-by-design",
+    });
+  });
+
   it("aggregates drop reasons from the run snapshot byReason", async () => {
     const run = makeRun({
       saved: 10,
@@ -158,36 +178,17 @@ describe("createDataCollectionInsightsProvider", () => {
       makeDeps([run], [], []),
     );
     const payload = await provider.compute({ window: "7d" });
-    const dropSection = payload.sections.find(
-      (s) => s.id === "why-drop-reasons",
-    );
-    expect(dropSection).toBeDefined();
-    if (dropSection?.widget.kind !== "breakdown") return;
-    const labels = dropSection.widget.slices.map((s) => s.label);
-    expect(labels).toContain("existing");
-    expect(labels).toContain("freshness");
-    expect(labels).toContain("contentQuality");
-  });
-
-  it("drop reason fractions sum to 1", async () => {
-    const run = makeRun({
-      saved: 10,
-      excluded: 10,
-      byReason: { existing: 4, freshness: 6 },
-    });
-    const provider = createDataCollectionInsightsProvider(
-      makeDeps([run], [], []),
-    );
-    const payload = await provider.compute({ window: "7d" });
-    const dropSection = payload.sections.find(
-      (s) => s.id === "why-drop-reasons",
-    );
-    if (dropSection?.widget.kind !== "breakdown") return;
-    const total = dropSection.widget.slices.reduce(
-      (sum, s) => sum + s.fraction,
-      0,
-    );
-    expect(total).toBeCloseTo(1, 5);
+    const reasons = payload.sections
+      .filter((section) => section.id.startsWith("why-drops-"))
+      .flatMap((section) =>
+        section.widget.kind === "table" ? section.widget.rows : [],
+      )
+      .map((row) => row.slice(0, 2));
+    expect(reasons).toEqual([
+      ["Too old or dated in the future", 3],
+      ["contentQuality", 2],
+      ["Already saved", 5],
+    ]);
   });
 
   it("computes KPI delta between current and prior window", async () => {

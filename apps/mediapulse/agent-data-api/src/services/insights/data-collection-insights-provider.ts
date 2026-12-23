@@ -10,6 +10,11 @@ import type {
   AgentInsightsProvider,
   InsightsContext,
 } from "../agent-insights-registry.js";
+import {
+  buildDropReasonSections,
+  dropReasonLabel,
+  dropReasonSectionId,
+} from "./drop-reason-sections.js";
 
 const TOP_N = 10;
 
@@ -350,8 +355,8 @@ export function createDataCollectionInsightsProvider(
         alerts.push({
           id: "high-drop-rate",
           severity: "warning",
-          message: `${dropRate}% of considered URLs were excluded before saving. The "${dominant}" reason accounts for most of the loss.`,
-          sectionRef: "why-drop-reasons",
+          message: `${dropRate}% of considered URLs were excluded before saving. The "${dropReasonLabel(dominant)}" reason accounts for most of the loss.`,
+          sectionRef: dropReasonSectionId(dominant),
         });
       }
 
@@ -492,28 +497,7 @@ export function createDataCollectionInsightsProvider(
         });
       }
 
-      // Why — drop reason breakdown
-      const dropEntries: Array<[string, number]> =
-        Object.entries(totalByReason);
-      const totalDroppedAll = dropEntries.reduce((sum, [, v]) => sum + v, 0);
-      const dropReasons = dropEntries
-        .filter(([, value]) => value > 0)
-        .map(([label, value]) => ({
-          label,
-          value,
-          fraction: totalDroppedAll > 0 ? value / totalDroppedAll : 0,
-        }));
-      if (dropReasons.length > 0) {
-        sections.push({
-          id: "why-drop-reasons",
-          category: "why",
-          title: "Drop reasons",
-          widget: {
-            kind: "breakdown",
-            slices: dropReasons,
-          },
-        });
-      }
+      sections.push(...buildDropReasonSections(totalByReason));
 
       // Why — failure category breakdown
       if (failures.length > 0) {

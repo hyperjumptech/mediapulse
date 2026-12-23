@@ -129,7 +129,27 @@ describe("createPageCollectionInsightsProvider", () => {
     }
   });
 
-  it("aggregates snapshot drop reasons into the why-drops breakdown", async () => {
+  it("names the main drop reason in the alert and points to its table", async () => {
+    const run = makeRun({
+      saved: 1,
+      excluded: 30,
+      byReason: { existing: 25, relevance: 5 },
+    });
+    const provider = createPageCollectionInsightsProvider(
+      makeDeps({ runs: [run] }),
+    );
+
+    const payload = await provider.compute({ window: "7d" });
+
+    expect(
+      payload.alerts.find((alert) => alert.id === "high-drop-rate"),
+    ).toMatchObject({
+      message: expect.stringContaining('"Already saved"'),
+      sectionRef: "why-drops-by-design",
+    });
+  });
+
+  it("aggregates snapshot drop reasons into the drop reason tables", async () => {
     const provider = createPageCollectionInsightsProvider(
       makeDeps({
         runs: [
@@ -143,23 +163,18 @@ describe("createPageCollectionInsightsProvider", () => {
     );
 
     const payload = await provider.compute({ window: "7d" });
-    const drops = payload.sections.find((s) => s.id === "why-drops");
+    const reasons = payload.sections
+      .filter((section) => section.id.startsWith("why-drops-"))
+      .flatMap((section) =>
+        section.widget.kind === "table" ? section.widget.rows : [],
+      )
+      .map((row) => row.slice(0, 2));
 
-    expect(drops).toBeDefined();
-    expect(drops!.widget.kind).toBe("breakdown");
-    if (drops!.widget.kind === "breakdown") {
-      const relevance = drops!.widget.slices.find(
-        (s) => s.label === "existing",
-      );
-      expect(relevance?.value).toBe(10);
-      const freshness = drops!.widget.slices.find(
-        (s) => s.label === "freshness",
-      );
-      expect(freshness?.value).toBe(5);
-      const fractions = drops!.widget.slices.map((s) => s.fraction);
-      const fractionSum = fractions.reduce((sum, f) => sum + f, 0);
-      expect(fractionSum).toBeCloseTo(1);
-    }
+    expect(reasons).toEqual([
+      ["Too old or dated in the future", 5],
+      ["contentQuality", 3],
+      ["Already saved", 10],
+    ]);
   });
 
   it("caps per-ticker bars at TOP_N + Other bucket", async () => {
