@@ -1,4 +1,3 @@
-import { render } from "@react-email/render";
 import type { ReactElement } from "react";
 
 import { Day1FirstIssueEmail } from "./day1/day1-first-issue.js";
@@ -11,6 +10,7 @@ import RegistrationConfirmationEmail from "./registration/registration-confirmat
 import type { RegistrationConfirmationEmailProps } from "./registration/registration-confirmation.js";
 import RegistrationPendingConfirmationEmail from "./registration/registration-pending-confirmation.js";
 import type { RegistrationPendingConfirmationEmailProps } from "./registration/registration-pending-confirmation.js";
+import { renderEmail, type RenderEmailDependencies } from "./render-email.js";
 import InvalidTickerEmail from "./registration/invalid-ticker.js";
 import type { InvalidTickerEmailProps } from "./registration/invalid-ticker.js";
 
@@ -38,45 +38,6 @@ export type RenderNewsletterEmailInput =
   | ({ variant: "invalid-ticker" } & InvalidTickerEmailProps)
   | ({ variant: "day1-welcome" } & Day1WelcomeEmailProps)
   | ({ variant: "day1-first-issue" } & Day1FirstIssueEmailProps);
-
-type RenderEmailToHtml = (element: ReactElement) => Promise<string>;
-type RenderEmailToText = (element: ReactElement) => Promise<string>;
-
-export type RenderNewsletterEmailDependencies = {
-  renderHtml?: RenderEmailToHtml;
-  renderText?: RenderEmailToText;
-  fallbackRenderHtml?: (element: ReactElement) => string;
-};
-
-/**
- * Returns true when the renderer failed due to missing ReactDOM server stream support.
- *
- * @param error - Unknown render error.
- * @returns True when fallback rendering should be used.
- */
-const shouldUseStaticFallbackRenderer = (error: unknown): boolean => {
-  const message = error instanceof Error ? error.message : String(error);
-  return message.includes("renderToReadableStream");
-};
-
-/**
- * Converts rendered HTML into a safe plain-text approximation for text-only delivery.
- *
- * @param html - Rendered email HTML.
- * @returns Plain text extracted from the HTML.
- */
-const htmlToPlainText = (html: string): string => {
-  return html
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/\s+/g, " ")
-    .trim();
-};
 
 /**
  * Selects the React Email root element for the given variant.
@@ -136,28 +97,9 @@ function newsletterElementForVariant(
  */
 export async function renderNewsletterEmail(
   input: RenderNewsletterEmailInput,
-  dependencies: RenderNewsletterEmailDependencies = {},
+  dependencies: RenderEmailDependencies = {},
 ): Promise<{ html: string; text: string }> {
   const element = newsletterElementForVariant(input);
-  const renderHtml = dependencies.renderHtml ?? ((el) => render(el));
-  const renderText =
-    dependencies.renderText ?? ((el) => render(el, { plainText: true }));
 
-  try {
-    const [html, text] = await Promise.all([
-      renderHtml(element),
-      renderText(element),
-    ]);
-    return { html, text };
-  } catch (error) {
-    if (!shouldUseStaticFallbackRenderer(error)) {
-      throw error;
-    }
-
-    const html = dependencies.fallbackRenderHtml
-      ? dependencies.fallbackRenderHtml(element)
-      : (await import("react-dom/server")).renderToStaticMarkup(element);
-    const text = htmlToPlainText(html);
-    return { html, text };
-  }
+  return renderEmail(element, dependencies);
 }

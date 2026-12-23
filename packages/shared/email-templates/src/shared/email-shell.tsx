@@ -1,5 +1,6 @@
 import {
   Body,
+  Button,
   Container,
   Head,
   Heading,
@@ -161,7 +162,7 @@ export interface EmailShellProps {
 }
 
 /**
- * Shared layout for every Mediapulse email: a paper-stack white card holding the
+ * Shared layout for every email: a paper-stack white card holding the
  * `children`, with a centered footer rendered outside the card. Templates pass
  * their own footer lines.
  *
@@ -297,4 +298,52 @@ export const EmailCallout = ({
       {children}
     </Text>
   </Section>
+);
+
+const buttonContainerStyle: CSSProperties = {
+  margin: "24px 0",
+  textAlign: "center",
+};
+
+const buttonStyle: CSSProperties = {
+  backgroundColor: "#111827",
+  borderRadius: "6px",
+  color: "#ffffff",
+  display: "inline-block",
+  fontSize: "16px",
+  fontWeight: "600",
+  lineHeight: "1.25",
+  padding: "12px 24px",
+  textDecoration: "none",
+};
+
+const linkFallbackStyle: CSSProperties = {
+  color: "#6b7280",
+  fontSize: "13px",
+  lineHeight: "1.5",
+  margin: "16px 0 0",
+  whiteSpace: "pre-wrap",
+  wordBreak: "break-all",
+};
+
+export const EmailButton = ({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}): ReactElement => (
+  <Section style={buttonContainerStyle}>
+    <Button href={href} className="e-button" style={buttonStyle}>
+      {children}
+    </Button>
+  </Section>
+);
+
+export const EmailLinkFallback = ({ url }: { url: string }): ReactElement => (
+  <Text className="e-muted" style={linkFallbackStyle}>
+    Alternatively, copy and paste the following link into your browser:
+    {"\n"}
+    {url}
+  </Text>
 );

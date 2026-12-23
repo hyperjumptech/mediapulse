@@ -8,6 +8,14 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./hermes-admin-password-reset": {
+      "types": "./src/account/hermes-admin-password-reset.tsx",
+      "default": "./src/account/hermes-admin-password-reset.tsx"
+    },
+    "./render-email": {
+      "types": "./src/render-email.ts",
+      "default": "./src/render-email.ts"
+    },
     "./parse-newsletter-body": {
       "types": "./src/newsletter/parse-newsletter-body.ts",
       "default": "./src/newsletter/parse-newsletter-body.ts"
