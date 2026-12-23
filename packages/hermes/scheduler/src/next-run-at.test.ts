@@ -29,10 +29,35 @@ describe("computeNextRunAt", () => {
 
     const result = computeNextRunAt(schedule, after);
 
-    if (result !== null) {
-      expect(result.getUTCHours()).toBe(6);
-      expect(result.getUTCDate()).toBe(1);
-    }
+    expect(result).toEqual(new Date("2024-06-01T06:00:00Z"));
+  });
+
+  it("reads the cron expression in the schedule's time zone", () => {
+    const schedule: ScheduleForNextRun = {
+      repeat: "repeating",
+      cronExpression: "0 7 * * *",
+      interval: null,
+      timezone: "Asia/Jakarta",
+      nextRunAt: null,
+    };
+
+    const result = computeNextRunAt(schedule, new Date("2024-06-01T01:00:00Z"));
+
+    expect(result).toEqual(new Date("2024-06-02T00:00:00Z"));
+  });
+
+  it("returns null for a cron expression that cannot be parsed", () => {
+    const schedule: ScheduleForNextRun = {
+      repeat: "repeating",
+      cronExpression: "not a cron",
+      interval: null,
+      timezone: "UTC",
+      nextRunAt: null,
+    };
+
+    const result = computeNextRunAt(schedule, new Date("2024-06-01T00:00:00Z"));
+
+    expect(result).toBeNull();
   });
 
   it("returns next run for repeating interval", () => {
