@@ -87,9 +87,9 @@ Every exit maps to an `OutcomeCode` in `src/types/outcome.ts`, and the diagnosti
 | `skipped_insufficient_sources`            | `precheck` | Fewer than 2 articles or 2 sections would ship. Skipped before any LLM call.                                                 |
 | `skipped_fresh_newsletter_exists`         | `precheck` | Today's newsletter already exists.                                                                                           |
 | `skipped_fresh_newsletter_stale_analysis` | `precheck` | Today's newsletter already exists and articles were classified after it, so those articles will not reach subscribers today. |
-| `skipped_nothing_survived_generation`     | `validate` | Generation ran, but fewer than 2 articles or 2 sections survived it.                                                         |
-| `openai_retry_exhausted`                  | `llm`      | A retryable LLM error (429, 5xx, timeout, network) escaped generation after all retries.                                     |
-| `openai_non_retryable`                    | `llm`      | A non-retryable LLM error escaped generation, or every selected article failed to summarize (`EmptyNewsletterError`).        |
+| `skipped_nothing_survived_generation`     | `validate` | Fewer than 2 articles or 2 sections survived generation, or none did and no summary call failed.                                                         |
+| `openai_retry_exhausted`                  | `llm`      | A retryable LLM error (429, 5xx, timeout, network) escaped generation after all retries, or left no article to ship.                                     |
+| `openai_non_retryable`                    | `llm`      | A non-retryable LLM error escaped generation, or left no article to ship.        |
 | `openai_invalid_response`                 | `llm`      | The gateway returned 200 but no structured object was produced (`NoObjectGeneratedError`).                                   |
 | `validation_failed`                       | `validate` | Model output failed schema validation (`TypeValidationError`).                                                               |
 | `persist_transient`                       | `persist`  | agent-data-api returned 429, 5xx or a network error on newsletter create. There is no retry.                                 |

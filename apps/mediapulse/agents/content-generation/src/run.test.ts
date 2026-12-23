@@ -888,6 +888,105 @@ describe("run", () => {
       });
     });
 
+    it("skips and records the failure counts when content checks reject every article", async () => {
+      contentGenerationNewslettersLatestGet.mockResolvedValue({
+        hasNewsletter: false,
+        newsletterId: null,
+      });
+      contentGenerationGet.mockResolvedValue(makeGetResponse());
+      contentGenerationRunsCreate.mockResolvedValue({ id: "run-id-empty" });
+      const summaryFailures = LlmGenerate.countSummaryFailureReasons([
+        { status: "failed", reason: "points_unusable" },
+        { status: "failed", reason: "title_figure_uncovered" },
+      ]);
+      vi.spyOn(LlmGenerate, "generateNewsletterWithLlm").mockRejectedValue(
+        new LlmGenerate.EmptyNewsletterError(
+          "Every selected article failed to summarize",
+          { summaryFailures },
+        ),
+      );
+
+      const result = await run(makeContext());
+
+      expect(result.success).toBe(true);
+      expect(contentGenerationCreate).not.toHaveBeenCalled();
+      const callArg = contentGenerationRunsCreate.mock.calls[0]![0];
+
+      expect(callArg.errorCode).toBe("skipped_nothing_survived_generation");
+      expect(callArg.outcome).toBe("skipped");
+      expect(callArg.message).toContain(
+        "Every selected article failed to summarize",
+      );
+      expect(callArg.details).toMatchObject({
+        renderedArticleCount: 0,
+        summaryFailures,
+      });
+    });
+
+    it("skips when article selection leaves nothing", async () => {
+      contentGenerationNewslettersLatestGet.mockResolvedValue({
+        hasNewsletter: false,
+        newsletterId: null,
+      });
+      contentGenerationGet.mockResolvedValue(makeGetResponse());
+      contentGenerationRunsCreate.mockResolvedValue({ id: "run-id-none" });
+      vi.spyOn(LlmGenerate, "generateNewsletterWithLlm").mockRejectedValue(
+        new LlmGenerate.EmptyNewsletterError(
+          "Article selection produced no articles for the newsletter",
+        ),
+      );
+
+      const result = await run(makeContext());
+
+      expect(result.success).toBe(true);
+      const callArg = contentGenerationRunsCreate.mock.calls[0]![0];
+
+      expect(callArg.errorCode).toBe("skipped_nothing_survived_generation");
+      expect(callArg.details).not.toHaveProperty("summaryFailures");
+    });
+
+    it("fails with the model error's own code when the summary calls failed", async () => {
+      contentGenerationNewslettersLatestGet.mockResolvedValue({
+        hasNewsletter: false,
+        newsletterId: null,
+      });
+      contentGenerationGet.mockResolvedValue(makeGetResponse());
+      contentGenerationRunsCreate.mockResolvedValue({ id: "run-id-outage" });
+      const { APICallError } = await import("ai");
+      const summaryFailures = LlmGenerate.countSummaryFailureReasons([
+        { status: "failed", reason: "llm_error" },
+        { status: "failed", reason: "points_unusable" },
+      ]);
+      vi.spyOn(LlmGenerate, "generateNewsletterWithLlm").mockRejectedValue(
+        new LlmGenerate.EmptyNewsletterError(
+          "Every selected article failed to summarize",
+          {
+            summaryFailures,
+            llmError: {
+              cause: new APICallError({
+                message: "Service unavailable",
+                url: "https://gateway.example.com/v1",
+                requestBodyValues: {},
+                statusCode: 503,
+                isRetryable: true,
+              }),
+            },
+          },
+        ),
+      );
+
+      const result = await run(makeContext());
+
+      expect(result.success).toBe(false);
+      const callArg = contentGenerationRunsCreate.mock.calls[0]![0];
+
+      expect(callArg.errorCode).toBe("openai_retry_exhausted");
+      expect(callArg.details).toMatchObject({
+        llmError: { message: "Service unavailable", statusCode: 503 },
+        summaryFailures,
+      });
+    });
+
     it("calls contentGenerationRuns.create with errorCode=no_sources on the no-sources path", async () => {
       contentGenerationNewslettersLatestGet.mockResolvedValue({
         hasNewsletter: false,

@@ -806,6 +806,52 @@ describe("generateNewsletterWithLlm — summarizer failures", () => {
     ).rejects.toThrow(/failed to summarize/i);
   });
 
+  it("carries the model error and the failure counts when every summary call fails", async () => {
+    const generateObjectFn = makeGenerateFn({
+      onSummarize: () => Promise.reject(nonRetryableError),
+    });
+
+    const error = await generateNewsletterWithLlm(
+      testSources,
+      baseConfig,
+      testContext,
+      { generateObjectFn, sleepFn: noopSleepFn },
+    ).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(EmptyNewsletterError);
+    expect((error as EmptyNewsletterError).llmError?.cause).toBe(
+      nonRetryableError,
+    );
+    expect(
+      (error as EmptyNewsletterError).summaryFailures?.llm_error,
+    ).toBeGreaterThan(0);
+  });
+
+  it("carries the failure counts and no model error when content checks reject every summary", async () => {
+    const generateObjectFn = makeGenerateFn({
+      onSummarize: async () => ({
+        object: { title: "Merger closes", points: [] },
+      }),
+    });
+
+    const error = await generateNewsletterWithLlm(
+      testSources,
+      baseConfig,
+      testContext,
+      { generateObjectFn, sleepFn: noopSleepFn },
+    ).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(EmptyNewsletterError);
+    expect((error as EmptyNewsletterError).llmError).toBeUndefined();
+    expect((error as EmptyNewsletterError).summaryFailures).toMatchObject({
+      llm_error: 0,
+      points_unusable: expect.any(Number),
+    });
+    expect(
+      (error as EmptyNewsletterError).summaryFailures?.points_unusable,
+    ).toBeGreaterThan(0);
+  });
+
   it("throws when selection produces no articles", async () => {
     const unassigned: SourceForGeneration[] = [
       {

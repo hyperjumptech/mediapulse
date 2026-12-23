@@ -418,9 +418,20 @@ export const groupSourcesBySection = (
 
 /** Thrown when the pipeline cannot assemble a newsletter with at least one article. */
 export class EmptyNewsletterError extends Error {
-  constructor(message: string) {
+  readonly summaryFailures?: SummaryFailureCounts;
+  readonly llmError?: { cause: unknown };
+
+  constructor(
+    message: string,
+    options: {
+      summaryFailures?: SummaryFailureCounts;
+      llmError?: { cause: unknown };
+    } = {},
+  ) {
     super(message);
     this.name = "EmptyNewsletterError";
+    this.summaryFailures = options.summaryFailures;
+    this.llmError = options.llmError;
   }
 }
 
@@ -572,7 +583,12 @@ type SummaryOutcome =
       title: string;
       points: string[];
     }
-  | { status: "failed"; entry: SelectedArticle; reason: SummaryFailureReason };
+  | {
+      status: "failed";
+      entry: SelectedArticle;
+      reason: SummaryFailureReason;
+      llmError?: { cause: unknown };
+    };
 
 export type SummaryBackfillSummary = {
   attempted: number;
@@ -982,9 +998,17 @@ export async function generateNewsletterWithLlm(
 
       return true;
     };
-    const failed = (reason: SummaryFailureReason): SummaryOutcome => {
+    const failed = (
+      reason: SummaryFailureReason,
+      llmError?: { cause: unknown },
+    ): SummaryOutcome => {
       if (softRetryFallback === undefined) {
-        return { status: "failed", entry, reason };
+        return {
+          status: "failed",
+          entry,
+          reason,
+          ...(llmError !== undefined ? { llmError } : {}),
+        };
       }
       logger.info(
         {
@@ -1529,7 +1553,7 @@ export async function generateNewsletterWithLlm(
           "Article summarization failed after retries; skipping article",
         );
 
-        return failed("llm_error");
+        return failed("llm_error", { cause: err });
       }
     }
 
@@ -1587,6 +1611,14 @@ export async function generateNewsletterWithLlm(
   if (articlesSkippedSummaryFailed === summaryOutcomes.length) {
     throw new EmptyNewsletterError(
       "Every selected article failed to summarize",
+      {
+        summaryFailures: articlesSkippedSummaryFailedByReason,
+        llmError: summaryOutcomes.flatMap((outcome) =>
+          outcome.status === "failed" && outcome.llmError !== undefined
+            ? [outcome.llmError]
+            : [],
+        )[0],
+      },
     );
   }
 
@@ -1754,6 +1786,7 @@ export async function generateNewsletterWithLlm(
   if (sections.length === 0) {
     throw new EmptyNewsletterError(
       "No section survived summarization; refusing to persist an empty newsletter",
+      { summaryFailures: articlesSkippedSummaryFailedByReason },
     );
   }
 

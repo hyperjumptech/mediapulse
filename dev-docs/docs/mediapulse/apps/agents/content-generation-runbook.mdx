@@ -64,11 +64,11 @@ This runbook covers every failure and skip outcome of the content-generation age
 
 ## Outcome: `skipped_nothing_survived_generation` (skip)
 
-**Cause:** The precheck passed, but after summarization and the output checks fewer than 2 articles or 2 sections were left. `details` compares the rendered counts with the candidate counts.
+**Cause:** The precheck passed, but after summarization and the output checks fewer than 2 articles or 2 sections were left, or none at all. `details` compares the rendered counts with the candidate counts, and `details.summaryFailures` counts the dropped articles by reason. When no article is left and a summary call failed with a model error, the run fails with that error's code instead.
 
 **Resolution:**
 
-- Look for `article_summaries_skipped` in the logs. It counts the dropped articles by reason.
+- Read `details.summaryFailures`. It is missing when article selection left nothing to summarize.
 - If many articles failed with `llm_error`, treat it like `openai_retry_exhausted` below.
 - If the articles were dropped by content checks, the sources were thin. The `On-demand fetch summary` log line shows how many bodies were fetched.
 
@@ -78,7 +78,7 @@ This runbook covers every failure and skip outcome of the content-generation age
 
 **Cause:** A retryable LLM error (429, 5xx, timeout or network error) escaped generation after 3 attempts. Retry count and timeout are constants in `CONTENT_GENERATION_CONSTANTS`, not config.
 
-Each article's summary call catches its own errors, so a gateway outage usually shows up as `openai_non_retryable` with `EmptyNewsletterError`, or as `skipped_nothing_survived_generation`, rather than as this code.
+Each article's summary call catches its own errors, so this code usually means no article was left and at least one summary call hit such an error. An outage that spares an article or two shows up as `skipped_nothing_survived_generation` instead.
 
 **Resolution:**
 
@@ -90,14 +90,14 @@ Each article's summary call catches its own errors, so a gateway outage usually 
 
 ## Outcome: `openai_non_retryable` (error)
 
-**Cause:** A non-retryable LLM error, usually 401 (bad key), 404 (unknown model or wrong base URL) or 400 (bad request). The run also ends here when every selected article failed to summarize, because generation then raises `EmptyNewsletterError`.
+**Cause:** A non-retryable LLM error, usually 401 (bad key), 404 (unknown model or wrong base URL) or 400 (bad request). The run also ends here when no article was left and the first failed summary call hit such an error.
 
 **Resolution:**
 
 - Check the Hermes variables `AI_BASE_URL`, `AI_API_KEY` and `CONTENT_GENERATION_MODEL`, or the `model` block if the agent config sets values directly.
 - If a variable is missing, the agent receives the literal placeholder (for example `{{AI_BASE_URL}}`) and every LLM call fails.
 - Confirm the gateway serves the model on the Responses API (`POST {baseUrl}/responses`) with structured output. The agent calls `openai(model)` from `@ai-sdk/openai`, which uses that endpoint.
-- If `details.llmError` names `EmptyNewsletterError`, read `article_summary_failed` in the logs for the error behind each article.
+- `details.llmError` describes one failed call and `details.summaryFailures` counts the failures by reason. Read `article_summary_failed` in the logs for the error behind each article.
 
 ---
 
