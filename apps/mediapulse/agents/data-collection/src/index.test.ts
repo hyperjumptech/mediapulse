@@ -2,6 +2,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import app from "./index";
+
 const TICKER_ID = "11111111-1111-4111-a111-111111111111";
 const AUTH_HEADERS = { Authorization: "Bearer test-token" };
 
@@ -30,18 +32,27 @@ vi.mock("@mediapulse/env/agents-data-collection", () => ({
   },
 }));
 
-const { performWebSearchMock, performWebFetchMock } = vi.hoisted(() => ({
+const {
+  performWebSearchMock,
+  performWebFetchMock,
+  getMock,
+  postMock,
+  existingUrlsCreateMock,
+  runCreateMock,
+  failureCreateMock,
+  analysisGetMock,
+  tickerGetMock,
+} = vi.hoisted(() => ({
   performWebSearchMock: vi.fn(),
   performWebFetchMock: vi.fn(),
+  getMock: vi.fn(),
+  postMock: vi.fn(),
+  existingUrlsCreateMock: vi.fn(),
+  runCreateMock: vi.fn(),
+  failureCreateMock: vi.fn(),
+  analysisGetMock: vi.fn(),
+  tickerGetMock: vi.fn(),
 }));
-
-const getMock = vi.fn();
-const postMock = vi.fn();
-const existingUrlsCreateMock = vi.fn();
-const runCreateMock = vi.fn();
-const failureCreateMock = vi.fn();
-const analysisGetMock = vi.fn();
-const tickerGetMock = vi.fn();
 
 vi.mock("@workspace/agent-data-api-client", () => {
   return {
@@ -196,7 +207,6 @@ describe("data-collection agent (HTTP)", () => {
     postMock.mockResolvedValue("{}");
 
     // Act
-    const { default: app } = await import("./index");
     const res = await app.fetch(
       new Request("http://localhost/", {
         method: "POST",
@@ -217,7 +227,7 @@ describe("data-collection agent (HTTP)", () => {
     expect(res.status).toBe(200);
     expect(body.schemaVersion).toBe(1);
     expect(body.status).toBe("success");
-  }, 15000);
+  });
 
   it("returns 400 when config validation fails", async () => {
     // Setup
@@ -226,7 +236,6 @@ describe("data-collection agent (HTTP)", () => {
     });
 
     // Act
-    const { default: app } = await import("./index");
     const res = await app.fetch(
       new Request("http://localhost/", {
         method: "POST",
@@ -246,7 +255,7 @@ describe("data-collection agent (HTTP)", () => {
     expect(res.status).toBe(400);
     expect(failureCreateMock).not.toHaveBeenCalled();
     expect(runCreateMock).not.toHaveBeenCalled();
-  }, 15000);
+  });
 
   it("returns 200 and a Hermes success envelope when no sources are collected", async () => {
     // Setup — the internal run policy does not fail on zero success.
@@ -258,7 +267,6 @@ describe("data-collection agent (HTTP)", () => {
     performWebFetchMock.mockResolvedValue([]);
 
     // Act
-    const { default: app } = await import("./index");
     const res = await app.fetch(
       new Request("http://localhost/", {
         method: "POST",
@@ -280,5 +288,5 @@ describe("data-collection agent (HTTP)", () => {
     expect(res.status).toBe(200);
     expect(body.schemaVersion).toBe(1);
     expect(body.status).toBe("success");
-  }, 15000);
+  });
 });

@@ -1,6 +1,8 @@
 /** @vitest-environment node */
 import { describe, expect, it, vi } from "vitest";
 
+import defaultExport, { agentAuthApiServer } from "./index.js";
+
 /**
  * The real `@hermes/orchestration-database` client constructs a `pg` Pool on import. With no
  * Postgres listening (typical in CI), the first connection attempt can sit until
@@ -26,15 +28,13 @@ vi.mock("@hermes/env", () => ({
 }));
 
 describe("agent-auth-api", () => {
-  it("exports a fetch handler", async () => {
-    const mod = await import("./index.js");
-    expect(typeof mod.agentAuthApiServer.fetch).toBe("function");
-    expect(mod.default).toBe(mod.agentAuthApiServer);
+  it("exports a fetch handler", () => {
+    expect(typeof agentAuthApiServer.fetch).toBe("function");
+    expect(defaultExport).toBe(agentAuthApiServer);
   });
 
   it("GET /health returns domain health JSON", async () => {
-    const mod = await import("./index.js");
-    const res = await mod.agentAuthApiServer.fetch(
+    const res = await agentAuthApiServer.fetch(
       new Request("http://localhost/health", { method: "GET" }),
     );
     const body = (await res.json()) as { ok: boolean; service: string };
