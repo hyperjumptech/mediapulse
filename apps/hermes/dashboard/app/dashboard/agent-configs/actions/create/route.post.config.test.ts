@@ -85,4 +85,35 @@ describe("createCreateAgentConfigHandler", () => {
       }),
     });
   });
+
+  it("stores only the keys a closed config schema declares", async () => {
+    const createMock = vi.fn().mockResolvedValue({ id: "ac1" });
+    const mockDb = {
+      agentRegistry: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: "ar1",
+          configSchema: {
+            type: "object",
+            additionalProperties: false,
+            properties: { limit: { type: "number" } },
+          },
+        }),
+      },
+      agentConfig: { create: createMock },
+    };
+    const handler = createCreateAgentConfigHandler({ db: mockDb as never });
+
+    const result = await handler({
+      body: { ...validBody, config: { limit: 10, legacyLimit: 5 } },
+      user: mockDashboardUser,
+      params: {},
+      headers: new Headers(),
+      searchParams: {},
+    } as never);
+
+    expect(result.status).toBe(true);
+    expect(createMock).toHaveBeenCalledWith({
+      data: expect.objectContaining({ config: { limit: 10 } }),
+    });
+  });
 });

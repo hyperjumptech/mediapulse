@@ -169,6 +169,18 @@ describe("applySchemaDefaults", () => {
     expect(applySchemaDefaults(schema, value)).toBe(value);
   });
 
+  it("drops top-level keys a closed schema does not declare", () => {
+    const schema: JsonSchema = {
+      type: "object",
+      additionalProperties: false,
+      properties: { name: { type: "string" } },
+    };
+
+    expect(applySchemaDefaults(schema, { name: "ok", legacyKey: 10 })).toEqual({
+      name: "ok",
+    });
+  });
+
   it("fills missing required keys with type-zero defaults", () => {
     const schema: JsonSchema = {
       type: "object",

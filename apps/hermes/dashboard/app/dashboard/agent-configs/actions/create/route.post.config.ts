@@ -5,6 +5,7 @@ import {
   HandlerFunc,
   successResponse,
 } from "route-action-gen/lib";
+import { stripUndeclaredKeys } from "@workspace/json-schema-form/strip-undeclared-keys";
 import { z } from "zod";
 
 import { requireMutationDashboardPrincipalForRoute } from "@/lib/require-mutation-dashboard-principal-for-route";
@@ -85,8 +86,11 @@ export const createCreateAgentConfigHandler = ({
       agent.configSchema != null && typeof agent.configSchema === "object"
         ? (agent.configSchema as Record<string, unknown>)
         : null;
+    const declaredConfig = configSchema
+      ? stripUndeclaredKeys(configSchema, config)
+      : config;
     if (configSchema) {
-      const result = validateWithJsonSchema(configSchema, config);
+      const result = validateWithJsonSchema(configSchema, declaredConfig);
       if (!result.valid) {
         return errorResponse(
           `Config validation failed: ${result.errors.join("; ")}`,
@@ -102,7 +106,7 @@ export const createCreateAgentConfigHandler = ({
         description: description ?? null,
         agentId,
         agentVersion,
-        config: config as object,
+        config: declaredConfig as object,
         configSchemaFingerprint: fingerprint || null,
         createdById: userId,
       },

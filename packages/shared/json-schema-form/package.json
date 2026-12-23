@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./strip-undeclared-keys": {
+      "types": "./src/strip-undeclared-keys.ts",
+      "default": "./src/strip-undeclared-keys.ts"
     }
   },
   "dependencies": {

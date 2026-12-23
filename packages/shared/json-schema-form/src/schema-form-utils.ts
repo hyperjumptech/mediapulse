@@ -1,3 +1,4 @@
+import { stripUndeclaredKeys } from "./strip-undeclared-keys";
 import type { JsonSchema } from "./types";
 
 /**
@@ -216,9 +217,10 @@ export const applySchemaDefaults = (
 ): Record<string, unknown> => {
   if (!schema.properties) return value;
 
+  const declaredValue = stripUndeclaredKeys(schema, value);
   const requiredSet = new Set(schema.required ?? []);
   let changed = false;
-  const result = { ...value };
+  const result = { ...declaredValue };
 
   for (const [key, propSchema] of Object.entries(schema.properties)) {
     const existing = result[key];
@@ -254,5 +256,5 @@ export const applySchemaDefaults = (
     }
   }
 
-  return changed ? result : value;
+  return changed ? result : declaredValue;
 };

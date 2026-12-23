@@ -55,4 +55,5 @@ See `config.example.jsonc` for the full default shape with placeholders.
 
 The previous config surface (`providers`, `gates`, `resilience`, `runPolicy`, per-provider transport
 knobs) is no longer accepted. Stored configs must be re-saved against the new schema; unknown keys are
-stripped by Zod and fall back to defaults.
+stripped by Zod and fall back to defaults. Saving a config in Hermes also drops the keys the schema does
+not declare. Their values are not carried over, so re-enter any custom tuning under the new keys.

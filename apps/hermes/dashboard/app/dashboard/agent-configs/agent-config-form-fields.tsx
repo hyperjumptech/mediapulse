@@ -63,22 +63,42 @@ const fetchConfigSchema = async (
  * Fetches and holds config schema state for the selected agent.
  */
 const useAgentConfigSchema = (agentId?: string, agentVersion?: string) => {
-  const [configSchema, setConfigSchema] = useState<Record<
-    string,
-    unknown
-  > | null>(null);
+  const agentKey = `${agentId}@${agentVersion}`;
+  const [loaded, setLoaded] = useState<{
+    agentKey: string;
+    configSchema: Record<string, unknown> | null;
+  } | null>(null);
   const [schemaLoading, setSchemaLoading] = useState(false);
 
   useEffect(() => {
     if (!agentId || !agentVersion) {
-      setConfigSchema(null);
       return;
     }
+    let isCurrent = true;
     setSchemaLoading(true);
     fetchConfigSchema(agentId, agentVersion)
-      .then(setConfigSchema)
-      .finally(() => setSchemaLoading(false));
+      .then((schema) => {
+        if (isCurrent) {
+          setLoaded({
+            agentKey: `${agentId}@${agentVersion}`,
+            configSchema: schema,
+          });
+        }
+      })
+      .finally(() => {
+        if (isCurrent) {
+          setSchemaLoading(false);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+      setSchemaLoading(false);
+    };
   }, [agentId, agentVersion]);
+
+  const configSchema =
+    loaded?.agentKey === agentKey ? loaded.configSchema : null;
 
   const isObjectSchema = useMemo(
     () =>

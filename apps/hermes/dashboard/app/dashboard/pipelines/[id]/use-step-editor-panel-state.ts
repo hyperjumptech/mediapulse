@@ -29,7 +29,9 @@ const defaultFetchAgentSchemas: FetchAgentSchemas = async (
   };
 };
 
-const isObjectSchemaWithProperties = (schema: unknown): boolean =>
+const isObjectSchemaWithProperties = (
+  schema: unknown,
+): schema is Record<string, unknown> =>
   schema != null &&
   typeof schema === "object" &&
   !Array.isArray(schema) &&
@@ -45,6 +47,14 @@ export type StepEditorPanelState = {
   activeTab: "input" | "config" | "contract";
   setActiveTab: (tab: "input" | "config" | "contract") => void;
 };
+
+const EMPTY_SCHEMAS: StepEditorPanelState["schemas"] = {
+  inputSchema: null,
+  configSchema: null,
+};
+
+const toObjectSchema = (schema: unknown): Record<string, unknown> | null =>
+  isObjectSchemaWithProperties(schema) ? schema : null;
 
 /**
  * Encapsulates schema loading, tab state, and reset-on-step-change for the step editor panel.
@@ -62,10 +72,13 @@ export const useStepEditorPanelState = (
     [options],
   );
 
-  const [schemas, setSchemas] = useState<{
-    inputSchema: Record<string, unknown> | null;
-    configSchema: Record<string, unknown> | null;
-  }>({ inputSchema: null, configSchema: null });
+  const agentKey = selectedStep
+    ? `${selectedStep.agentId}@${selectedStep.agentVersion}`
+    : null;
+  const [loaded, setLoaded] = useState<{
+    agentKey: string | null;
+    schemas: StepEditorPanelState["schemas"];
+  }>({ agentKey: null, schemas: EMPTY_SCHEMAS });
   const [schemaLoading, setSchemaLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"input" | "config" | "contract">(
     "input",
@@ -85,30 +98,36 @@ export const useStepEditorPanelState = (
 
   useEffect(() => {
     if (!selectedStep) {
-      setSchemas({ inputSchema: null, configSchema: null });
       return;
     }
+    let isCurrent = true;
     setSchemaLoading(true);
     fetchAgentSchemas(selectedStep.agentId, selectedStep.agentVersion)
       .then((result) => {
-        if (!result) {
-          setSchemas({ inputSchema: null, configSchema: null });
+        if (!isCurrent) {
           return;
         }
-        const inputSchema =
-          isObjectSchemaWithProperties(result.inputSchema) &&
-          typeof result.inputSchema === "object"
-            ? (result.inputSchema as Record<string, unknown>)
-            : null;
-        const configSchema =
-          isObjectSchemaWithProperties(result.configSchema) &&
-          typeof result.configSchema === "object"
-            ? (result.configSchema as Record<string, unknown>)
-            : null;
-        setSchemas({ inputSchema, configSchema });
+        setLoaded({
+          agentKey: `${selectedStep.agentId}@${selectedStep.agentVersion}`,
+          schemas: {
+            inputSchema: toObjectSchema(result?.inputSchema),
+            configSchema: toObjectSchema(result?.configSchema),
+          },
+        });
       })
-      .finally(() => setSchemaLoading(false));
+      .finally(() => {
+        if (isCurrent) {
+          setSchemaLoading(false);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+      setSchemaLoading(false);
+    };
   }, [selectedStep, fetchAgentSchemas]);
+
+  const schemas = loaded.agentKey === agentKey ? loaded.schemas : EMPTY_SCHEMAS;
 
   return { schemas, schemaLoading, activeTab, setActiveTab };
 };
