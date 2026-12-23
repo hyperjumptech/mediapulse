@@ -9,6 +9,7 @@ import {
   invokeAgentPost,
   parseAgentResponseEnvelope,
   reconcileZombieExecutions,
+  sealInvokeAgentPayload,
 } from "@hermes/scheduler";
 import { logger } from "@workspace/logger";
 import { executeHttpTrigger } from "./execute-http-trigger";
@@ -43,7 +44,10 @@ const mockPrisma = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@hermes/domain-integration-crypto", () => ({
+vi.mock("@hermes/domain-integration-crypto", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@hermes/domain-integration-crypto")
+  >()),
   decryptDomainIntegrationApiKeyWithFallback: () => "decrypted-test-key",
 }));
 
@@ -240,7 +244,10 @@ describe("jobHandlers", () => {
       expect(jobOptions).toHaveLength(1);
       expect(jobOptions[0]).toMatchObject({
         jobType: "invoke_agent",
-        payload: expect.objectContaining({ jobId: "j1" }),
+        payload: expect.objectContaining({
+          jobId: "j1",
+          sealedBody: expect.any(String),
+        }),
         priority: 0,
         idempotencyKey: "j1",
         timeoutMs: 60_000,
@@ -508,6 +515,7 @@ describe("jobHandlers", () => {
       expect(jobDefs[0]).toMatchObject({
         jobType: "invoke_agent",
         group: { id: "pipeline:p-ht" },
+        payload: { sealedBody: expect.any(String) },
       });
     });
   });
@@ -548,6 +556,56 @@ describe("jobHandlers", () => {
       mockPrisma.manualPipelineExecution.findUnique.mockResolvedValue({
         cancelledAt: null,
       });
+    });
+
+    it("sends the agent the body that was sealed in the queue", async () => {
+      // Setup
+      vi.mocked(invokeAgentPost).mockResolvedValue({
+        kind: "http",
+        response: { statusCode: 200, rawBody: "{}", isEmptyBody: false },
+      });
+      vi.mocked(parseAgentResponseEnvelope).mockReturnValue({
+        ok: true,
+        envelope: { schemaVersion: 1, status: "success", truncated: {} },
+      });
+      const body = {
+        input: { tickerId: "t1" },
+        config: { model: { apiKey: "test-provider-key-value" } },
+      };
+      const sealed = sealInvokeAgentPayload(
+        { ...payload, body },
+        "test-internal-hermes-key",
+      );
+
+      // Act
+      await jobHandlers.invoke_agent(sealed, signal, jobCtx);
+
+      // Assert
+      expect(vi.mocked(invokeAgentPost).mock.calls[0]?.[1]).toEqual(body);
+    });
+
+    it("fails the invocation without calling the agent when the queued body cannot be decrypted", async () => {
+      // Setup
+      const sealed = sealInvokeAgentPayload(payload, "some-other-key");
+
+      // Act
+      await jobHandlers.invoke_agent(sealed, signal, jobCtx);
+
+      // Assert
+      expect(invokeAgentPost).not.toHaveBeenCalled();
+      expect(applyInvocationCompletion).toHaveBeenCalledWith(
+        expect.objectContaining({
+          jobId: payload.jobId,
+          terminal: {
+            status: AgentJobExecutionStatus.failed,
+            error: {
+              message: expect.stringContaining("Could not decrypt"),
+              retryable: false,
+            },
+          },
+        }),
+        expect.any(Object),
+      );
     });
 
     it("claims pending row, calls invokeAgentPost, and applies completion on 2xx success envelope", async () => {

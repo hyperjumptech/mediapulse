@@ -15,6 +15,7 @@ import {
   mergeExecutionConfig,
   redactSecretValues,
   resolveInvokeAgentJobTimeoutMs,
+  sealInvokeAgentPayload,
   type EnqueueDiagnosticEntry,
   type EnqueueInvokeAgentItem,
   type ExpandStepInputs,
@@ -186,7 +187,7 @@ export const defaultEnqueueManualAgentInvocations = async (
   const jobQueue = getHermesJobQueue();
   const jobDefs = items.map((item) => ({
     jobType: "invoke_agent" as const,
-    payload: item.payload,
+    payload: sealInvokeAgentPayload(item.payload, env.HERMES_INTERNAL_API_KEY),
     priority: item.payload.priority,
     idempotencyKey: item.payload.jobId,
     // Cap the DataQueue job timeout below the agent HTTP deadline (which may be hours) so a hung
@@ -214,7 +215,10 @@ export const defaultEnqueueManualAgentInvocations = async (
       continue;
     }
     await jobQueue.editJob(queueJobId, {
-      payload: { ...item.payload, hermesDataQueueJobId: queueJobId },
+      payload: sealInvokeAgentPayload(
+        { ...item.payload, hermesDataQueueJobId: queueJobId },
+        env.HERMES_INTERNAL_API_KEY,
+      ),
     });
   }
 };

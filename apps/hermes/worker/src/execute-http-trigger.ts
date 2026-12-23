@@ -13,17 +13,16 @@ import {
   mergeExecutionConfig,
   parseRunParams,
   redactSecretValues,
+  type InvokeAgentJobPayload,
   type EnqueueDiagnosticEntry,
   type ExpandStepInputs,
 } from "@hermes/scheduler";
-
-import type { JobPayloadMap } from "./job-payload-map";
 
 type ExecuteHttpTriggerDeps = {
   db: PrismaClient;
   enqueueAgentInvocations: (
     items: Array<{
-      payload: JobPayloadMap["invoke_agent"];
+      payload: InvokeAgentJobPayload;
       dependsOnBatchIndices?: number[];
     }>,
   ) => Promise<void>;
@@ -168,7 +167,7 @@ export const executeHttpTrigger = async (
     stepPosition.set(job.pipelineStepId, job.position);
   }
   const enqueueItems: Array<{
-    payload: JobPayloadMap["invoke_agent"];
+    payload: InvokeAgentJobPayload;
     dependsOnBatchIndices?: number[];
   }> = [];
   let lastWaveIndices: number[] = [];

@@ -676,4 +676,27 @@ describe("defaultEnqueueManualAgentInvocations", () => {
 
     expect(jobDefs[0]?.timeoutMs).toBe(60_000);
   });
+
+  it("writes no substituted secret to the queue, on insert or on edit", async () => {
+    // Setup
+    addJobsMock.mockResolvedValue([103]);
+    editJobMock.mockResolvedValue(undefined);
+    const secret = "test-provider-key-value";
+    const payload = makePayload({
+      body: { input: {}, config: { model: { apiKey: secret } } },
+    });
+
+    // Act
+    await defaultEnqueueManualAgentInvocations([{ payload }]);
+
+    // Assert
+    expect(JSON.stringify(addJobsMock.mock.calls)).not.toContain(secret);
+    expect(JSON.stringify(editJobMock.mock.calls)).not.toContain(secret);
+    expect(editJobMock).toHaveBeenCalledWith(103, {
+      payload: expect.objectContaining({
+        hermesDataQueueJobId: 103,
+        sealedBody: expect.any(String),
+      }),
+    });
+  });
 });
