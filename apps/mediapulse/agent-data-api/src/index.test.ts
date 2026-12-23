@@ -4,6 +4,8 @@ import {
   agentDataApiPathname,
 } from "@workspace/agent-data-api-contract";
 
+import { app } from "./index.js";
+
 const TICKER_ID = "11111111-1111-4111-a111-111111111111";
 const SEARCH_QUERY_ID = "22222222-2222-4222-a222-222222222222";
 const DATA_SOURCE_ID = "44444444-4444-4444-a444-444444444444";
@@ -178,7 +180,6 @@ describe("agent-data-api", () => {
 
   describe("GET /health", () => {
     it("returns 200 and domain health JSON without Authorization", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request("http://localhost/health", {
         method: "GET",
       });
@@ -194,12 +195,11 @@ describe("agent-data-api", () => {
 
   describe(`GET ${contentGenerationPath}`, () => {
     it("returns 401 without Authorization header", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationPath}?tickerId=${TICKER_ID}`,
       );
       expect(res.status).toBe(401);
-    }, 20_000);
+    });
 
     it("returns 200 and dataSources when service returns data", async () => {
       const mod = await getContentGenerationService();
@@ -230,7 +230,6 @@ describe("agent-data-api", () => {
         subscriberLanguages: [],
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationPath}?tickerId=${TICKER_ID}`,
         { headers: AUTH_HEADERS },
@@ -246,7 +245,6 @@ describe("agent-data-api", () => {
     });
 
     it("returns 400 when query validation fails (missing tickerId)", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationPath}`,
         {
@@ -262,17 +260,15 @@ describe("agent-data-api", () => {
 
   describe(`GET ${contentGenerationV2Path}`, () => {
     it("returns 401 without Authorization header", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationV2Path}?tickerId=${TICKER_ID}`,
       );
       expect(res.status).toBe(401);
-    }, 20_000);
+    });
   });
 
   describe(`GET ${contentGenerationNewslettersLatestPath}`, () => {
     it("returns 401 without Authorization header", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationNewslettersLatestPath}?tickerId=${TICKER_ID}&windowStart=2026-04-20T00:00:00.000Z&windowEnd=2026-04-21T00:00:00.000Z`,
       );
@@ -288,7 +284,6 @@ describe("agent-data-api", () => {
         analyzedSinceCount: 4,
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationNewslettersLatestPath}?tickerId=${TICKER_ID}&windowStart=2026-04-20T00:00:00.000Z&windowEnd=2026-04-21T00:00:00.000Z`,
         { headers: AUTH_HEADERS },
@@ -315,7 +310,6 @@ describe("agent-data-api", () => {
         analyzedSinceCount: 0,
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationNewslettersLatestPath}?tickerId=${TICKER_ID}&windowStart=2026-04-20T00:00:00.000Z&windowEnd=2026-04-21T00:00:00.000Z`,
         { headers: AUTH_HEADERS },
@@ -328,7 +322,6 @@ describe("agent-data-api", () => {
     });
 
     it("returns 400 when query validation fails (missing tickerId)", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationNewslettersLatestPath}?windowStart=2026-04-20T00:00:00.000Z&windowEnd=2026-04-21T00:00:00.000Z`,
         { headers: AUTH_HEADERS },
@@ -353,7 +346,6 @@ describe("agent-data-api", () => {
         ],
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationBulletsRecentPath}?tickerId=${TICKER_ID}&days=14`,
         { headers: AUTH_HEADERS },
@@ -373,7 +365,6 @@ describe("agent-data-api", () => {
 
   describe(`POST ${contentGenerationFetchedContentPath}`, () => {
     it("returns 401 without Authorization header", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationFetchedContentPath}`,
         { method: "POST" },
@@ -387,7 +378,6 @@ describe("agent-data-api", () => {
         updatedCount: 1,
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationFetchedContentPath}`,
         {
@@ -416,7 +406,6 @@ describe("agent-data-api", () => {
     });
 
     it("returns 400 when body validation fails (empty array)", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationFetchedContentPath}`,
         {
@@ -431,7 +420,6 @@ describe("agent-data-api", () => {
 
   describe(`POST ${contentGenerationFetchEventsPath}`, () => {
     it("returns 401 without Authorization header", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationFetchEventsPath}`,
         { method: "POST" },
@@ -443,7 +431,6 @@ describe("agent-data-api", () => {
       const mod = await getFetchEventService();
       vi.mocked(mod.createFetchEvents).mockResolvedValue({ recordedCount: 1 });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationFetchEventsPath}`,
         {
@@ -467,7 +454,6 @@ describe("agent-data-api", () => {
     });
 
     it("returns 400 when status is not a known value", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationFetchEventsPath}`,
         {
@@ -489,7 +475,6 @@ describe("agent-data-api", () => {
 
   describe(`POST ${contentGenerationCitationsPath}`, () => {
     it("returns 401 without Authorization header", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationCitationsPath}`,
         { method: "POST" },
@@ -503,7 +488,6 @@ describe("agent-data-api", () => {
         recordedCount: 1,
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationCitationsPath}`,
         {
@@ -528,7 +512,6 @@ describe("agent-data-api", () => {
     });
 
     it("returns 400 when newsletterId is not a uuid", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationCitationsPath}`,
         {
@@ -558,7 +541,6 @@ describe("agent-data-api", () => {
         ],
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationNewslettersRecentPath}?tickerId=${TICKER_ID}&days=7`,
         { headers: AUTH_HEADERS },
@@ -596,7 +578,6 @@ describe("agent-data-api", () => {
         updatedAt: new Date("2026-03-19T00:00:00.000Z"),
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationPath}`,
         {
@@ -635,7 +616,6 @@ describe("agent-data-api", () => {
         updatedAt: new Date("2026-04-14T00:00:00.000Z"),
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${contentGenerationPath}`,
         {
@@ -677,7 +657,6 @@ describe("agent-data-api", () => {
 
   describe(`GET ${analysisPath}`, () => {
     it("returns 401 without Authorization header", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${analysisPath}?tickerId=${TICKER_ID}`,
       );
@@ -712,7 +691,6 @@ describe("agent-data-api", () => {
         dataSourceTotalCount: 1,
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${analysisPath}?unanalyzed=true`,
         { headers: AUTH_HEADERS },
@@ -735,7 +713,6 @@ describe("agent-data-api", () => {
 
       const qs = new URLSearchParams({ unanalyzed: "true", limit: "5" });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${analysisPath}?${qs.toString()}`,
         { headers: AUTH_HEADERS },
@@ -756,7 +733,6 @@ describe("agent-data-api", () => {
         new mod.AnalysisPostValidationError("bad data source"),
       );
 
-      const { app } = await import("./index.js");
       const res = await app.request(`http://localhost${analysisPath}`, {
         method: "POST",
         headers: { ...AUTH_HEADERS, "Content-Type": "application/json" },
@@ -780,7 +756,6 @@ describe("agent-data-api", () => {
         cappedTickerCount: 0,
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(`http://localhost${analysisPath}`, {
         method: "POST",
         headers: { ...AUTH_HEADERS, "Content-Type": "application/json" },
@@ -821,7 +796,6 @@ describe("agent-data-api", () => {
         },
       ]);
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${dataCollectionPath}?tickerId=${TICKER_ID}`,
         { headers: AUTH_HEADERS },
@@ -861,7 +835,6 @@ describe("agent-data-api", () => {
         updatedAt: new Date("2026-03-19T00:00:00.000Z"),
       });
       // Act
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${queryAnalysisPath}?tickerId=${TICKER_ID}`,
         { headers: AUTH_HEADERS },
@@ -911,7 +884,6 @@ describe("agent-data-api", () => {
       });
 
       // Act
-      const { app } = await import("./index.js");
       const res = await app.request(`http://localhost${queryAnalysisPath}`, {
         method: "POST",
         headers: { ...AUTH_HEADERS, "Content-Type": "application/json" },
@@ -947,7 +919,6 @@ describe("agent-data-api", () => {
         id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
       } as never);
 
-      const { app } = await import("./index.js");
       const res = await app.request(`http://localhost${dataCollectionPath}`, {
         method: "POST",
         headers: { ...AUTH_HEADERS, "Content-Type": "application/json" },
@@ -982,7 +953,6 @@ describe("agent-data-api", () => {
 
   describe(`POST ${dataCollectionExistingUrlsPath}`, () => {
     it("returns 401 without Authorization header", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${dataCollectionExistingUrlsPath}`,
         {
@@ -995,10 +965,9 @@ describe("agent-data-api", () => {
         },
       );
       expect(res.status).toBe(401);
-    }, 20_000);
+    });
 
     it("returns 400 when body validation fails (missing urls)", async () => {
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${dataCollectionExistingUrlsPath}`,
         {
@@ -1014,7 +983,6 @@ describe("agent-data-api", () => {
       const { prisma } = await getDatabase();
       vi.mocked(prisma.dataSource.findMany).mockResolvedValueOnce([] as never);
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${dataCollectionExistingUrlsPath}`,
         {
@@ -1043,7 +1011,6 @@ describe("agent-data-api", () => {
           { canonicalUrl: "https://exists.example/a" },
         ] as never);
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${dataCollectionExistingUrlsPath}`,
         {
@@ -1086,7 +1053,6 @@ describe("agent-data-api", () => {
         day1FirstIssueUserTickerIds: [],
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${deliveryPath}?tickerId=${TICKER_ID}`,
         { headers: AUTH_HEADERS },
@@ -1115,7 +1081,6 @@ describe("agent-data-api", () => {
         day1FirstIssueUserTickerIds: [UT_ID],
       });
 
-      const { app } = await import("./index.js");
       const res = await app.request(
         `http://localhost${deliveryPath}?tickerId=${TICKER_ID}&scheduleExecutionId=trigger-execution-1`,
         { headers: AUTH_HEADERS },
@@ -1140,7 +1105,6 @@ describe("agent-data-api", () => {
       const mod = await getDeliveryService();
       vi.mocked(mod.postDelivery).mockResolvedValue(undefined);
 
-      const { app } = await import("./index.js");
       const res = await app.request(`http://localhost${deliveryPath}`, {
         method: "POST",
         headers: { ...AUTH_HEADERS, "Content-Type": "application/json" },
@@ -1182,7 +1146,6 @@ describe("agent-data-api", () => {
         },
       ] as never);
 
-      const { app } = await import("./index.js");
       const res = await app.request(`http://localhost${deliveryRunPath}`, {
         headers: AUTH_HEADERS,
       });

@@ -1,22 +1,30 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import app from "./index.js";
+
 const AUTH_HEADERS = { Authorization: "Bearer test-token" };
 
 vi.mock("@workspace/agent-auth-client", () => ({
   verifyTokenViaAuthApi: vi.fn().mockResolvedValue(true),
 }));
 
-const mockFindFirst = vi.fn();
-const mockUpsert = vi.fn();
-const mockDelete = vi.fn();
-
-class MockPrismaClientKnownRequestError extends Error {
-  code: string;
-  constructor(message: string, code: string) {
-    super(message);
-    this.code = code;
-  }
-}
+const {
+  mockFindFirst,
+  mockUpsert,
+  mockDelete,
+  MockPrismaClientKnownRequestError,
+} = vi.hoisted(() => ({
+  mockFindFirst: vi.fn(),
+  mockUpsert: vi.fn(),
+  mockDelete: vi.fn(),
+  MockPrismaClientKnownRequestError: class extends Error {
+    code: string;
+    constructor(message: string, code: string) {
+      super(message);
+      this.code = code;
+    }
+  },
+}));
 
 vi.mock("@hermes/orchestration-database", () => ({
   DomainIntegrationStatus: { active: "active" },
@@ -66,8 +74,7 @@ describe("agent-registry-api", () => {
 
   describe("GET /health", () => {
     it("returns 200 without Authorization", async () => {
-      const { default: server } = await import("./index.js");
-      const res = await server.fetch(
+      const res = await app.fetch(
         new Request("http://localhost/health", { method: "GET" }),
       );
       const body = (await res.json()) as { ok: boolean; service: string };
@@ -79,7 +86,6 @@ describe("agent-registry-api", () => {
 
   describe("POST /api/agents/register", () => {
     it("returns 401 without Authorization header", async () => {
-      const { default: app } = await import("./index.js");
       const res = await app.fetch(
         new Request("http://localhost/api/agents/register", {
           method: "POST",
@@ -89,7 +95,6 @@ describe("agent-registry-api", () => {
     });
 
     it("returns 200 and registers agent with valid body and token", async () => {
-      const { default: app } = await import("./index.js");
       const res = await app.fetch(
         new Request("http://localhost/api/agents/register", {
           method: "POST",
@@ -123,7 +128,6 @@ describe("agent-registry-api", () => {
     };
 
     it("returns 401 without Authorization header", async () => {
-      const { default: app } = await import("./index.js");
       const res = await app.fetch(
         new Request("http://localhost/api/agents/unregister", {
           method: "POST",
@@ -134,7 +138,6 @@ describe("agent-registry-api", () => {
 
     it("returns 200 and deletes the registry entry with a valid integration token", async () => {
       mockDelete.mockResolvedValue({ id: "1" });
-      const { default: app } = await import("./index.js");
       const res = await app.fetch(
         new Request("http://localhost/api/agents/unregister", {
           method: "POST",
@@ -161,7 +164,6 @@ describe("agent-registry-api", () => {
       mockDelete.mockRejectedValue(
         new MockPrismaClientKnownRequestError("not found", "P2025"),
       );
-      const { default: app } = await import("./index.js");
       const res = await app.fetch(
         new Request("http://localhost/api/agents/unregister", {
           method: "POST",
