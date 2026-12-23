@@ -23,6 +23,7 @@ import {
 } from "./shippable-shape.js";
 import { readNewsletterDocument } from "@workspace/email-templates/newsletter-document";
 import {
+  EmptyNewsletterError,
   generateNewsletterWithLlm,
   groupSourcesBySection,
   type SourceForGeneration,
@@ -742,7 +743,59 @@ export async function run({
       ...(contract !== undefined ? { brief: contract.brief } : {}),
     });
   } catch (err) {
-    const code = classifyLlmError(err);
+    if (err instanceof EmptyNewsletterError && err.llmError === undefined) {
+      const outcome: AgentOutcome = {
+        outcome: "skipped_nothing_survived_generation",
+        skipped: true,
+        message: `${err.message}; skipped`,
+      };
+      logger.info(
+        {
+          tickerId: input.tickerId,
+          outcome,
+          summaryFailures: err.summaryFailures,
+          event: "empty_newsletter_skipped",
+        },
+        "Skipping run: no article survived generation",
+      );
+      report(
+        ...narrativeRunComplete(subject, {
+          status: "no_sources",
+          itemsWritten: 0,
+          sectionsFilled: 0,
+          translationLanguages: [],
+        }),
+        "completed",
+      );
+      await writeDiagnostic({
+        dataApiClient,
+        tickerId: input.tickerId,
+        agentOutcome: outcome,
+        durationMs: Date.now() - runStart,
+        pipelineRunId,
+        executionId,
+        detail: err.message,
+        details: {
+          renderedArticleCount: 0,
+          renderedSectionCount: 0,
+          candidateArticleCount: shippableShape.articleCount,
+          candidateSectionCount: shippableShape.sectionCount,
+          ...(err.summaryFailures !== undefined
+            ? { summaryFailures: err.summaryFailures }
+            : {}),
+        },
+      });
+
+      return { success: true, message: `${err.message}; skipped` };
+    }
+
+    const summaryFailures =
+      err instanceof EmptyNewsletterError ? err.summaryFailures : undefined;
+    const llmError =
+      err instanceof EmptyNewsletterError && err.llmError !== undefined
+        ? err.llmError.cause
+        : err;
+    const code = classifyLlmError(llmError);
     const outcome: AgentOutcome = { outcome: code, skipped: false };
     if (code === "validation_failed") {
       logger.warn(
@@ -761,7 +814,10 @@ export async function run({
       durationMs: Date.now() - runStart,
       pipelineRunId,
       executionId,
-      details: { llmError: describeLlmError(err) },
+      details: {
+        llmError: describeLlmError(llmError),
+        ...(summaryFailures !== undefined ? { summaryFailures } : {}),
+      },
     });
     report(
       ...narrativeRunComplete(subject, {
@@ -831,6 +887,9 @@ export async function run({
         renderedSectionCount: renderedShape.sectionCount,
         candidateArticleCount: shippableShape.articleCount,
         candidateSectionCount: shippableShape.sectionCount,
+        ...(generated.articlesSkippedSummaryFailedByReason !== undefined
+          ? { summaryFailures: generated.articlesSkippedSummaryFailedByReason }
+          : {}),
       },
     });
 
