@@ -40,7 +40,6 @@ import {
   postPublishersSeen,
 } from "./routes/publisher.js";
 import { getDataCollectionRecentSourceFingerprints } from "./routes/data-collection-recent-source-fingerprints.js";
-import { postDataCollectionCuratedListingQuery } from "./routes/data-collection-curated-listing-query.js";
 import {
   postListingDiscoveryCacheLookup,
   postListingDiscoveryCacheRecord,
@@ -223,9 +222,6 @@ const routeHandlers = {
   },
   dataCollectionRecentSourceFingerprints: {
     get: getDataCollectionRecentSourceFingerprints,
-  },
-  dataCollectionCuratedListingQuery: {
-    post: postDataCollectionCuratedListingQuery,
   },
   dataCollectionRun: {
     get: getDataCollectionRun,
