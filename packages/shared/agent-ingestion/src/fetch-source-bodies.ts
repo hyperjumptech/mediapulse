@@ -27,6 +27,7 @@ import {
   type WebFetchLogger,
   type WebSearchResult,
 } from "./web-fetch";
+import { replacePagesWithWholeArticles } from "./whole-article-fetch";
 
 export type FetchSourceBodiesConfig = {
   maxFetches: number;
@@ -99,6 +100,7 @@ export type FetchSourceBodiesCounters = {
   droppedByDeadUrlCache: number;
   attempted: number;
   retried: number;
+  wholeArticles: number;
   fetchSucceeded: number;
   fetchFailed: number;
   gateDropped: number;
@@ -125,12 +127,15 @@ export type FetchSourceBodiesDeps = {
   logger?: WebFetchLogger;
 };
 
+const WHOLE_ARTICLE_BUDGET_MS = 120_000;
+
 const emptyCounters = (requested: number): FetchSourceBodiesCounters => ({
   requested,
   droppedByCap: 0,
   droppedByDeadUrlCache: 0,
   attempted: 0,
   retried: 0,
+  wholeArticles: 0,
   fetchSucceeded: 0,
   fetchFailed: 0,
   gateDropped: 0,
@@ -236,9 +241,9 @@ export async function fetchSourceBodies(
     ...(log ? { logger: log } : {}),
     hostErrorTracker,
   };
-  const outcomes = await performFetch(fetchInputs, fetchDeps);
+  const pageOutcomes = await performFetch(fetchInputs, fetchDeps);
 
-  const retryIndexes = outcomes.flatMap((outcome, index) =>
+  const retryIndexes = pageOutcomes.flatMap((outcome, index) =>
     outcome.success === null &&
     outcome.failures.length > 0 &&
     outcome.failures.every((failure) => failure.retryable)
@@ -254,10 +259,23 @@ export async function fetchSourceBodies(
     retryIndexes.forEach((outcomeIndex, retryIndex) => {
       const second = retried[retryIndex];
       if (second) {
-        outcomes[outcomeIndex] = second;
+        pageOutcomes[outcomeIndex] = second;
       }
     });
   }
+
+  const { outcomes, replacedCount } = await replacePagesWithWholeArticles(
+    fetchInputs,
+    pageOutcomes,
+    (inputs) =>
+      performFetch(inputs, {
+        config: fetchDeps.config,
+        ...(log ? { logger: log } : {}),
+        deadlineEpochMs: Date.now() + WHOLE_ARTICLE_BUDGET_MS,
+      }),
+    (page) => !gate(page.title, page.content, page.url).blocked,
+  );
+  counters.wholeArticles = replacedCount;
 
   const persistBody: PostContentGenerationFetchedContentBody = [];
   const fetchFailures: WebFetchFailure[] = [];

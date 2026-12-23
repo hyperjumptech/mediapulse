@@ -122,6 +122,47 @@ describe("persistPageCollectionArticles", () => {
     });
   });
 
+  it("stores one row when two pages of the same article are collected", async () => {
+    // Arrange
+    const storedUrls = new Set<string>();
+    const create = vi.fn(({ data }: { data: { canonicalUrl: string } }) => {
+      if (storedUrls.has(data.canonicalUrl)) {
+        return Promise.reject(
+          Object.assign(new Error("Unique constraint failed"), {
+            code: "P2002",
+          }),
+        );
+      }
+      storedUrls.add(data.canonicalUrl);
+
+      return Promise.resolve({ id: "ds-1" });
+    });
+    const findMany = vi
+      .fn()
+      .mockResolvedValue([
+        { id: "curated-1", listingUrl: "https://www.bisnis.com/index" },
+      ]);
+    const articleUrl =
+      "https://teknologi.bisnis.com/read/20260825/101/1/contoh-laba-semester";
+    const pageOf = (url: string) => ({
+      url,
+      title: "Contoh Laba Semester",
+      description: "Pendapatan semester I/2026",
+      curatedSourceListingUrl: "https://www.bisnis.com/index",
+      collectionGateStatus: "passed" as const,
+    });
+
+    // Act
+    const count = await persistPageCollectionArticles(
+      [pageOf(articleUrl), pageOf(`${articleUrl}/2`)],
+      { db: { curatedSource: { findMany }, dataSource: { create } } } as never,
+    );
+
+    // Assert
+    expect(count).toBe(1);
+    expect([...storedUrls]).toEqual([articleUrl]);
+  });
+
   it("attributes the registrable domain to the publisher URL when one is given", async () => {
     const create = vi.fn().mockResolvedValue({ id: "ds-1" });
     const findMany = vi.fn().mockResolvedValue([

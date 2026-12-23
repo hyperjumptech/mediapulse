@@ -649,6 +649,69 @@ describe("fetchSourceBodies", () => {
     expect(result.fetchedContentById.has("ds-slow")).toBe(true);
   });
 
+  it("stores the whole article when the page fetched is only a part of it", async () => {
+    // Arrange
+    const url = "https://market.bisnis.com/read/20260825/192/1/contoh-laba";
+    const pageOne = "Pendapatan perseroan mencapai Rp1,77 triliun.";
+    const whole = `${pageOne}\n\nLaba bersih naik 10,9%.`;
+    const performWebFetchFn = vi
+      .fn()
+      .mockResolvedValueOnce([successOutcome(url, pageOne)])
+      .mockResolvedValueOnce([successOutcome(`${url}/All`, whole)]);
+    const persistFetchedContent = vi
+      .fn()
+      .mockResolvedValue({ updatedCount: 1 });
+
+    // Act
+    const result = await fetchSourceBodies(
+      [{ dataSourceId: "ds-1", url, title: "Contoh", sectionScore: 0.9 }],
+      makeConfig(),
+      { tickerId: "ticker-1" },
+      {
+        persistFetchedContent,
+        performWebFetchFn: performWebFetchFn as never,
+        runQualityGateFn: () => ({ blocked: false }),
+      },
+    );
+
+    // Assert
+    expect(persistFetchedContent).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ dataSourceId: "ds-1", content: whole }),
+    ]);
+    expect(result.counters.wholeArticles).toBe(1);
+    expect(result.counters.fetchSucceeded).toBe(1);
+  });
+
+  it("keeps the page and records no dead URL when the whole article fails", async () => {
+    // Arrange
+    const url = "https://market.bisnis.com/read/20260825/192/1/contoh-laba";
+    const performWebFetchFn = vi
+      .fn()
+      .mockResolvedValueOnce([successOutcome(url, "Isi halaman pertama.")])
+      .mockResolvedValueOnce([failureOutcome(`${url}/All`)]);
+    const recordDeadUrls = vi.fn();
+
+    // Act
+    const result = await fetchSourceBodies(
+      [{ dataSourceId: "ds-1", url, title: "Contoh", sectionScore: 0.9 }],
+      makeConfig(),
+      { tickerId: "ticker-1" },
+      {
+        persistFetchedContent: vi.fn().mockResolvedValue({ updatedCount: 1 }),
+        recordDeadUrls,
+        performWebFetchFn: performWebFetchFn as never,
+        runQualityGateFn: () => ({ blocked: false }),
+      },
+    );
+
+    // Assert
+    expect(result.fetchedContentById.get("ds-1")?.content).toBe(
+      "Isi halaman pertama.",
+    );
+    expect(result.counters.fetchFailed).toBe(0);
+    expect(recordDeadUrls).not.toHaveBeenCalled();
+  });
+
   it("does not retry when no failure is retryable", async () => {
     // Arrange
     const performWebFetchFn = vi
