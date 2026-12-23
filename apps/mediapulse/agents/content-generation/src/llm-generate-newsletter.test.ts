@@ -2001,6 +2001,35 @@ describe("generateNewsletterWithLlm — issuer coverage", () => {
     expect(result.content).toContain("SAMPEL Grid");
   });
 
+  it("drops a point that reports an available labour pool as staff", async () => {
+    const generateObjectFn = makeGenerateFn({
+      onSummarize: async () => ({
+        object: {
+          title: FEATURE_TITLE,
+          points: [
+            "The industrial park employs over 650,000 workers",
+            OTHER_COMPANY_POINT,
+          ],
+        },
+      }),
+    });
+
+    const result = await generateNewsletterWithLlm(
+      [
+        {
+          ...conglomerateFeature,
+          content: `${conglomerateFeature.content} Kawasan itu didukung ketersediaan lebih dari 650.000 tenaga kerja terampil.`,
+        },
+      ],
+      baseConfig,
+      issuerContext,
+      { generateObjectFn, sleepFn: noopSleepFn },
+    );
+
+    expect(result.content).not.toContain("650,000");
+    expect(result.content).toContain("SAMPEL Grid");
+  });
+
   it("drops a point reporting that the issuer is absent from the article", async () => {
     const generateObjectFn = makeGenerateFn({
       onSummarize: async () => ({

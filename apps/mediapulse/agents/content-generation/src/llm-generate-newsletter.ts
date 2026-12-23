@@ -52,6 +52,7 @@ import {
   ungroundedFigures,
   type UngroundedFigure,
 } from "./lib/figures-grounded.js";
+import { claimsAvailableLabourAsStaff } from "./lib/labour-pool-claim.js";
 import { dropRepeatedClaims } from "./lib/repeated-claim-dedup.js";
 import { dropStaleForSection } from "./lib/section-freshness.js";
 import { retryWithBackoff } from "./lib/retry.js";
@@ -1150,6 +1151,7 @@ export async function generateNewsletterWithLlm(
           point: string;
           figures: UngroundedFigure[];
           entities?: string[];
+          availableLabourAsStaff?: true;
         }[] = [];
         for (const point of presentPoints) {
           const figures = descriptionOnly
@@ -1158,7 +1160,15 @@ export async function generateNewsletterWithLlm(
           const entities = descriptionOnly
             ? ungroundedEntities(point, entry.source.title)
             : [];
-          if (figures.length === 0 && entities.length === 0) {
+          const availableLabourAsStaff = claimsAvailableLabourAsStaff(
+            point,
+            sourceText,
+          );
+          if (
+            figures.length === 0 &&
+            entities.length === 0 &&
+            !availableLabourAsStaff
+          ) {
             groundedPoints.push(point);
             continue;
           }
@@ -1166,6 +1176,7 @@ export async function generateNewsletterWithLlm(
             point,
             figures,
             ...(entities.length > 0 ? { entities } : {}),
+            ...(availableLabourAsStaff ? { availableLabourAsStaff } : {}),
           });
         }
 
@@ -1179,7 +1190,7 @@ export async function generateNewsletterWithLlm(
               keptCount: groundedPoints.length,
               event: "summary_point_figure_ungrounded",
             },
-            `Dropped ${String(ungrounded.length)} point(s) citing a figure or name absent from the article`,
+            `Dropped ${String(ungrounded.length)} point(s) whose figure or name the article does not support`,
           );
         }
 
