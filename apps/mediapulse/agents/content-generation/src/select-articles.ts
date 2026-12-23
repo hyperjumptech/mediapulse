@@ -39,6 +39,11 @@ export type SelectArticlesReport = {
   droppedUserGenerated: number;
 };
 
+export type ArticleExclusionReason =
+  | "unassigned_section"
+  | "blocked_host"
+  | "user_generated";
+
 export type SelectArticlesResult = {
   selected: SelectedArticle[];
   /**
@@ -49,6 +54,7 @@ export type SelectArticlesResult = {
    *   next-ranked candidate instead of shipping without the section.
    */
   reserve: SelectedArticle[];
+  excluded: { source: SourceForGeneration; reason: ArticleExclusionReason }[];
   report: SelectArticlesReport;
 };
 
@@ -91,6 +97,7 @@ export const selectArticles = (
   let droppedUnassigned = 0;
   let droppedBlockedHost = 0;
   let droppedUserGenerated = 0;
+  const excluded: SelectArticlesResult["excluded"] = [];
   const bySection = new Map<
     NewsletterSectionKey,
     Array<{ source: SourceForGeneration; order: number }>
@@ -100,15 +107,18 @@ export const selectArticles = (
     const sectionKey = toSectionKey(source.section);
     if (sectionKey === undefined) {
       droppedUnassigned += 1;
+      excluded.push({ source, reason: "unassigned_section" });
       return;
     }
     const exclusion = newsletterExclusionOf(source.url);
     if (exclusion === "blocked_host") {
       droppedBlockedHost += 1;
+      excluded.push({ source, reason: "blocked_host" });
       return;
     }
     if (exclusion === "user_generated") {
       droppedUserGenerated += 1;
+      excluded.push({ source, reason: "user_generated" });
       return;
     }
     const bucket = bySection.get(sectionKey) ?? [];
@@ -150,6 +160,7 @@ export const selectArticles = (
   return {
     selected,
     reserve,
+    excluded,
     report: {
       droppedUnassigned,
       droppedOverCap,

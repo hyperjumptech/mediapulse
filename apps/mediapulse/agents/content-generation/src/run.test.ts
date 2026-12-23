@@ -252,6 +252,45 @@ describe("run", () => {
     expect(contentGenerationCreate).toHaveBeenCalledTimes(1);
   });
 
+  it("stores a disposition for every candidate article", async () => {
+    contentGenerationNewslettersLatestGet.mockResolvedValue({
+      hasNewsletter: false,
+      newsletterId: null,
+    });
+    contentGenerationGet.mockResolvedValue(makeGetResponse());
+    contentGenerationCreate.mockResolvedValue({ message: "ok", id: "nl-1" });
+    vi.spyOn(LlmGenerate, "generateNewsletterWithLlm").mockImplementation(
+      async (sources, _config, context) => {
+        context.dispositions?.record(sources[0]!, "rendered");
+
+        return generatedNewsletter;
+      },
+    );
+
+    await run(makeContext());
+
+    expect(contentGenerationRunsCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        details: expect.objectContaining({
+          articleDispositions: [
+            {
+              dataSourceId: "10000000-0000-4000-8000-000000000001",
+              section: "quickHits",
+              stage: "candidate",
+              body: "stored",
+            },
+            {
+              dataSourceId: "10000000-0000-4000-8000-000000000002",
+              section: "industryPulse",
+              stage: "rendered",
+              body: "stored",
+            },
+          ],
+        }),
+      }),
+    );
+  });
+
   it("posts newsletter citations for the persisted newsletter id", async () => {
     contentGenerationNewslettersLatestGet.mockResolvedValue({
       hasNewsletter: false,
