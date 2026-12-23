@@ -13,6 +13,7 @@ export const env = createEnv({
     DOMAIN_INTEGRATION_API_KEY: z.string().min(1),
     DOMAIN_INTEGRATION_ID: z.string().min(1),
     ORGANON_API_URL: z.string().optional(),
+    ORGANON_API_KEY: z.string().optional(),
   },
   client: {
   },

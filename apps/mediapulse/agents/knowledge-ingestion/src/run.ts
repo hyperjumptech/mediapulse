@@ -32,6 +32,7 @@ export type RunDependencies = {
   fetchBodies?: typeof fetchSourceBodies;
   now?: () => Date;
   organonApiUrl?: string;
+  organonApiKey?: string;
 };
 
 export const MAX_REPORTED_FAILURES = 10;
@@ -69,6 +70,7 @@ export const createRunHandler =
     fetchBodies = fetchSourceBodies,
     now = () => new Date(),
     organonApiUrl = env.ORGANON_API_URL,
+    organonApiKey = env.ORGANON_API_KEY,
   }: RunDependencies = {}) =>
   async ({
     input,
@@ -77,11 +79,12 @@ export const createRunHandler =
   }: AgentRunContext<Input, Config>): Promise<AgentRunResult> => {
     const startedAt = now();
     const baseUrl = config.organonUrl?.trim() || organonApiUrl?.trim();
-    if (!baseUrl) {
+    const apiKey = config.organonApiKey?.trim() || organonApiKey?.trim();
+    if (!baseUrl || !apiKey) {
       return {
         success: false,
         message:
-          "Set ORGANON_API_URL on the knowledge-ingestion agent to send articles to the knowledge graph",
+          "Set ORGANON_API_URL and ORGANON_API_KEY on the knowledge-ingestion agent to send articles to the knowledge graph",
         details: { candidates: 0, sent: 0, failed: 0 },
       };
     }
@@ -118,7 +121,7 @@ export const createRunHandler =
 
     const organon = createIngestionClient({
       baseUrl,
-      apiKey: config.organonApiKey,
+      apiKey,
       timeoutMs: config.requestTimeoutMs,
     });
 

@@ -15,9 +15,9 @@ export const ConfigSchema = z.object({
     ),
   organonApiKey: z
     .string()
-    .default("{{ORGANON_INGESTION_API_KEY}}")
+    .optional()
     .describe(
-      "Organon API key with write access, used only for ingestion. A job is visible only to the key that started it, so the failed-job sweep needs the same key.",
+      "Organon API key with write access. Leave unset to use the agent's ORGANON_API_KEY env. A job is visible only to the key that started it, so the failed-job sweep needs the same key.",
     ),
   sendFrom: z
     .string()

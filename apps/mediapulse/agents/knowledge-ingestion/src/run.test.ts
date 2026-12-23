@@ -272,6 +272,51 @@ describe("knowledge-ingestion run", () => {
     );
   });
 
+  it("uses the agent's ORGANON_API_KEY when the config leaves the key unset", async () => {
+    const { deps, createIngestionClient } = setup({
+      candidates: [candidate({ tickers: [ZZAB] })],
+    });
+
+    await runWith(
+      { ...deps, organonApiKey: "env_key" },
+      { organonApiKey: undefined },
+    );
+
+    expect(createIngestionClient).toHaveBeenCalledWith(
+      expect.objectContaining({ apiKey: "env_key" }),
+    );
+  });
+
+  it("prefers the config key over the agent's env", async () => {
+    const { deps, createIngestionClient } = setup({
+      candidates: [candidate({ tickers: [ZZAB] })],
+    });
+
+    await runWith(
+      { ...deps, organonApiKey: "env_key" },
+      { organonApiKey: "config_key" },
+    );
+
+    expect(createIngestionClient).toHaveBeenCalledWith(
+      expect.objectContaining({ apiKey: "config_key" }),
+    );
+  });
+
+  it("asks for nothing and sends nothing when neither the config nor the env gives a key", async () => {
+    const { deps, dataApi, organon } = setup({
+      candidates: [candidate({ tickers: [ZZAB] })],
+    });
+
+    const result = await runWith(
+      { ...deps, organonApiKey: " " },
+      { organonApiKey: undefined },
+    );
+
+    expect(result).toMatchObject({ success: false });
+    expect(dataApi.organonIngestionCandidates.get).not.toHaveBeenCalled();
+    expect(organon.startIngestion).not.toHaveBeenCalled();
+  });
+
   it("asks for nothing and sends nothing when neither the config nor the env gives a URL", async () => {
     const { deps, dataApi, organon } = setup({
       candidates: [candidate({ tickers: [ZZAB] })],
