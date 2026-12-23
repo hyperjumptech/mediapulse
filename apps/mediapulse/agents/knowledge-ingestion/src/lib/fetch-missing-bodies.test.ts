@@ -71,6 +71,7 @@ const fetchedFor = (
     droppedByDeadUrlCache: 0,
     attempted,
     retried: 0,
+    wholeArticles: 0,
     fetchSucceeded: requested.length,
     fetchFailed: 0,
     gateDropped: 0,

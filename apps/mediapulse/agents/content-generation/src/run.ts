@@ -605,6 +605,7 @@ export async function run({
       droppedByDeadUrlCache: 0,
       attempted: 0,
       retried: 0,
+      wholeArticles: 0,
       fetchSucceeded: 0,
       fetchFailed: 0,
       gateDropped: 0,
