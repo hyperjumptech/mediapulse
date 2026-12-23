@@ -20,14 +20,17 @@ import {
   executeSchedule,
   getDueSchedules,
   invokeAgentPost,
+  openInvokeAgentBody,
   parseAgentResponseEnvelope,
   parseHttpErrorBodyMessage,
   reconcileZombieExecutions,
   resolveInvokeAgentJobTimeoutMs,
+  sealInvokeAgentPayload,
   willRetryAfterTransientFailure,
   type ExpandStepInputs,
   type InvokeAgentHttpClient,
   type InvokeAgentJobPayload,
+  type QueuedInvokeAgentJobPayload,
 } from "@hermes/scheduler";
 import { getJobQueue } from "./queue";
 import { executeHttpTrigger } from "./execute-http-trigger";
@@ -185,7 +188,7 @@ const completionDeps = {
  * @param params - Payload, user-facing message, and error to propagate to DataQueue.
  */
 const handleTransientInvokeFailure = async (params: {
-  payload: InvokeAgentJobPayload;
+  payload: QueuedInvokeAgentJobPayload;
   message: string;
   errorToThrow: Error;
 }): Promise<never> => {
@@ -282,7 +285,10 @@ export const jobHandlers: JobHandlers<JobPayloadMap> = {
               DEFAULT_INVOKE_AGENT_JOB_TIMEOUT_MS;
             const jobDefs = items.map((item) => ({
               jobType: "invoke_agent" as const,
-              payload: item.payload,
+              payload: sealInvokeAgentPayload(
+                item.payload,
+                env.HERMES_INTERNAL_API_KEY,
+              ),
               priority: item.payload.priority,
               idempotencyKey: item.payload.jobId,
               // Cap DataQueue job timeout below agent HTTP deadline so a hung invoke
@@ -345,7 +351,10 @@ export const jobHandlers: JobHandlers<JobPayloadMap> = {
           DEFAULT_INVOKE_AGENT_JOB_TIMEOUT_MS;
         const jobDefs = items.map((item) => ({
           jobType: "invoke_agent" as const,
-          payload: item.payload,
+          payload: sealInvokeAgentPayload(
+            item.payload,
+            env.HERMES_INTERNAL_API_KEY,
+          ),
           priority: item.payload.priority,
           idempotencyKey: item.payload.jobId,
           timeoutMs: resolveInvokeAgentJobTimeoutMs(
@@ -492,6 +501,39 @@ export const jobHandlers: JobHandlers<JobPayloadMap> = {
       return;
     }
 
+    let body: InvokeAgentJobPayload["body"];
+    try {
+      body = openInvokeAgentBody(
+        payload,
+        env.HERMES_INTERNAL_API_KEY,
+        env.HERMES_INTERNAL_API_KEY_PREVIOUS,
+      );
+    } catch (err) {
+      logger.error(
+        { err, jobId: payload.jobId },
+        "invoke_agent could not decrypt the queued request body",
+      );
+      await applyInvocationCompletion(
+        {
+          jobId: payload.jobId,
+          scheduleExecutionId: payload.scheduleExecutionId,
+          httpTriggerExecutionId: payload.httpTriggerExecutionId,
+          manualExecutionId: payload.manualExecutionId,
+          pipelineStepId: payload.pipelineStepId,
+          terminal: {
+            status: AgentJobExecutionStatus.failed,
+            error: {
+              message:
+                "Could not decrypt the queued request body. Check that the dashboard and the worker share the same HERMES_INTERNAL_API_KEY.",
+              retryable: false,
+            },
+          },
+        },
+        completionDeps,
+      );
+      return;
+    }
+
     const cancelPollMs =
       parsePositiveIntEnv(env.HERMES_INVOKE_AGENT_CANCEL_POLL_MS) ?? 3_000;
     const localController = new AbortController();
@@ -541,7 +583,7 @@ export const jobHandlers: JobHandlers<JobPayloadMap> = {
       const endpoint = { url: payload.endpointUrl, method: "POST" as const };
       const postResult = await invokeAgentPost(
         endpoint,
-        payload.body as Record<string, unknown>,
+        body,
         {
           jobId: payload.jobId,
           executionId: payload.executionId,

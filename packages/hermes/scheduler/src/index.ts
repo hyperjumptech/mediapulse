@@ -109,6 +109,12 @@ export {
   type RunParams,
 } from "./run-params";
 export {
+  openInvokeAgentBody,
+  sealInvokeAgentPayload,
+  type QueuedInvokeAgentJobPayload,
+  type SealedInvokeAgentJobPayload,
+} from "./sealed-invoke-agent-payload";
+export {
   collectSecretValues,
   redactSecretValues,
   REDACTED_PLACEHOLDER,

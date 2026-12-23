@@ -113,6 +113,7 @@ From the **repository root**, with **`ORCHESTRATION_DATABASE_URL`** (and any oth
 
 ## Phase E — Remove the previous key
 
+1. **Wait** until no agent job queued before Phase B is still waiting or retrying. The queued request body is encrypted with the key that was current when it was queued, and Phase C does not rewrap it.
 1. **Unset** or **empty** `HERMES_INTERNAL_API_KEY_PREVIOUS` everywhere you set it in Phase B.
 2. Restart or redeploy those services.
 

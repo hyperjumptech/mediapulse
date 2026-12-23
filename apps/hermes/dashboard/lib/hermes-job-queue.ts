@@ -1,4 +1,4 @@
-import type { InvokeAgentJobPayload } from "@hermes/scheduler";
+import type { QueuedInvokeAgentJobPayload } from "@hermes/scheduler";
 import { initJobQueue } from "@nicnocquee/dataqueue";
 import { env } from "@hermes/env";
 
@@ -7,7 +7,7 @@ type DashboardJobPayloadMap = {
     httpTriggerExecutionId: string;
   };
   /** Typed for queue control APIs; dashboard enqueues `execute_http_trigger` and manual `invoke_agent` runs. */
-  invoke_agent: InvokeAgentJobPayload;
+  invoke_agent: QueuedInvokeAgentJobPayload;
 };
 
 let queue: ReturnType<typeof initJobQueue<DashboardJobPayloadMap>> | null =

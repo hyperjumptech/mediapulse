@@ -1,4 +1,4 @@
-import type { InvokeAgentJobPayload } from "@hermes/scheduler";
+import type { QueuedInvokeAgentJobPayload } from "@hermes/scheduler";
 
 /**
  * DataQueue job payload map for Hermes. Keys are job types; values are payload shapes.
@@ -13,6 +13,6 @@ export type JobPayloadMap = {
   execute_http_trigger: {
     httpTriggerExecutionId: string;
   };
-  invoke_agent: InvokeAgentJobPayload;
+  invoke_agent: QueuedInvokeAgentJobPayload;
   cleanup_orphaned_executions: Record<string, never>;
 };
