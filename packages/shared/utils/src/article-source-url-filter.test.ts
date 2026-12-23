@@ -176,12 +176,12 @@ describe("classifyNoisyUrl", () => {
     {
       name: "Yahoo Finance quote (US host)",
       url: "https://finance.yahoo.com/quote/ZZAA.JK/",
-      reason: "blocked_host_path" as const,
+      reason: "blocked_host" as const,
     },
     {
       name: "Yahoo Finance quote (regional host)",
       url: "https://sg.finance.yahoo.com/quote/ZZ9.F/news/",
-      reason: "blocked_host_path" as const,
+      reason: "blocked_host" as const,
     },
     {
       name: "CNBC quotes",
@@ -206,7 +206,7 @@ describe("classifyNoisyUrl", () => {
     {
       name: "Investing equities hub",
       url: "https://www.investing.com/equities/bnk-contoh-satu",
-      reason: "blocked_host_path" as const,
+      reason: "blocked_host" as const,
     },
     {
       name: "Reuters markets company page",
@@ -319,6 +319,56 @@ describe("classifyNoisyUrl", () => {
       reason: "blocked_host" as const,
     },
     {
+      name: "Yahoo Finance news article",
+      url: "https://finance.yahoo.com/news/sample-corp-example-holdings-form-climate-focused-060544867.html",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "Investing.com news article",
+      url: "https://www.investing.com/news/stock-market-news/sample-corp-expands-ai-partnership-gives-assistant-access-to-120000-staff-93CH-4405130",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "Headline scraper",
+      url: "https://headtopics.com/id/contoh-satu-perluas-jaringan-fiber-70012345",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "Feed aggregator",
+      url: "https://www.feedberry.com/articles/contoh-satu-laba-naik",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "Foreign stock-news aggregator",
+      url: "https://www.ad-hoc-news.de/boerse/news/ueberblick/contoh-satu/68012345",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "Political party site",
+      url: "https://pdiperjuanganbali.id/berita/contoh-kegiatan-partai",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "University site",
+      url: "https://teknokrat.ac.id/apa-itu-contoh-satu",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "Broker affiliate marketing",
+      url: "https://tradersunion.com/news/market-voices/show/1-contoh-satu",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "Trade marketing site",
+      url: "https://www.travelandtourworld.com/news/article/contoh-satu-hotel",
+      reason: "blocked_host" as const,
+    },
+    {
+      name: "Generated market-research page",
+      url: "https://www.indexbox.io/blog/contoh-satu-market-overview",
+      reason: "low_value_source" as const,
+    },
+    {
       name: "MatrixBCG low-signal host",
       url: "https://matrixbcg.com/blogs/owners/bcs",
       reason: "blocked_host" as const,
@@ -388,14 +438,6 @@ describe("classifyNoisyUrl", () => {
   });
 
   it.each([
-    {
-      name: "Yahoo Finance news article",
-      url: "https://finance.yahoo.com/news/sample-corp-example-holdings-form-climate-focused-060544867.html",
-    },
-    {
-      name: "Investing.com news article",
-      url: "https://www.investing.com/news/stock-market-news/sample-corp-expands-ai-partnership-gives-assistant-access-to-120000-staff-93CH-4405130",
-    },
     {
       name: "Marketscreener news article",
       url: "https://www.marketscreener.com/news/pt-bank-contoh-satu-tbk-9m-2025-performance-result-prudent-business-growth-drives-bcs-results-ce7d5ad3d98df126",
