@@ -2,8 +2,11 @@ import { z } from "zod";
 
 import { newsletterLanguageSchema } from "./newsletter-translation.js";
 
+export const newsletterKindSchema = z.enum(["daily", "weekly"]);
+
 export const getDeliveryQuerySchema = z.object({
   tickerId: z.string().trim().min(1),
+  kind: newsletterKindSchema.optional(),
   scheduleExecutionId: z.string().trim().min(1).optional(),
 });
 
@@ -51,6 +54,7 @@ export const postDeliveryResponseSchema = z.object({
 export type DeliveryNewsletterTranslation = z.infer<
   typeof deliveryNewsletterTranslationSchema
 >;
+export type NewsletterKind = z.infer<typeof newsletterKindSchema>;
 export type GetDeliveryQuery = z.infer<typeof getDeliveryQuerySchema>;
 export type PostDeliveryBody = z.infer<typeof postDeliveryBodySchema>;
 export type GetDeliveryResponse = z.infer<typeof getDeliveryResponseSchema>;

@@ -22,6 +22,11 @@ enum CollectionGateStatus {
   failed
 }
 
+enum NewsletterKind {
+  daily
+  weekly
+}
+
 enum CuratedSourceLinkType {
   page
   listing
@@ -226,12 +231,13 @@ model DiscoverySourceHealth {
 }
 
 model Newsletter {
-  id        String   @id @default(uuid())
+  id        String         @id @default(uuid())
   subject   String
   content   String
-  tickerId  String   @map("ticker_id")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  tickerId  String         @map("ticker_id")
+  kind      NewsletterKind @default(daily)
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
 
   model            String? @map("model")
   agentVersion     String? @map("agent_version")

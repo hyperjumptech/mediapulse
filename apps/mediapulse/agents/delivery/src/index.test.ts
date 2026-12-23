@@ -364,6 +364,7 @@ describe("delivery-agent", () => {
 
     expect(deliveryGetMock).toHaveBeenCalledWith({
       tickerId: TICKER_ID,
+      kind: "daily",
       scheduleExecutionId: "trigger-execution-1",
     });
     expect(mockDeliverNewsletter).toHaveBeenCalledWith(
@@ -407,6 +408,7 @@ describe("delivery-agent", () => {
 
     expect(deliveryGetMock).toHaveBeenCalledWith({
       tickerId: TICKER_ID,
+      kind: "daily",
       scheduleExecutionId: undefined,
     });
     expect(mockDeliverNewsletter).toHaveBeenCalledWith(

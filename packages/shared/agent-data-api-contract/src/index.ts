@@ -177,6 +177,8 @@ export {
   deliveryNewsletterTranslationSchema,
   deliverySubscriberSchema,
   getDeliveryQuerySchema,
+  newsletterKindSchema,
+  type NewsletterKind,
   getDeliveryResponseSchema,
   postDeliveryBodySchema,
   postDeliveryResponseSchema,

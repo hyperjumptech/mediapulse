@@ -190,7 +190,7 @@ const loadDispatchState = async (
   now: Date,
 ): Promise<Day1DispatchState> => {
   const latestNewsletter = await tx.newsletter.findFirst({
-    where: { tickerId: subscription.tickerId },
+    where: { tickerId: subscription.tickerId, kind: "daily" },
     orderBy: { createdAt: "desc" },
     select: { createdAt: true },
   });

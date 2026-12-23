@@ -78,6 +78,7 @@ type ContentGenerationInsightsDeps = {
   newsletter: {
     findMany: (args: {
       where: {
+        kind: "daily";
         createdAt: { gte: Date };
         tickerId?: string;
       };
@@ -243,6 +244,7 @@ export function createContentGenerationInsightsProvider(
         }),
         deps.newsletter.findMany({
           where: {
+            kind: "daily",
             createdAt: { gte: windowStart },
             ...(ctx.tickerId ? { tickerId: ctx.tickerId } : {}),
           },

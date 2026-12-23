@@ -291,7 +291,7 @@ describe("createDay1NewsletterDispatcher", () => {
       executionId: "exec-4",
     });
     expect(tx.newsletter.findFirst).toHaveBeenCalledWith({
-      where: { tickerId: "ticker-1" },
+      where: { tickerId: "ticker-1", kind: "daily" },
       orderBy: { createdAt: "desc" },
       select: { createdAt: true },
     });
@@ -333,6 +333,7 @@ describe("createDay1NewsletterDispatcher", () => {
     expect(db.newsletterDeliveryCheckpoint.count).toHaveBeenCalledWith({
       where: {
         resendEmailId: { not: null },
+        newsletter: { kind: "daily" },
         userTicker: { userId: "user-1", tickerId: "ticker-1" },
       },
     });

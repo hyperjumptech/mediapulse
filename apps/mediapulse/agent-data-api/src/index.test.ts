@@ -581,6 +581,7 @@ describe("agent-data-api", () => {
       vi.mocked(mod.createNewsletter).mockResolvedValue({
         id: "newsletter-1",
         tickerId: TICKER_ID,
+        kind: "daily",
         subject: "Test Subject",
         content: "Test content",
         model: null,
@@ -620,6 +621,7 @@ describe("agent-data-api", () => {
       vi.mocked(mod.createNewsletter).mockResolvedValue({
         id: "newsletter-2",
         tickerId: TICKER_ID,
+        kind: "daily",
         subject: "Provenance Subject",
         content: "Provenance content",
         model: "gpt-4o",

@@ -22,6 +22,7 @@ export const countSubscriberTickerDeliveries = (
   db.newsletterDeliveryCheckpoint.count({
     where: {
       resendEmailId: { not: null },
+      newsletter: { kind: "daily" },
       userTicker: { userId, tickerId },
     },
   });

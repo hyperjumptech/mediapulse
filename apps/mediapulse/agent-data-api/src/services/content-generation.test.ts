@@ -640,6 +640,7 @@ describe("getLatestNewsletter", () => {
     expect(db.newsletter.findFirst).toHaveBeenCalledWith({
       where: {
         tickerId: "ticker-1",
+        kind: "daily",
         createdAt: {
           gte: new Date("2026-04-20T00:00:00.000Z"),
           lt: new Date("2026-04-21T00:00:00.000Z"),
@@ -648,6 +649,35 @@ describe("getLatestNewsletter", () => {
       select: { id: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     });
+  });
+
+  it("ignores a weekly newsletter for the same ticker and day", async () => {
+    // Setup
+    const db = createMockDb();
+    const weekly = {
+      id: "nl-weekly",
+      kind: "weekly",
+      createdAt: new Date("2026-04-20T02:00:00.000Z"),
+    };
+    db.newsletter.findFirst.mockImplementation(
+      ({ where }: { where: { kind?: string } }) =>
+        Promise.resolve(
+          where.kind === undefined || where.kind === weekly.kind
+            ? weekly
+            : null,
+        ),
+    );
+
+    // Act
+    const result = await getLatestNewsletter(
+      "ticker-1",
+      "2026-04-20T00:00:00.000Z",
+      "2026-04-21T00:00:00.000Z",
+      db as unknown as Parameters<typeof getLatestNewsletter>[3],
+    );
+
+    // Assert
+    expect(result.hasNewsletter).toBe(false);
   });
 
   it("returns hasNewsletter:false and null newsletterId when no newsletter exists in the window", async () => {
@@ -742,6 +772,7 @@ describe("getLatestNewsletter", () => {
     expect(db.newsletter.findFirst).toHaveBeenCalledWith({
       where: {
         tickerId: "ticker-1",
+        kind: "daily",
         createdAt: {
           gte: new Date("2026-04-20T17:00:00.000Z"),
           lt: new Date("2026-04-21T17:00:00.000Z"),

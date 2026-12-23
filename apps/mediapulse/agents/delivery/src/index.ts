@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import {
   deliveryRunOutcomeSchema,
   deliveryRunStageSchema,
+  newsletterKindSchema,
 } from "@workspace/agent-data-api-contract";
 import { createAgentDataApiClient } from "@workspace/agent-data-api-client";
 import {
@@ -30,6 +31,7 @@ const BodySchema = z.object({
   /** When set, send only to these addresses (manual/test); skips delivery checkpoints. */
   emails: z.array(z.string().email()).optional(),
   day1DispatchId: z.guid().optional(),
+  kind: newsletterKindSchema.default("daily"),
 });
 
 type Input = z.infer<typeof BodySchema>;
@@ -155,6 +157,7 @@ const app = createAgentApp<
         const fetchStarted = Date.now();
         const deliveryData = await dataApiClient.delivery.get({
           tickerId: input.tickerId,
+          kind: input.kind,
           scheduleExecutionId: hx.scheduleExecutionId,
         });
         const day1FirstIssueUserTickerIds =

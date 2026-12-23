@@ -338,6 +338,7 @@ export const getLatestNewsletter = async (
   const newsletter = await db.newsletter.findFirst({
     where: {
       tickerId,
+      kind: "daily",
       createdAt: {
         gte: new Date(windowStart),
         lt: new Date(windowEnd),
@@ -392,6 +393,7 @@ export const getRecentNewsletterSubjects = async (
   const findArgs = {
     where: {
       tickerId,
+      kind: "daily",
       createdAt: { gte: since },
     },
     select: { subject: true, createdAt: true },
@@ -436,6 +438,7 @@ export const getRecentNewsletterBullets = async (
   const findArgs = {
     where: {
       tickerId,
+      kind: "daily",
       createdAt: { gte: since },
     },
     select: {

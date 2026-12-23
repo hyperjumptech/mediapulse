@@ -56,6 +56,27 @@ describe("getDeliveryData", () => {
     expect(prisma.userTicker.findMany).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { input: { tickerId: "ticker-1" }, kind: "daily" },
+    {
+      input: { tickerId: "ticker-1", kind: "weekly" as const },
+      kind: "weekly",
+    },
+  ])("reads only $kind newsletters", async ({ input, kind }) => {
+    // Setup
+    const { prisma } = await import("@mediapulse/database");
+    vi.mocked(prisma.newsletter.findFirst).mockResolvedValue(null);
+    const { getDeliveryData } = await import("./delivery.js");
+
+    // Act
+    await getDeliveryData(input);
+
+    // Assert
+    expect(prisma.newsletter.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { tickerId: "ticker-1", kind } }),
+    );
+  });
+
   it("returns newsletter with translations, subscribers with language, and checkpoint ids", async () => {
     const { prisma } = await import("@mediapulse/database");
     const newsletter = {

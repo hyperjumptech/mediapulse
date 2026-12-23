@@ -1,20 +1,25 @@
-import { prisma as mediapulsePrisma } from "@mediapulse/database";
+import {
+  prisma as mediapulsePrisma,
+  type NewsletterKind,
+} from "@mediapulse/database";
 
 import { findDay1FirstIssueRecipients } from "./day1-first-issue-recipients.js";
 
 /**
- * Loads the latest newsletter for a ticker and enabled `user_ticker` subscribers with emails.
+ * Loads the latest newsletter of one kind for a ticker and enabled `user_ticker` subscribers with emails.
  * When there is no newsletter, returns an empty payload (HTTP 200) so agents can skip gracefully.
  */
 export async function getDeliveryData({
   tickerId,
+  kind = "daily",
   scheduleExecutionId,
 }: {
   tickerId: string;
+  kind?: NewsletterKind;
   scheduleExecutionId?: string;
 }) {
   const newsletter = await mediapulsePrisma.newsletter.findFirst({
-    where: { tickerId },
+    where: { tickerId, kind },
     orderBy: { createdAt: "desc" },
     include: { ticker: true, translations: true },
   });

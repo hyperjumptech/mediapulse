@@ -59,6 +59,7 @@ describe("findDay1FirstIssueRecipients", () => {
     expect(count).toHaveBeenCalledWith({
       where: {
         resendEmailId: { not: null },
+        newsletter: { kind: "daily" },
         userTicker: { userId: "user-1", tickerId: "ticker-1" },
       },
     });

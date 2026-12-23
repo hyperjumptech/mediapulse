@@ -8,6 +8,7 @@ describe("newsletters list-mapper", () => {
     subject: "Sample weekly digest",
     content: "# body",
     tickerId: "11111111-1111-4111-a111-111111111111",
+    kind: "daily",
     createdAt: new Date("2026-05-01T00:00:00.000Z"),
     updatedAt: new Date("2026-05-01T00:00:00.000Z"),
     model: null,

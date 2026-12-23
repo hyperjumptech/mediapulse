@@ -10,7 +10,7 @@ The delivery agent reads **newsletter content and subscribers** from agent-data-
 
 ## Features
 
-- **Input:** `tickerId` (Hermes ticker id). Optional **`emails`** (string array) for manual/test runs. Receives bearer token from Hermes.
+- **Input:** `tickerId` (Hermes ticker id). Optional **`emails`** (string array) for manual/test runs. Optional **`kind`** (`daily` or `weekly`, default `daily`) picks which newsletter to send. Receives bearer token from Hermes.
 - **Fetches** delivery data from agent-data-api: newsletter (subject, content) and list of subscribers (email).
 - **Sends email** to each subscriber using the configured provider (e.g. Resend).
 - **Skips** cleanly if no newsletter or no recipients (subscribers, or test `emails` when override is set).

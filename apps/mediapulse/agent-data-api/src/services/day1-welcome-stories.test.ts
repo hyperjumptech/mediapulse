@@ -153,6 +153,7 @@ describe("loadWelcomeStories", () => {
       expect.objectContaining({
         where: {
           tickerId: "ticker-1",
+          kind: "daily",
           createdAt: { gte: new Date("2026-09-30T00:00:00.000Z") },
           translations: { some: { language: "id" } },
         },
@@ -200,6 +201,7 @@ describe("loadWelcomeStories", () => {
     ]);
     expect(findMany.mock.calls[0]?.[0].where).toEqual({
       tickerId: "ticker-1",
+      kind: "daily",
       createdAt: { gte: new Date("2026-09-30T00:00:00.000Z") },
     });
   });

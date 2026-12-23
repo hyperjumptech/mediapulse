@@ -84,7 +84,12 @@ export const loadWelcomeStories = async (
   const translationFilter =
     language === "en" ? {} : { translations: { some: { language } } };
   const newsletters = await db.newsletter.findMany({
-    where: { tickerId, createdAt: { gte: since }, ...translationFilter },
+    where: {
+      tickerId,
+      kind: "daily",
+      createdAt: { gte: since },
+      ...translationFilter,
+    },
     orderBy: { createdAt: "desc" },
     take: WELCOME_STORY_ISSUE_LIMIT,
     select: {
