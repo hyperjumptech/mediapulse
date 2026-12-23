@@ -82,7 +82,7 @@ vi.mock("@workspace/logger", () => ({
 import { run } from "./run.js";
 import * as LlmGenerate from "./llm-generate-newsletter.js";
 import * as FreshnessWindow from "./freshness-window.js";
-import * as TranslateNewsletter from "./translate-newsletter.js";
+import * as TranslateNewsletter from "@mediapulse/newsletter-translation";
 
 // ---------------------------------------------------------------------------
 // Helpers

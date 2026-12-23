@@ -1,7 +1,7 @@
 import { isStockMarketTitle } from "@workspace/agent-ingestion";
 import { z } from "zod";
 
-import { containsNonLatinScript } from "./lib/sanitize-summary-points.js";
+import { containsNonLatinScript } from "@mediapulse/newsletter-translation";
 
 /** Longest subject line worth sending; inbox clients truncate well before this. */
 export const MAX_SUBJECT_LENGTH = 48;
