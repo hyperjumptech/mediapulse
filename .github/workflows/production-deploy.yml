@@ -29,7 +29,7 @@ concurrency:
 jobs:
   changes:
     name: Detect changed services
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     outputs:
       any: ${{ steps.detect.outputs.any }}
       matrix: ${{ steps.detect.outputs.matrix }}
@@ -62,7 +62,7 @@ jobs:
 
   db-migrate:
     name: Apply Prisma migrations (production DBs)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     needs: changes
     if: needs.changes.outputs.any == 'true'
     concurrency:
@@ -90,7 +90,7 @@ jobs:
 
   publish:
     name: Publish ${{ matrix.service }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     needs: [changes, db-migrate]
     if: needs.changes.outputs.any == 'true'
     strategy:
@@ -126,7 +126,7 @@ jobs:
 
   deploy:
     name: Deploy
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     needs: [changes, publish]
     if: needs.changes.outputs.any == 'true'
     timeout-minutes: 20
@@ -143,7 +143,7 @@ jobs:
 
   prune:
     name: Prune old images for ${{ matrix.service }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     needs: [changes, deploy]
     if: needs.changes.outputs.any == 'true'
     strategy:

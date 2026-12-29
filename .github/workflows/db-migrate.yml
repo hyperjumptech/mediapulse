@@ -25,7 +25,7 @@ jobs:
   # dropping the push trigger the wrong simplification: that version would migrate nothing, quietly.
   changes:
     name: Detect whether Production Deployment will migrate
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     outputs:
       deploy_migrates: ${{ steps.detect.outputs.deploy_migrates }}
     steps:
@@ -46,7 +46,7 @@ jobs:
 
   db-migrate:
     name: Apply production database migrations
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     needs: changes
     # A manual run always migrates: dispatching this workflow is the operator asking for it.
     if: >-

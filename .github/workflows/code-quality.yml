@@ -16,7 +16,7 @@ env:
 jobs:
   changes:
     name: Determine whether heavy jobs should run
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     outputs:
       run_heavy_jobs: ${{ steps.determine.outputs.run_heavy_jobs }}
       turbo_scope: ${{ steps.determine.outputs.turbo_scope }}
@@ -41,7 +41,7 @@ jobs:
         run: node scripts/detect-pr-changes.mjs --event "$EVENT_NAME" --base "$PR_BASE_SHA" --head "$PR_HEAD_SHA"
 
   code-quality-light:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     name: Code quality check (CI infra)
     needs: changes
     if: needs.changes.outputs.run_heavy_jobs == 'true' && needs.changes.outputs.turbo_scope == 'ci_infra'
@@ -82,7 +82,7 @@ jobs:
             --head "${{ needs.changes.outputs.turbo_head_sha }}"
 
   code-quality-heavy:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, hyperjump]
     name: Code quality check
     needs: changes
     if: needs.changes.outputs.run_heavy_jobs == 'true' && needs.changes.outputs.turbo_scope != 'ci_infra'
